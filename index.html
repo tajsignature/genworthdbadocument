@@ -2,16 +2,45 @@
 <html>
 <head>
   <title>Genworth DBA Documents</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 40px; line-height: 1.6; }
+    h1 { color: #333; }
+    #file-list { margin-top: 20px; }
+    li { margin: 8px 0; }
+  </style>
 </head>
-<body style="font-family: Arial; padding: 40px; line-height: 1.6;">
+<body>
   <h1>Genworth DBA Documents</h1>
-  <p>Here are your documentation files:</p>
+  <p>Browse your uploaded files and subfolders below:</p>
   
-  <ul>
-    <!-- Add links to your text files like this -->
-    <li><a href="12.1 to 12.2 27april23.txt" target="_blank">12.1 to 12.2 Upgrade (27 April 23)</a></li>
-    <li><a href="12c to 19c Installation.txt" target="_blank">12c to 19c Installation</a></li>
-    <!-- Add more files here as needed -->
-  </ul>
+  <ul id="file-list">Loading files...</ul>
+
+  <script>
+    // Automatically fetches all files from your GitHub repository
+    fetch('https://api.github.com/repos/tajsignature/genworthdbadocument/git/trees/main?recursive=1')
+      .then(response => response.json())
+      .then(data => {
+        const list = document.getElementById('file-list');
+        list.innerHTML = '';
+        if (!data.tree) {
+          list.innerHTML = '<li>Could not load file list.</li>';
+          return;
+        }
+        data.tree.forEach(item => {
+          if (item.path !== 'index.html' && !item.path.startsWith('.')) {
+            const li = document.createElement('li');
+            const a = document.createElement('a');
+            a.href = item.path;
+            a.textContent = item.path;
+            a.target = '_blank';
+            li.appendChild(a);
+            list.appendChild(li);
+          }
+        });
+      })
+      .catch(err => {
+        document.getElementById('file-list').innerHTML = '<li>Error loading files.</li>';
+      });
+  </script>
 </body>
 </html>
