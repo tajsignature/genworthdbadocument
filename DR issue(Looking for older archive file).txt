@@ -1,0 +1,44 @@
+
+    Thread Last Sequence Received Last Sequence Applied Difference
+---------- ---------------------- --------------------- ----------
+         1                2011490               2011483          7
+
+SQL> select process,status,sequence# from v$managed_standby where PROCESS ='MRP0';
+
+PROCESS   STATUS        SEQUENCE#
+--------- ------------ ----------
+MRP0      WAIT_FOR_GAP      45843
+
+
+
+SQL> select distinct to_char(fhscn, '99999999999999999999') as "Stby_datafile_hdr_SCN" from X$KCVFH;
+
+Stby_datafile_hdr_SCN
+---------------------
+        8753817356176
+        8753817356449
+        8754193560715
+        8754290287245
+        8759813742325
+        8772587309811
+       15753748233113
+       16190769365816
+       16263397049078
+       16317975186033
+       16375340497136
+
+
+8 rows selected.
+
+SQL> select min(to_char(fhscn, '99999999999999999999')) as Standby_Datafile_Header_SCN from X$KCVFH;
+
+STANDBY_DATAFILE_HEAD
+---------------------
+        8753817356176
+
+SQL>
+
+
+SQL>
+SQL>
+select file#, name, to_char(checkpoint_change#, '99999999999999999999') from v$datafile_header where checkpoint_change# < 8753817356176;

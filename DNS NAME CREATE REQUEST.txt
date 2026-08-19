@@ -1,0 +1,42 @@
+DNS NAME CREATE REQUEST
+
+we create DNS name for server name ,Instead of using server name dp0030alli.genworth.net we can create tickect with network team
+to create any name for DNS such as 
+
+sampel tickect:RITM0666141 
+
+Hi Team,
+
+Please created DNS names for the requested servers as below:
+
+Development dp0030alli => DNS name:  PMDB_DEV
+Production dp0053alli => DNS name:  PMDB_PROD
+New DR server dp0030abli => DNS name:  PMDB_DR
+
+Pls revert to us on gnwuslidba@genworth.com once completed.
+
+
+Note: 
+1)We only create DNS name for DB servers not for application server.
+
+2)Singel server can has multiple DNS names.
+
+C:\Users\502010565>nslookup p1ltcent_vip.genworth.net
+Server:  GP0104ACLI.genworth.net
+Address:  10.213.12.24
+
+Name:    dp0030alli.genworth.net---actual server name
+Address:  10.16.15.100
+Aliases:  p1ltcent_vip.genworth.net---this is VIP name or DNS name.
+
+
+C:\Users\502010565>
+
+####################################################NOTES###########################################
+
+1. What is a DNS Name?
+A DNS (Domain Name System) Name is a human-readable address that maps to an IP address using a DNS server.
+• Example:
+• www.google.com → 142.250.190.14
+• dbserver.example.com → 192.168.1.100
+• Purpose: Makes it easy to access network resources without remembering IP addresses.

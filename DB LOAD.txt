@@ -1,0 +1,27 @@
+DB LOAD :
+1ST CHECK TOP -C
+CHECK UPTIME:
+select * from v$diag_info where NAME = 'Diag Trace';
+
+SELECT * FROM (
+ SELECT sql_id, executions, elapsed_time, cpu_time
+ FROM v$sql
+ ORDER BY elapsed_time DESC
+) WHERE ROWNUM <= 10; 
+
+SQL_ID       |EXECUTIONS|ELAPSED_TIME|  CPU_TIME
+-------------|----------|------------|----------
+1fjn5x18skv27|         2|  1.7396E+11|1.6805E+11
+gknrjgz0aw5ar|    685919|  1.5302E+11|1.4857E+11
+d3u3bgyu3cgcp|     78943|  1.9386E+10|1.9104E+10
+b8w8rx87j345b|         1|  1.4033E+10|1.3866E+10
+157py5s8b0n3r|         1|  1.0734E+10|1.0592E+10
+b3gdym5kmqt5x|         1|  8797948350|8693245720
+414dw5fuwq5n1|         1|  8609257803|8501060171
+apqa2kv5vjx7t|         1|  8368411837|8254011547
+b8w8rx87j345b|         1|  7801921844|7702738263
+157py5s8b0n3r|         1|  3424941417|3384862815
+
+10 rows selected.
+
+SQL> SELECT SQL_TEXT  FROM V$SQL where sql_id='gknrjgz0aw5ar';

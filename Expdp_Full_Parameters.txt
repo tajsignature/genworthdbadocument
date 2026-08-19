@@ -1,0 +1,67 @@
+Okay, here's the `expdp` parameters for Oracle 19c in the "parameter: and their use" format you requested.
+
+**Core Parameters**
+
+* **USERID:** Specifies the username and password for connecting to the database.
+* **DIRECTORY:** Specifies the database directory object where dump files and the log file will be created.
+* **DUMPFILE:** Specifies the name(s) of the dump file(s) to be created.
+* **LOGFILE:** Specifies the name of the log file for the export operation.
+* **SCHEMAS:** Exports specified database schemas.
+* **TABLES:** Exports specified tables within one or more schemas.
+* **FULL:** Exports the entire database.
+* **TABLESPACES:** Exports specified tablespaces.
+* **CONTENT:** Specifies what to export: `ALL` (data and metadata), `DATA_ONLY`, or `METADATA_ONLY`.
+
+**Filtering and Selection Parameters**
+
+* **INCLUDE:** Filters metadata to be included in the export (e.g., specific object types or names).
+* **EXCLUDE:** Filters metadata to be excluded from the export.
+* **QUERY:** Filters data within a table based on a `WHERE` clause.
+* **FLASHBACK_SCN:** Exports data consistent with a specific System Change Number (SCN).
+* **FLASHBACK_TIME:** Exports data consistent with a specific timestamp.
+
+**Performance and Resource Management Parameters**
+
+* **PARALLEL:** Specifies the number of parallel processes (worker processes) for the export.
+* **FILESIZE:** Specifies the maximum size of each dump file in the dump file set.
+* **CLUSTER:** Determines if Data Pump can use Oracle RAC resources and workers on other instances.
+* **ACCESS_METHOD:** Instructs Export to use a particular method to unload data (e.g., `DIRECT_PATH`, `EXTERNAL_TABLE`).
+
+**Security and Encryption Parameters**
+
+* **ENCRYPTION:** Specifies whether to encrypt data before writing it to the dump file set (`ALL`, `DATA_ONLY`, `METADATA_ONLY`, `ENCRYPTED_COLUMNS_ONLY`).
+* **ENCRYPTION_ALGORITHM:** Specifies the cryptographic algorithm for encryption (e.g., `AES256`).
+* **ENCRYPTION_MODE:** Specifies the type of security for encryption (`PASSWORD`, `TRANSPARENT`, `DUAL`).
+* **ENCRYPTION_PASSWORD:** Specifies the password for encrypting the dump file set.
+* **ENCRYPTION_PWD_PROMPT:** Prompts the user for the encryption password during the operation.
+* **CREDENTIAL:** Enables export to object stores by specifying a credential object for authentication.
+* **ENABLE_SECURE_ROLES:** Prevents inadvertent use of protected roles during exports.
+
+**Job Management and Logging Parameters**
+
+* **JOB_NAME:** Assigns a name to the export job.
+* **ATTACH:** Attaches a client session to an existing export job.
+* **ESTIMATE:** Specifies the method Export uses to estimate disk space usage (`BLOCKS`, `STATISTICS`, `NOCALC`).
+* **ESTIMATE_ONLY:** Instructs Export to estimate space without performing the actual export.
+* **METRICS:** Records the number of objects exported and elapsed time in the log file.
+* **LOGTIME:** Controls whether timestamps are included in the log file messages (`NONE`, `ALL`, `STATUS`, `TIME`).
+* **REUSE_DUMPFILES:** Overwrites existing dump files if set to `Y`.
+* **VERSION:** Specifies the version of the database for which the export dump file is compatible.
+* **NOLOGFILE:** Suppresses the creation of a log file.
+* **PARFILE:** Specifies a parameter file that contains the `expdp` parameters.
+* **STATUS:** Displays the status of an ongoing Data Pump job (interactive).
+* **STOP_JOB:** Stops a Data Pump job (interactive).
+* **KILL_JOB:** Aborts and cleans up a Data Pump job (interactive).
+* **ABORT_STEP:** Stops the job after it is initialized.
+
+**Advanced and Specific Use Case Parameters**
+
+* **COMPRESSION:** Specifies which data to compress before writing to the dump file set (`ALL`, `NONE`, `DATA_ONLY`, `METADATA_ONLY`).
+* **COMPRESSION_ALGORITHM:** Specifies the compression algorithm to use (`BASIC`, `LOW`, `MEDIUM`, `HIGH`).
+* **DATA_OPTIONS:** Designates how certain types of data are handled (e.g., `SKIP_CORRUPTED_BLOCKS`, `GROUP_PARTITION_TABLE_DATA`).
+* **TRANSFORM:** Modifies object definitions during export (e.g., `SEGMENT_ATTRIBUTES:N`, `OMIT_ENCRYPTION_CLAUSE:Y`).
+* **TRANSPORT_FULL_DATABASE:** Exports a full database as a transportable tablespace set.
+* **TRANSPORT_TABLESPACES:** Exports specified tablespaces for transport.
+* **TTS_CLOSURE_CHECK:** Performs a self-containment closure check for transportable tablespaces.
+* **CHECKSUM:** Enables checksum validations for exports.
+* **CHECKSUM_ALGORITHM:** Specifies the checksum algorithm to use for checksums (`CRC32`, `SHA256`, `SHA384`, `SHA512`).

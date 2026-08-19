@@ -1,0 +1,72 @@
+col DATABASE_NAME for a30;
+col DB_VERSION for a30;
+SELECT DATABASE_NAME, DB_VERSION
+FROM DB_ENV_S01.DBINSTANCE
+WHERE UPPER(DATABASE_NAME) = 'M1SPTFRE';
+
+
+UPDATE DB_ENV_S01.DBINSTANCE
+SET DB_VERSION = '19.28.0.0.0'
+WHERE DATABASE_NAME = 'm1awx';
+
+COMMIT;
+
+UPDATE DB_ENV_S01.DBINSTANCE 
+SET DB_VERSION = '19.28.0.0.0' 
+WHERE DATABASE_NAME = 'p1clfdw' AND SERVER_NAME = 'dp0017abli';
+
+COMMIT;
+
+
+
+UPDATE DB_ENV_S01.DBINSTANCE 
+SET DB_VERSION = '19.28.0.0.0' 
+WHERE SERVER_NAME = 'dp0029alli' 
+AND DATABASE_NAME IN ('p1cmod', 'p1dufopt', 'p1ewd', 'p1gefahr', 'p1gnwshr', 'p1hqshr', 'p1ivr', 'p1lims', 'p1tpms', 'p1tradst', 'p2payb', 'p4hqoem');
+
+COMMIT;
+
+
+Verification:
+
+SELECT DATABASE_NAME, DB_VERSION 
+FROM DB_ENV_S01.DBINSTANCE 
+WHERE DATABASE_NAME = 'm1awx';
+
+
+Bulk db version upgrade:
+
+UPDATE DB_ENV_S01.DBINSTANCE
+SET DB_VERSION = '19.28.0.0.0'
+WHERE UPPER(DATABASE_NAME) IN (
+    'M1LIOEM', 'M1LTCENT', 'M1LTCNB', 'M1ORM', 'M1PHMASK', 
+    'M1CLFDW', 'M1DTHMCH', 'M1FILSHR', 'M1LTCSHR', 'M1MDMREP', 
+    'M1MSS', 'M1PHSCOE', 'M1WIMBI', 'S4LYNSHR', 'SMRM'
+);
+
+-- Don't forget to commit if you are satisfied with the row count!
+-- COMMIT;
+
+verify:
+
+col DATABASE_NAME for a30;
+col DB_VERSION for a30;
+SELECT DATABASE_NAME, DB_VERSION
+FROM DB_ENV_S01.DBINSTANCE
+WHERE UPPER(DATABASE_NAME) IN (
+    'M1LIOEM', 'M1LTCENT', 'M1LTCNB', 'M1ORM', 'M1PHMASK', 
+    'M1CLFDW', 'M1DTHMCH', 'M1FILSHR', 'M1LTCSHR', 'M1MDMREP', 
+    'M1MSS', 'M1PHSCOE', 'M1WIMBI', 'S4LYNSHR', 'SMRM'
+)
+ORDER BY DATABASE_NAME;
+
+SELECT COUNT(*) AS DB_COUNT
+FROM DB_ENV_S01.DBINSTANCE
+WHERE DB_VERSION = '19.28.0.0.0';
+
+##########################################################################
+1. m1awx
+2. m1expr
+3. m1sptfre
+4. s1fds
+ m1lioem  m1ltcent m1ltcnb  m1orm  m1phmask  m1clfdw  m1dthmch m1filshr  m1ltcshr  m1mdmrep  m1mss  m1phscoe  m1wimbi  s4lynshr  smrm

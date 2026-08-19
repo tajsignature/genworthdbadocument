@@ -1,0 +1,208 @@
+SQL>    SELECT TEXT
+FROM DBA_SOURCE
+WHERE NAME = 'VERIFY_FUNCTION_APP_USRS'
+ORDER BY LINE;  2    3    4
+
+TEXT
+--------------------------------------------------------------------------------
+FUNCTION     VERIFY_FUNCTION_APP_USRS (
+   username        VARCHAR2,
+   password        VARCHAR2,
+   old_password    VARCHAR2)
+   RETURN BOOLEAN
+IS
+   digitarray   VARCHAR2 (10) := '0123456789';
+   chararray    VARCHAR2 (52)
+                   := 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
+   lchararray   VARCHAR2 (26) := 'abcdefghijklmnopqrstuvwxyz';
+   uchararray   VARCHAR2 (26) := 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+
+TEXT
+--------------------------------------------------------------------------------
+   punctarray   VARCHAR2 (29) := '@.!#$%&(){}`*+,-/:;<=>?_[]~\|';
+   differ       NUMBER;
+   m            NUMBER;
+BEGIN
+   -- IA-5 I. For Application / Service Accounts, The password must be at least
+12 characters in length;
+
+   IF LENGTH (password) < 12
+   THEN
+      raise_application_error (
+         -20006,
+
+TEXT
+--------------------------------------------------------------------------------
+         'GNW Security Policy Violation: Password must be at least 12 characters
+ long.');
+
+   END IF;
+
+   -- IA-5 I. For Application / Service Accounts, The password cannot contain th
+e The user????????????s entire AccountName;
+
+   IF (   NLS_LOWER (PASSWORD) = NLS_LOWER (username)
+       OR INSTR (NLS_LOWER (PASSWORD), NLS_LOWER (username)) > 0)
+   THEN
+
+TEXT
+--------------------------------------------------------------------------------
+      RAISE_APPLICATION_ERROR (
+         -20006,
+         'GNW Security Policy Violation: The password cannot contain the The use
+r????????????s entire AccountName');
+
+   END IF;
+
+   -- IA-5 I. For Application / Service Accounts, Password must have complexity;
+
+
+   IF NOT (    REGEXP_LIKE (password, '[A-Z]+')
+
+TEXT
+--------------------------------------------------------------------------------
+           AND REGEXP_LIKE (password, '[a-z]+')
+           AND REGEXP_LIKE (password, '[0-9]+')
+           AND REGEXP_LIKE (password, '(\@|\#|\$|\!)+'))
+   THEN
+      IF NOT (REGEXP_LIKE (password, '[A-Z]+'))
+      THEN
+         RAISE_APPLICATION_ERROR (
+            -20006,
+            'GNW Security Policy Violation: Password must have complexity[Should
+ have 1 or many Upper case letters]');
+
+
+TEXT
+--------------------------------------------------------------------------------
+      END IF;
+
+      IF NOT (REGEXP_LIKE (password, '[a-z]+'))
+      THEN
+         RAISE_APPLICATION_ERROR (
+            -20006,
+            'GNW Security Policy Violation: Password must have complexity[Should
+ have 1 or many Lower case letters]');
+
+      END IF;
+
+
+TEXT
+--------------------------------------------------------------------------------
+      IF NOT (REGEXP_LIKE (password, '[0-9]+'))
+      THEN
+         RAISE_APPLICATION_ERROR (
+            -20006,
+            'GNW Security Policy Violation: Password must have complexity[Should
+ have 1 or many Numbers]');
+
+      END IF;
+
+      IF NOT (REGEXP_LIKE (password, '(\@|\#|\$|\!)+'))
+      THEN
+
+TEXT
+--------------------------------------------------------------------------------
+         RAISE_APPLICATION_ERROR (
+            -20006,
+            'GNW Security Policy Violation: Password must have complexity[Should
+ have 1 or many Special Characters: @ # $ or !]');
+
+      END IF;
+   END IF;
+
+
+   IF REGEXP_LIKE (
+         password,
+
+TEXT
+--------------------------------------------------------------------------------
+         '(spring|summer|fall|winter|genworth|12345678|87654321|700MainSt|700Mai
+nStreet|6620WBroad|6620WBroadSt|6620WBroadStreet|6620WestBroad|6620WestBroadSt|6
+620WestBroadStreet|3001Summer|3001SummerSt|3001SummerStreet|3003Summer|3003Summe
+rSt)')
+
+   THEN
+      raise_application_error (
+         -20002,
+         'GNW Security Policy Violation: Password cannot contain Genworth-prohib
+ited dictionary words');
+
+
+TEXT
+--------------------------------------------------------------------------------
+   END IF;
+
+   IF REGEXP_LIKE (
+         password,
+         '(3003SummerStreet|3100AlbertLankfo|3100AlbertLankford|3100AlbertLankfo
+rdDr|3100AlbertLankfordDrive|Lynchburg|LynchburgVA|Richmond|RichmondVA|Stamford|
+StamfordCT|Blythewood|BlythewoodSC|Raleigh|RaleighNC|password|passw0rd|pa55word|
+pa55w0rd|p@ssword|p@ssw0rd|p@55word|p@55w0rd|pa$$word|pa$$w0rd|pa$5word|pa5$w0rd
+|p@$$word|p@$$w0rd|p@$5word|p@5$w0rd)')
+
+   THEN
+
+TEXT
+--------------------------------------------------------------------------------
+      raise_application_error (
+         -20002,
+         'GNW Security Policy Violation: Password cannot contain Genworth-prohib
+ited dictionary words');
+
+   END IF;
+
+   /*
+      IF old_password IS NOT NULL
+      THEN
+         differ := LENGTH (old_password) - LENGTH (password);
+
+TEXT
+--------------------------------------------------------------------------------
+
+         IF ABS (differ) < 3
+         THEN
+            IF LENGTH (password) < LENGTH (old_password)
+            THEN
+               m := LENGTH (password);
+            ELSE
+               m := LENGTH (old_password);
+            END IF;
+
+            differ := ABS (differ);
+
+TEXT
+--------------------------------------------------------------------------------
+
+            FOR i IN 1 .. m
+            LOOP
+               IF SUBSTR (password, i, 1) != SUBSTR (old_password, i, 1)
+               THEN
+                  differ := differ + 1;
+               END IF;
+            END LOOP;
+
+            IF differ < 3
+            THEN
+
+TEXT
+--------------------------------------------------------------------------------
+               raise_application_error (
+                  -20004,
+                  'GNW Security Policy Violation: Password should differ by at l
+east 3 characters');
+
+            END IF;
+         END IF;
+      END IF;
+   */
+   -- Everything is fine; return TRUE ;
+   RETURN (TRUE);
+
+TEXT
+--------------------------------------------------------------------------------
+END;
+
+122 rows selected.
+
+SQL>

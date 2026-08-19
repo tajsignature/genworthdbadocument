@@ -1,0 +1,12 @@
+=================================== Daily DR Report ================================
+Job server:
+
+##40 3 * * * /u01/oracle/admin/jobs/standbydb_status/standbydb_status.ksh > /u01/oracle/admin/jobs/standbydb_status/standbydb_status.out 2>&1
+ 
+15 04 * * * nohup /u01/oracle/admin/jobs/standbydb_status/standbydb_status.ksh_new > /u01/oracle/admin/jobs/standbydb_status/standbydb_status_new.out 2>&1 & #apoorv
+
+ 
+/u01/oracle/product/19.0.0/client_1/network/admin
+
+
+vi tnsnames.ora

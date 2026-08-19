@@ -1,0 +1,58 @@
+create or replace directory M1AWX as '/exp_backup/test';
+grant read,write on directory M1AWX to system;
+
+
+EXPDP:
+
+# Parameter file for expdp of table metadata
+#
+# Replace 'your_schema_name' with the actual schema owner of the tables.
+# Replace 'your_table_name_1,your_table_name_2' with a comma-separated list of your table names.
+#
+USERID=system/your_system_password@your_tns_alias  # Or use SYSDBA if needed: USERID='/ as sysdba'
+DIRECTORY=DATA_PUMP_DIR                           # Oracle directory object. Make sure it exists and has read/write.
+DUMPFILE=table_metadata_export.dmp                # The name of the dump file
+LOGFILE=table_metadata_export.log                 # The log file for the export operation
+SCHEMAS=your_schema_name                          # The schema owner of the tables
+TABLES=your_schema_name.your_table_name_1,your_schema_name.your_table_name_2 # Comma-separated list of tables
+CONTENT=METADATA_ONLY   
+
+
+userid= '/ as sysdba'
+directory=M1AWX
+parallel=4
+dumpfile=AUDIT_HIST_expdp_table_metadata%U.dmp
+logfile=AUDIT_HIST_expdp_table.log
+TABLES=DBA_AUDIT_S01.AUDIT_HIST
+CONTENT=METADATA_ONLY
+
+
+SELECT DIRECTORY_NAME, DIRECTORY_PATH FROM DBA_DIRECTORIES WHERE DIRECTORY_NAME = 'DATA_PUMP_DIR';
+-- If it doesn't exist or you want a new one:
+-- CREATE DIRECTORY DATA_PUMP_DIR AS '/path/to/your/dp_dir';
+-- GRANT READ, WRITE ON DIRECTORY DATA_PUMP_DIR TO your_schema_name; -- Or PUBLIC, or the user running expdp
+
+IMPDP
+
+# Parameter file for impdp of table metadata
+#
+# Replace 'your_system_password' and 'your_tns_alias' as before.
+# Replace 'source_schema_name' with the schema from which you exported (e.g., 'your_schema_name' from above).
+# Replace 'target_schema_name' with the schema where you want to import the tables.
+#
+USERID=system/your_system_password@your_tns_alias # Or use SYSDBA: USERID='/ as sysdba'
+DIRECTORY=DATA_PUMP_DIR                           # Must point to the same Oracle directory as export
+DUMPFILE=table_metadata_export.dmp                # The dump file created by expdp
+LOGFILE=table_metadata_import.log                 # The log file for the import operation
+SCHEMAS=source_schema_name                        # The schema in the dump file
+REMAP_SCHEMA=source_schema_name:target_schema_name # Crucial: Remaps objects from source_schema to target_schema
+CONTENT=METADATA_ONLY                             # Imports only the DDL, no data
+TABLE_EXISTS_ACTION=SKIP   
+
+userid= '/ as sysdba'
+directory=M1AWX
+parallel=4
+dumpfile=AUDIT_HIST_expdp_table_metadata%U.dmp
+logfile=AUDIT_HIST_expdp_table.log
+TABLES=DBA_AUDIT_S01.AUDIT_HIST
+CONTENT=METADATA_ONLY

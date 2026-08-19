@@ -1,0 +1,139 @@
+    expdp 
+    system/xxxxxxx 
+    DIRECTORY=EXPDP_DIR 
+    DUMPFILE=test.dmp 
+    LOGFILE=test.log 
+    CONTENT=DATA_ONLY 
+    SCHEMAS=AUD 
+    INCLUDE=TABLE:"IN(select table_name from dba_tables where owner ='AUD';)" 
+    query=\"where change_date > to_date('31-Dec-2020','DD-MON-YYYY')\"
+	
+#########################################################################################################################################################Single schemaEXPDP##################################################################################
+
+schema:PEGA_DATA_S01
+
+select owner,sum(bytes)/1024/1024/1024 as "Size in GB"
+from dba_segments group by owner;
+
+mkdir expdp_TASK0176519_latest
+
+vi expdp_PEGA_DATA_S01.par
+
+userid= '/ as sysdba'
+directory=expdp_TASK0176519_latest
+parallel=4
+dumpfile=expdp_PEGA_DATA_S01_%U.dmp
+logfile=expdp_PEGA_DATA_S01.log
+schemas='PEGA_DATA_S01'
+
+
+
+chmod 777 expdp_PEGA_DATA_S01.par
+
+
+>>Now enter the command . setohome t4lynshr
+
+>>>sqlplus / as sysdba
+
+>>>Now create the directory 
+SQL> CREATE OR REPLACE DIRECTORY expdp_TASK0176519_latest AS '/arch/t4lynshr/expdp_TASK0176519_latest';
+
+Directory created.
+
+SQL> GRANT READ, WRITE ON DIRECTORY expdp_TASK0176519_latest TO sys;
+
+Grant succeeded.
+
+SQL> exit
+
+ nohup expdp parfile=expdp_PEGA_DATA_S01.par > /acrh/t4lynshr/t4lynshr_PEGA_DATA_S01_expdp/eexpdp_PEGA_DATA_S01.log &
+ 
+ 
+ ##################################################################################################################################################################################IMPDP SCHEMAS############################################################
+ 
+mkdir RITM0537826
+
+ 
+cd /exp_backup/RITM0537826
+
+ vi impdp_SPOTFIRE7_S01_schema.par
+
+ 
+
+chmod 777 impdp_SPOTFIRE7_S01_schema.par
+
+ 
+
+userid= '/ as sysdba'
+directory=TASK0040882 ==========================> Same directory of Source Db
+parallel=2
+dumpfile=expdp_RPAM932_S01_%U.dmp ====================> Source_dumpfile
+logfile=impdp_POCRPAM941_S01_schema.log
+remap_schema=RPAM932_S01:POCRPAM941_S01 =====> remap_schema = Source_schema:Target_schema
+TABLE_EXISTS_ACTION=REPLACE
+
+ USERID= '/ as sysdba'
+DIRECTORY=RITM0647668_PEGA_DATA_S01
+DUMPFILE=expdp_S7BPM_Schemas_bkp0%U.dmp
+LOGFILE=impdp_S7BPM_Schemas_bkp.log
+REMAP_SCHEMA= 'PEGA_DATA_S01:PEGA_DATA_S01'
+TABLE_EXISTS_ACTION=REPLACE
+
+
+
+vi impdp_PROWEB_S01_schema.par
+userid= '/ as sysdba'
+directory=RITM0534398
+parallel=4
+dumpfile=expdp_LAUNCHPD_S01_%U.dmp
+logfile=impdp_PROWEB_S01_schema.log
+remap_schema='LAUNCHPD_S01.ANNCMNT_ANNOUNCEMENTS':'PROWEB_S01.ANNCMNT_ANNOUNCEMENTS'
+table_exists_action=replace
+
+ remap_schema=LAUNCHPD_S01:PROWEB_S01
+remap_tables=LAUNCHPD_S01.ANNCMNT_USER_ACCESS,LAUNCHPD_S01.ANNCMNT_USER_GRANTS,LAUNCHPD_S01.ANNCMNT_ANNOUNCEMENT_GRANT,LAUNCHPD_S01.APP_COMMON_PROPS,LAUNCHPD_S01.LAUNCHPD_PRODUCTION,LAUNCHPD_S01.LAUNCHPD_PRPTY,LAUNCHPD_S01.LAUNCHPD_RRD_FIRM_MAPNG,LAUNCHPD_S01.LAUNCHPD_SMART_FIRM_MAPNG
+:PROWEB_S01.ANNCMNT_ANNOUNCEMENTS,PROWEB_S01.ANNCMNT_USER_ACCESS,PROWEB_S01.ANNCMNT_USER_GRANTS,PROWEB_S01.ANNCMNT_ANNOUNCEMENT_GRANT,PROWEB_S01.APP_COMMON_PROPS,'PROWEB_S01.LAUNCHPD_PRODUCTION','PROWEB_S01.LAUNCHPD_PRPTY','PROWEB_S01.LAUNCHPD_RRD_FIRM_MAPNG','PROWEB_S01.LAUNCHPD_SMART_FIRM_MAPNG'
+table_exists_action=replace
+
+ 
+
+CREATE OR REPLACE DIRECTORY RITM0647668_PEGA_DATA_S01 AS '/arch/m4lynshr/backup/RITM0647668';
+GRANT READ, WRITE ON DIRECTORY RITM0647668_PEGA_DATA_S01 TO sys;
+
+ 
+
+
+nohup impdp parfile=impdp_PROWEB_S01_schema.par > /backup/m1prolnk/RITM0534398/impdp_PROWEB_S01_schema.log &
+
+ 
+
+#########################################################################################################################################################Multiple schema#####################################################################################
+
+userid= '/ as sysdba'
+directory=RITM0576744
+parallel=4
+dumpfile=expdp_pega_schemas_%U.dmp
+logfile=expdp_pega_schemas.log
+schemas='pega_data_s01','pega_rules_s01'
+
+. setohome m6phs
+Sqlplus/ as sysdba
+
+>CREATE OR REPLACE DIRECTORY RITM0576744 AS '/arch/m6phs/RITM0576744';
+
+>GRANT READ, WRITE ON DIRECTORY RITM0576744 TO sys;
+
+>Exit
+
+nohup expdp parfile=EXP_SCHEMA_CALYPSO_ODS_S01.par &> /backup/RITM0633934_expdp/EXP_SCHEMA_CALYPSO_ODS_S01.log &
+
+
+Validation:
+
+SELECT TABLE_NAME, NUM_ROWS
+FROM ALL_TABLES
+WHERE OWNER = 'SYMPH_LOC';
+ 
+
+##########################
+

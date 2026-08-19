@@ -1,0 +1,308 @@
+FAL_SERVER tells the standby database where to get missing archive logs from. FAL_CLIENT tells that server how to connect back to the standby database to send those logs.
+
+ON PRIMAR:
+ALTER SYSTEM SET FAL_SERVER='SMRT_STBY' SCOPE=BOTH;
+ALTER SYSTEM SET FAL_CLIENT='SMRT.WORLD' SCOPE=BOTH;
+
+ON STANDBY:
+
+ALTER SYSTEM SET FAL_SERVER='SMRT.WORLD' SCOPE=BOTH;
+ALTER SYSTEM SET FAL_CLIENT='SMRT_STBY' SCOPE=BOTH;
+
+###############################################################
+tns added on both primary & standby:
+SMRT_STBY =
+  (DESCRIPTION =
+    (ADDRESS_LIST =
+      (ADDRESS = (PROTOCOL = TCP)(HOST = dp0014abli.genworth.net)(PORT = 1521))
+    )
+    (CONNECT_DATA =
+      (SERVICE_NAME = SMRT_STBY)
+    )
+  )
+
+
+SMRT.WORLD =
+  (DESCRIPTION =
+    (ADDRESS_LIST =
+      (ADDRESS = (PROTOCOL = TCP)(HOST = SMRT_VIP.GENWORTH.NET)(PORT = 1521))
+    )
+    (CONNECT_DATA =
+      (SID = SMRT)
+      (SERVER = DEDICATED)
+    )
+  )
+
+############################################################################
+
+ON STANDBY LISTENER.ORA:IF LISTENER IS ALREADY RUNNING
+
+ (SID_DESC=
+      (GLOBAL_DBNAME = SMRT_STBY)
+      (ORACLE_HOME = /u01/oracle/product/19.3.0/db_2)
+      (SID_NAME = SMRT_STBY)
+    )
+  )
+
+
+This is the main block that describes a single database instance to the listener. It's essentially a set of instructions.
+
+GLOBAL_DBNAME = SMRT_STBY
+This is the service name that clients use to connect. In a Data Guard setup, this is the name the primary database uses in its log_archive_dest_2 parameter to send redo logs to the standby.
+
+ORACLE_HOME = /u01/oracle/product/19.3.0/db_2
+This specifies the location of the Oracle software installation for this database instance. The listener uses this path to find the necessary binaries and environment settings to connect to the database.
+
+SID_NAME = SMRT_STBY
+This is the System Identifier of the database instance. When the listener receives a connection request for the SMRT_STBY service, it uses this SID_NAME to hand off the connection to the correct running database instance on the server.
+
+###########################################################################################################################
+Create Physical Standby Database using RMAN backup_new Restore
+
+
+In this article, we will see Physical Standby database creation and configuration using RMAN backup_new and restore.
+
+Step 1: Connect to the Primary database and check if recovery area
+
+show parameter db_recovery
+#####################################################################################################################
+Step 2: Connect to RMAN and take backup_new
+
+rman target /
+
+backup_new database plus archivelog;---use any channels script.
+
+
+#####################################################################################################################
+Step 3: Create standby control file from the primary database and create pfile from spfile.
+
+ALTER DATABASE CREATE STANDBY CONTROLFILE AS '/tmp/smrt_dr/smrt.ctl';---replace conrtol file name on standby with same name as production.
+
+CREATE PFILE FROM SPFILE;
+#####################################################################################################################
+Step 4: Change following parameter in pfile.
+
+CHANGE FOLLOWING PARAMETER IN PFILE
+
+*.db_unique_name='smrt'
+
+*.fal_server='smrt'
+*.log_archive_dest_2='SERVICE=smrt ASYNC VALID_FOR=(ONLINE_LOGFILES,PRIMARY_ROLE) DB_UNIQUE_NAME=smrt'
+*.db_file_name_convert='/u08/oradata/smrt/data','/backup_new/smrt/datafile/','/u08/oradata/smrt/index/','/backup_new/smrt/datafile/'
+*.log_file_name_convert='/u08/oradata/smrt/redo/p1xprawx','/backup_new/smrt/redo','/u07/oradata/smrt/redo/','/backup_new/smrt/redo'
+
+
+start nomount;
+create spfile from pfile;
+
+#####################################################################################################################
+Step 5: Connect to Standby database server and create necessary directories.
+mkdir -p /backup_new/admin/smrt/adump
+mkdir -p /backup_new/smrt/arch
+mkdir -p /backup_new/smrt/datafile
+mkdir -p /backup_new/smrt/controlfile
+mkdir -p /backup_new/fast_recovery_area/smrt/controlfile
+mkdir -p /backup_new/smrt/onlinelog
+mkdir -p /backup_new/fast_recovery_area/smrt/onlinelog
+#####################################################################################################################
+Step 6: Transfer standby control file to standby database and rename it as defined in control_files initialization parameter.
+#####################################################################################################################
+Step 7: Transfer backup_new to Standby database server
+#####################################################################################################################
+Step 8: Transfer pfile to standby database
+#####################################################################################################################
+Step 9: Transfer password file to standby database.
+#####################################################################################################################
+Step 10: Connect to Standby database and create spfile from pfile.
+
+sqlplus / as sysdba 
+
+create spfile from pfile;
+
+File created.
+#####################################################################################################################
+Step 11: In standby database connect to RMAN and start the database in mount stage.
+rman target /
+startup nomount;
+restore standby controlfile from '/backup_new/smrt_backup/smrt.ctl';
+alter database mount;
+#####################################################################################################################
+Step 12: Restore database using restore database command.
+
+ catalog start with '/backup_new/smrt_backup';
+ 
+Adding db_file_name_convert and log_file_name_convert to the standby init file is a key step. The next actions involve restoring the standby control file, mounting the database, and finally restoring the database itself.
+
+
+
+Step 2: Restore the Standby Control File
+After creating the SPFILE, you'll need to restore the standby control file you created on the primary. This command uses the parameter file you just modified, which contains the new file path settings.
+
+Bash
+
+rman target /
+startup nomount;
+restore standby controlfile from '/path/to/your/smrt_standby.ctl';
+Step 3: Mount the Database
+Once the standby control file is restored, mount the database to prepare it for the data file restoration.
+
+Bash
+
+alter database mount;
+Step 4: Restore the Database
+With the DB_FILE_NAME_CONVERT parameter set in the SPFILE, RMAN will automatically redirect the restored data files to the new location. You can now simply run the restore database command.
+
+Bash
+
+run {
+allocate channel c1 device type disk;
+allocate channel c2 device type disk;
+allocate channel c3 device type disk;
+allocate channel c4 device type disk;
+allocate channel c5 device type disk;
+allocate channel c6 device type disk;
+restore database;
+release channel c1;
+release channel c2;
+release channel c3;
+release channel c4;
+release channel c5;
+release channel c6;
+}
+#####################################################################################################################
+Step 13: Connect to SQL prompt of standby database and create redo log files.
+
+alter system set standby_file_management=manual;
+
+alter database add standby logfile ('/backup_new/smrt/onlinelog/std_redo01.log') size 512m;
+alter database add standby logfile ('/backup_new/smrt/onlinelog/std_redo02.log') size 512m;
+alter database add standby logfile ('/backup_new/smrt/onlinelog/std_redo03.log') size 512m;
+
+alter database add logfile ('/smrt/onlinelog/redo01.log') size 512m;
+
+alter database add logfile ('/smrt/onlinelog/redo02.log') size 512m;
+
+alter database add logfile ('/smrt/onlinelog/redo03.log') size 512m;
+
+alter database add logfile ('/backup_new/fast_recovery_area/smrt/onlinelog/redo01.log') size 512m;
+
+alter database add logfile ('/backup_new/fast_recovery_area/smrt/onlinelog/redo02.log') size 512m;
+
+alter database add logfile ('/backup_new/fast_recovery_area/smrt/onlinelog/redo03.log') size 512m;
+
+alter system set standby_file_management=AUTO;
+
+Check Standby database synchronization with the Primary database
+#####################################################################################################################
+Step 14: Connect to the Primary database and check the role of the primary database.
+
+select name,open_mode,database_role from v$database;
+#####################################################################################################################
+Step 15: Connect to Standby database and check the role of the database.
+
+select name,open_mode,database_role from v$database;
+#####################################################################################################################
+Step 16: Check maximum archive log sequence from the primary.
+
+select max(sequence#) from v$thread;
+#####################################################################################################################
+Step 17: Check maximum archive log sequence from standby database.
+
+select max(sequence#) from v$thread;
+#####################################################################################################################
+Step 18: Start the MRP process at standby side.
+
+alter database recover managed standby database disconnect from session;
+
+alter database recover managed standby database cancel;
+
+
+select process,status from v$managed_standby;
+
+
+set lines 499
+SELECT DATABASE_ROLE, DB_UNIQUE_NAME INSTANCE, OPEN_MODE, PROTECTION_MODE, PROTECTION_LEVEL, SWITCHOVER_STATUS FROM V$DATABASE;
+
+#####################################################################################################################
+
+Step 19: Switch logfile at primary database
+
+alter system switch logfile;
+#####################################################################################################################
+Step 20: Check again max archive log sequence at the standby database.
+
+select max(sequence#) from
+ !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+ 
+ Configure the Primary Database (SMRT) ⚙️
+Your goal is to enable the primary database to send archived redo logs to the standby. Use the SMRT_STDBY.WORLD TNS entry for this purpose.
+
+Enable FORCE LOGGING: This command ensures all database changes are logged and will be sent to the standby.
+
+SQL
+
+ALTER DATABASE FORCE LOGGING;
+Set Archive Log Destinations: Modify the spfile to include both local and remote destinations. LOG_ARCHIVE_DEST_1 is the local archive log destination on the primary. LOG_ARCHIVE_DEST_2 is the remote destination for the standby, using the SERVICE parameter with your TNS alias.
+
+SQL
+
+-- On the primary database (SMRT)
+-- Assuming a local destination is already set, e.g.,
+-- ALTER SYSTEM SET LOG_ARCHIVE_DEST_1='LOCATION=/u01/app/oracle/archive' SCOPE=BOTH;
+
+-- Set up the remote destination for the primary:.
+ALTER SYSTEM SET LOG_ARCHIVE_DEST_2='SERVICE=SMRT_STBY LGWR ASYNC VALID_FOR=(ONLINE_LOGFILES,PRIMARY_ROLE) DB_UNIQUE_NAME=SMRT_STBY' SCOPE=BOTH;
+
+-- Set up the remote destination for the standby.
+ALTER SYSTEM SET LOG_ARCHIVE_DEST_2='SERVICE=SMRT ASYNC VALID_FOR=(ONLINE_LOGFILE,PRIMARY_ROLE) DB_UNIQUE_NAME=SMRT' SCOPE=BOTH;
+
+-- Enable the remote destination.
+ALTER SYSTEM SET LOG_ARCHIVE_DEST_STATE_2=ENABLE SCOPE=BOTH;
+SERVICE=SMRT_STDBY.WORLD: Uses the TNS entry you provided to connect to the standby.
+
+DB_UNIQUE_NAME=smrt_stdby: This is a crucial parameter that identifies the unique name of the standby database.
+#########################################################################################
+2. Configure the Standby Database (SMRT_STDBY) 🚀
+The standby database must be set up to receive and apply the logs.
+
+Set Archive Log Destinations and FAL Parameters: Modify the spfile of the standby database to define its local archive log destination and how it requests missing logs from the primary.
+
+SQL
+
+-- On the standby database (SMRT_STDBY)
+ALTER SYSTEM SET LOG_ARCHIVE_DEST_1='LOCATION=/backup_new/smrt/arch' SCOPE=BOTH;
+
+-- FAL (Fetch Archive Log) parameters are used by the standby to request a missing archive log from the primary.
+ALTER SYSTEM SET FAL_SERVER='SMRT.WORLD' SCOPE=BOTH;
+ALTER SYSTEM SET FAL_CLIENT='SMRT_STDBY.WORLD' SCOPE=BOTH;
+FAL_SERVER='SMRT.WORLD': This tells the standby where to find the primary (using its TNS alias).
+
+FAL_CLIENT='SMRT_STDBY.WORLD': This tells the primary how the standby identifies itself.
+
+3. Start Managed Recovery 🔄
+Once the standby database is in the MOUNT state, start the managed recovery process to automatically apply the archived redo logs as they are received.
+
+Start the recovery process:
+
+SQL
+
+-- Connect to the standby database
+-- Start the managed recovery process.
+ALTER DATABASE RECOVER MANAGED STANDBY DATABASE DISCONNECT FROM SESSION;
+DISCONNECT FROM SESSION: This allows the recovery process to run in the background, freeing your session.
+
+4. Verification ✅
+Finally, check the status on both databases to ensure log shipping is working.
+
+On the primary:
+
+SQL
+
+-- Check the status of the log archive destinations.
+SELECT DEST_ID, STATUS, DATABASE_MODE, PROTECTION_MODE FROM V$ARCHIVE_DEST_STATUS;
+On the standby:
+
+SQL
+
+-- Check if the redo logs are being received and applied.
+SELECT THREAD#, SEQUENCE#, APPLIED FROM V$ARCHIVED_LOG ORDER BY 2 DESC;

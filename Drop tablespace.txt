@@ -1,0 +1,30 @@
+DROP TABLESPACE DBA_AUDIT_DATA INCLUDING CONTENTS AND DATAFILES;
+
+##########################################
+
+BEFORE DROPPING TABLE SPACE CHECK HOW MANY TABLES ARE THERE IN TABLESPACE:
+
+Script to check table in tablespace:
+
+SQL> SELECT object_type, COUNT(*) FROM all_objects WHERE owner = 'DBA_AUDIT_S01' GROUP BY object_type ORDER BY object_type;
+
+OBJECT_TYPE               COUNT(*)
+----------------------- ----------
+PROCEDURE                        1
+TABLE                            1
+
+SQL> SELECT COUNT(*)
+FROM   DBA_TABLES
+WHERE  tablespace_name = 'DBA_AUDIT_DATA';  2    3
+
+  COUNT(*)
+----------
+         1
+
+SQL> SELECT TABLE_NAME FROM ALL_TABLES WHERE TABLESPACE_NAME = 'DBA_AUDIT_DATA';
+
+TABLE_NAME
+------------------------------
+AUDIT_HIST
+
+SQL>

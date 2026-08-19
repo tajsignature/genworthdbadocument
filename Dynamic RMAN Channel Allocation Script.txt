@@ -1,0 +1,39 @@
+vi rman_channel_optimizer.sh
+
+chmod 777 rman_channel_optimizer.sh
+
+./rman_channel_optimizer.sh
+####################################################################################################################
+
+Dynamic RMAN Channel Allocation Script
+#!/bin/bash
+# Get total physical CPU cores
+CPU_CORES=$(nproc --all)
+# Get total memory in GB
+TOTAL_MEM=$(free -g | awk '/^Mem:/{print $2}')
+# Check disk type (SSD or HDD)
+DISK_TYPE=$(lsblk -d -o name,rota | awk '$2==0{print "SSD"} $2==1{print "HDD"}')
+# Set base channel count based on storage type
+if [[ "$DISK_TYPE" == *"SSD"* ]]; then
+   BASE_CHANNELS=$(( CPU_CORES / 2 ))  # Use half of CPU cores for SSDs
+else
+   BASE_CHANNELS=$(( CPU_CORES / 4 ))  # Use one-fourth of CPU cores for HDDs
+fi
+# Adjust based on memory availability
+if [[ $TOTAL_MEM -lt 32 ]]; then
+   MAX_CHANNELS=$(( BASE_CHANNELS / 2 ))  # Reduce channels if memory < 32GB
+elif [[ $TOTAL_MEM -gt 128 ]]; then
+   MAX_CHANNELS=$(( BASE_CHANNELS + 8 ))  # Increase channels if memory > 128GB
+else
+   MAX_CHANNELS=$BASE_CHANNELS
+fi
+# Set upper limit (no more than 32 channels)
+if [[ $MAX_CHANNELS -gt 32 ]]; then
+   MAX_CHANNELS=32
+fi
+# Set lower limit (at least 4 channels)
+if [[ $MAX_CHANNELS -lt 4 ]]; then
+   MAX_CHANNELS=4
+fi
+# Print the recommended number of channels
+echo "Recommended RMAN Channels: $MAX_CHANNELS"

@@ -1,0 +1,48 @@
+mohammedmussaib.uddin@genworth.com
+
+DBA Portal access.
+Snapcenter.
+Sharepoint access.
+OEM PROD & OEM STAGE ---Alerts not receving.
+
+https://support.dbagenesis.com/post/oracle-18c-to-19c-data-guard-upgrade----DR UPGRADE
+
+######################################################################################################
+If server got rebooted run single script to start all the db on server.
+Below script will start all the DB on server.
+
+[oracle@ds0004abli db_maint]$ ./dbstartup.ksh
+Set ORACLE_SID=agent13c, set ORACLE_HOME=/u01/ora
+
+SCIENCE LOGIC:
+
+cognixplatform.sciencelogic@tcs.com <CogniXPlatform.ScienceLogic@tcs.com>; Karuppiah, Usha (Genworth, Contractor) <Usha.Karuppiah@genworth.com>; Karthik Madikonda <karthik.madikonda@tcs.com>; Usha Karuppiah <usha.karuppiah@tcs.com>
+
+###################################################################
+
+select * 
+from v$diag_info 
+where NAME = 'Diag Trace';
+
+find *.arc -mtime +10 -exec rm {} \;
+
+find *.trm -mtime +30 -exec rm {} \;
+find *.arc -mtime +30 -exec rm {} \;
+
+find /proc -maxdepth 2 -path "/proc/[0-9]*/status" -readable -exec awk -v FS=":" -v TOTSWP="$(cat /proc/meminfo | sed  -n -e "s/^SwapTotal:[ ]*\([0-9]*\) kB/\1/p")" '{process[$1]=$2;sub(/^[ \t]+/,"",process[$1]);} END {if(process["VmSwap"] && process["VmSwap"] != "0 kB") {used_swap=process["VmSwap"];sub(/[ a-zA-Z]+/,"",used_swap);percent=(used_swap/TOTSWP*100); printf "%10s %-30s %20s %6.2f%\n",process["Pid"],process["Name"],process["VmSwap"],percent} }' '{}' \;  | awk '{print $(NF-2),$0}' | sort -hr | head | cut -d " " -f2-
+
+spool file_name_new.sql
+select 'grant '||granted_role||' to '||grantee||';' from DBA_ROLE_PRIVS where grantee in (SELECT usr.username FROM sys.dba_users usr WHERE usr.created > (SELECT created FROM sys.v_$database))
+union all
+select 'grant '||privilege||' on '||owner||'.'||table_name||' to '||grantee||';' from DBA_TAB_PRIVS where grantee in (SELECT usr.username FROM sys.dba_users usr WHERE usr.created > (SELECT created FROM sys.v_$database))
+union all
+select 'grant '||privilege||' to '||grantee||';' from DBA_SYS_PRIVS where grantee in (SELECT usr.username FROM sys.dba_users usr WHERE usr.created > (SELECT created FROM sys.v_$database))
+union all
+select 'grant '||privilege||' ('||column_name||') '||' on '||owner||'.'||table_name||' to '||grantee||';' from DBA_COL_PRIVS where grantee in (SELECT usr.username FROM sys.dba_users usr WHERE usr.created > (SELECT created FROM sys.v_$database));
+spool off
+
+
+A (Morning)	07:00AM- 16:00 PM
+B (Afternoon)	14:00 PM - 23:00 PM
+C (Night)	22:30PM - 07:30AM
+G(General	10:00 AM- 7:00 PM

@@ -1,0 +1,388 @@
+Oracle 19c Database Upgrade From 12.2.0.1 to 19.2.0.0 Using DBUA
+
+d1admsrv DB upgrade activity : 
+******************************
+
+1 . Enable MM mode & # the cron jobs
+2 . Enable blackout in OEM
+3 . Create restorte point . 
+4 . perform preupgrade activities. 
+
+*******************************************************************************************************************************
+
+
+SELECT 'ALTER DATABASE DATAFILE ''' || file_name || ''' AUTOEXTEND ON NEXT 100M MAXSIZE UNLIMITED;' AS sql_statement
+FROM dba_data_files
+WHERE tablespace_name IN ('SYSTEM', 'SYSAUX', 'UNDOTBS1', 'USERS')
+UNION ALL
+SELECT 'ALTER DATABASE TEMPFILE ''' || file_name || ''' AUTOEXTEND ON NEXT 100M MAXSIZE UNLIMITED;' AS sql_statement
+FROM dba_temp_files
+WHERE tablespace_name = 'TEMP';
+
+#################################################################################
+dd0175alyn.genworth.net /home/oracle > crontab -e
+crontab: installing new crontab
+
+dd0175alyn.genworth.net /home/oracle > crontab -l | grep -i d1admsrv
+################################################ d1admsrv ################################################
+#40 17 * * * /u01/oracle/admin/jobs/statistics/scripts/statistics.ksh d1admsrv Estimate=20 Degree=4 > /u01/oracle/admin/jobs/statistics/logs/statistics_d1admsrv.out  2>&1
+#00 01 * * 0 /u01/oracle/admin/jobs/logfiletrim/scripts/logfiletrim_praful.ksh d1admsrv
+#20 04 * * * /u01/oracle/admin/jobs/expdp_bkup/scripts/expdp_source_code.ksh d1admsrv full=y retention=30 parallel=1 > /u01/oracle/admin/jobs/expdp_bkup/logs/exp_source_code_d1admsrv.out 2>&1
+#00 01 * * 6 /u01/oracle/admin/jobs/expdp_bkup/scripts/expdp_big.ksh d1admsrv full=y retention=15 parallel=1 > /u01/oracle/admin/jobs/expdp_bkup/logs/expdp_d1admsrv_full.out 2>&1
+#30 03 * * *  /u01/oracle/admin/jobs/audit/scripts/audit.ksh d1admsrv > /u01/oracle/admin/jobs/audit/logs/audit_d1admsrv.out 2>&1
+dd0175alyn.genworth.net /home/oracle >
+*******************************************************************************************************************************
+
+4. Create backup and restore point. 
+	i) DB should be in Archivelog mode.
+	
+SQL> archive log list;
+Database log mode              No Archive Mode
+Automatic archival             Disabled
+Archive destination            /exp_backup_new/arch/d1admsrv
+Oldest online log sequence     14609
+Current log sequence           14613
+SQL> !date
+Fri Jul 19 00:32:19 EDT 2024
+
+SQL> shut immediate ;
+Database closed.
+Database dismounted.
+ORACLE instance shut down.
+SQL>
+SQL> startup mount;
+ORACLE instance started.
+
+Total System Global Area 1.9327E+10 bytes
+Fixed Size                  5293464 bytes
+Variable Size            1.2482E+10 bytes
+Database Buffers         6777995264 bytes
+Redo Buffers               61812736 bytes
+Database mounted.
+SQL>
+SQL>
+SQL> alter database archivelog;
+
+Database altered.
+
+SQL> alter database open;
+
+Database altered.
+
+SQL> archive log list;
+Database log mode              Archive Mode
+Automatic archival             Enabled
+Archive destination            /exp_backup_new/arch/d1admsrv
+Oldest online log sequence     14609
+Next log sequence to archive   14613
+Current log sequence           14613
+SQL>
+
+*******************************************************************************************************************************
+
+ii) Create the FRA
+
+SQL>
+SQL> show parameter db_rec
+
+NAME                                 TYPE        VALUE
+------------------------------------ ----------- ------------------------------
+db_recovery_file_dest                string      /exp_backup_new/arch/d1admsrv/
+                                                 FRA
+db_recovery_file_dest_size           big integer 10G
+db_recycle_cache_size                big integer 0
+SQL>
+
+alter system set db_recovery_file_dest_size = 200G scope=both;---It should be half of the DB size.
+
+ALTER SYSTEM SET DB_RECOVERY_FILE_DEST = '/u23/oradata/s1admsrv/d1admsrv/arch/FRA' SCOPE=BOTH;
+SQL> create restore point d1admsrv_before_upgrade guarantee flashback database;---FRA should be created under archive location.
+
+Restore point created.
+
+SQL> set line 999
+SQL> select * from v$restore_point;
+
+ SQL> select * from v$restore_point;
+
+       SCN DATABASE_INCARNATION# GUA STORAGE_SIZE TIME                                                                        RESTORE_POINT_TIME                         PRE NAME                                                                                                                                  CON_ID
+---------- --------------------- --- ------------ --------------------------------------------------------------------------- --------------------------------------------------------------------------- --- -------------------------------------------------------------------------------------------------------------------------------- ----------
+1.6564E+13                     5 YES   1073741824 23-JUL-24 11.50.46.000000000 PM                                                                                        YES d1admsrv_BEFORE_UPGRADE                                                                                                                    0
+
+SQL>
+*******************************************************************************************************************************
+
+backup parameter file.
+SQL> create pfile from spfile;
+
+File created.
+
+SQL>
+
+take control file backup: 
+*******************************************************************************************************************************
+
+RMAN> backup current controlfile;
+
+*******************************************************************************************************************************
+
+5. Perform remediate tasks from preupgrade. 
+
+
+SQL> purge RECYCLEBIN;
+
+Recyclebin purged.
+
+SQL>
+
+
+run the utlrp.
+
+$ORACLE_HOME/rdbms/admin/utlrp.sql
+
+*******************************************************************************************************************************
+
+SQL> 
+select object_name , object_type , owner from dba_objects where status='INVALID' and owner='SYSTEM';
+select object_name , object_type , owner from dba_objects where status='INVALID' and owner='SYS';
+no rows selected
+
+SQL>
+
+SQL> select object_name , object_type , owner from dba_objects where status='INVALID' and owner='SYS';
+
+OBJECT_NAME                                                                                                                      OBJECT_TYPE             OWNER
+-------------------------------------------------------------------------------------------------------------------------------- ----------------------- --------------------------------------------------------------------------------------------------------------------------------
+DBMS_SQLDIAG                                                                                                                     PACKAGE BODY            SYS
+
+SQL>
+*******************************************************************************************************************************
+
+
+
+SQL> select * from v$encryption_wallet;
+
+WRL_TYPE             WRL_PARAMETER                     STATUS                         WALLET_TYPE          WALLET_OR FULLY_BAC     CON_ID
+-------------------- --------------------------------- ------------------------------ -------------------- --------- --------- ----------
+FILE                 /u01/oracle/admin/wallet/d1admsrv OPEN                           AUTOLOGIN            SINGLE    NO                 0
+                     /
+
+
+SQL>
+*******************************************************************************************************************************
+
+
+SQL> show parameter sga
+
+NAME                                 TYPE        VALUE
+------------------------------------ ----------- ------------------------------
+allow_group_access_to_sga            boolean     FALSE
+lock_sga                             boolean     FALSE
+pre_page_sga                         boolean     TRUE
+sga_max_size                         big integer 18G
+sga_target                           big integer 16G
+unified_audit_sga_queue_size         integer     1048576
+SQL>
+SQL>
+SQL> show parameter pga
+
+NAME                                 TYPE        VALUE
+------------------------------------ ----------- ------------------------------
+pga_aggregate_limit                  big integer 8G
+pga_aggregate_target                 big integer 4G
+SQL>
+*******************************************************************************************************************************
+
+SQL> SELECT PROPERTY_NAME, SUBSTR(property_value, 1, 30) value FROM DATABASE_PROPERTIES WHERE PROPERTY_NAME LIKE 'DST_%' ORDER BY PROPERTY_NAME;
+
+PROPERTY_NAME
+--------------------------------------------------------------------------------
+VALUE
+------------------------------
+DST_PRIMARY_TT_VERSION
+4
+
+DST_SECONDARY_TT_VERSION
+0
+
+DST_UPGRADE_STATE
+NONE---This should be none
+*******************************************************************************************************************************
+
+
+Ensure backup/FRA is complete before upgrade.
+*******************************************************************************************************************************
+
+col comp_id format a15
+ col COMP_NAME format a33
+ col status format a10
+col version format a15
+ col schema format a7
+ col OTHER_SCHEMAS format a45
+ col procedure format a33
+set line 999
+set pagesize 1000
+select COMP_ID , COMP_NAME , VERSION , STATUS , SCHEMA , PROCEDURE ,OTHER_SCHEMAS from dba_registry;
+
+COMP_ID         COMP_NAME                         VERSION         STATUS     SCHEMA  PROCEDURE                         OTHER_SCHEMAS
+--------------- --------------------------------- --------------- ---------- ------- --------------------------------- ---------------------------------------------
+XML             Oracle XDK                        12.1.0.2.0      VALID      SYS     XMLVALIDATE
+OWM             Oracle Workspace Manager          12.1.0.2.0      VALID      WMSYS   VALIDATE_OWM
+XDB             Oracle XML Database               12.1.0.2.0      INVALID    XDB     DBMS_REGXDB.VALIDATEXDB           ANONYMOUS,XS$NULL
+CATPROC         Oracle Database Packages and Type 12.1.0.2.0      INVALID    SYS     DBMS_REGISTRY_SYS.VALIDATE_CATPRO APPQOSSYS,DBSNMP,DIP,GSMADMIN_INTERNAL,ORACLE
+                s                                                                    C                                 _OCM,OUTLN,SYSTEM
+
+CATALOG         Oracle Database Catalog Views     12.1.0.2.0      VALID      SYS     DBMS_REGISTRY_SYS.VALIDATE_CATALO
+                                                                                     G
+
+
+Note:
+If any invalid fix it 1st.
+*******************************************************************************************************************************
+
+
+SQL> select object_name , object_type , owner from dba_objects where status='INVALID' and owner in ('SYS','SYSTEM');
+
+OBJECT_NAME               OBJECT_TYPE             OWNER
+------------------------- ----------------------- -------
+DBMS_SQLTCB_INTERNAL      PACKAGE BODY            SYS
+KU$_OUTLINE_VIEW          VIEW                    SYS
+OUTLN_PKG                 PACKAGE BODY            SYS
+
+SQL> select object_name , object_type , owner from dba_objects where status='INVALID' and owner='SYSTEM';
+
+no rows selected
+
+*******************************************************************************************************************************
+
+SQL> PURGE DBA_RECYCLEBIN ;
+
+DBA_Recyclebin purged.
+
+*******************************************************************************************************************************
+
+/u01/oracle/product/12.1.0/dbhome_1/jdk/bin/java \
+ -jar /u01/oracle/product/19.0.0/dbhome_1/rdbms/admin/preupgrade.jar \
+ FILE DIR /home/oracle/preupgrade
+ 
+ or
+ 
+SQL> @/u01/oracle/cfgtoollogs/d1admsrv/preupgrade/preupgrade_fixups.sql
+Executing Oracle PRE-Upgrade Fixup Script
+
+Auto-Generated by:       Oracle Preupgrade Script
+                         Version: 19.0.0.0.0 Build: 13
+Generated on:            2024-07-24 01:23:18
+
+For Source Database:     d1admsrv
+Source Database Version: 12.1.0.2.0
+For Upgrade to Version:  19.0.0.0.0
+
+Preup                             Preupgrade
+Action                            Issue Is
+Number  Preupgrade Check Name     Remedied    Further DBA Action
+------  ------------------------  ----------  --------------------------------
+    1.  purge_recyclebin          NO          Unexpected failure.  Manual fixu
+                                              p required.  FIXUP reports succe
+                                              ss, but a RECHECK indicated the
+                                              problem still exists.
+    2.  invalid_objects_exist     NO          Manual fixup recommended.
+    3.  exclusive_mode_auth       NO          Manual fixup recommended.
+    4.  tde_in_use                NO          Manual fixup recommended.
+    5.  mv_refresh                NO          Manual fixup recommended.
+    6.  component_info            NO          Informational only.
+                                              Further action is optional.
+    7.  min_archive_dest_size     NO          Informational only.
+                                              Further action is optional.
+    8.  rman_recovery_version     NO          Informational only.
+                                              Further action is optional.
+    9.  invalid_ora_obj_info      NO          Informational only.
+                                              Further action is optional.
+   10.  invalid_app_obj_info      NO          Informational only.
+                                              Further action is optional.
+
+The fixup scripts have been run and resolved what they can. However,
+there are still issues originally identified by the preupgrade that
+have not been remedied and are still present in the database.
+Depending on the severity of the specific issue, and the nature of
+the issue itself, that could mean that your database is not ready
+for upgrade.  To resolve the outstanding issues, start by reviewing
+the preupgrade_fixups.sql and searching it for the name of
+the failed CHECK NAME or Preupgrade Action Number listed above.
+There you will find the original corresponding diagnostic message
+from the preupgrade which explains in more detail what still needs
+to be done.
+
+PL/SQL procedure successfully completed.
+
+SQL>
+
+
+
+*******************************************************************************************************************************
+
+Start the upgrade : 
+********************
+
+1. completed shutdown one more time.
+
+SQL> shut immediate ;
+Database closed.
+Database dismounted.
+ORACLE instance shut down.
+
+SQL> startup
+ORACLE instance started.
+
+Total System Global Area 1.9327E+10 bytes
+Fixed Size                  5293464 bytes
+Variable Size            1.2482E+10 bytes
+Database Buffers         6777995264 bytes
+Redo Buffers               61812736 bytes
+Database mounted.
+Database opened.
+*******************************************************************************************************************************
+
+SQL> create pfile from spfile;
+
+File created.
+
+SQL>
+*******************************************************************************************************************************
+
+2. Set the environment variable and start the upgrade. 
+
+dd0175alyn.genworth.net /home/oracle > echo $ORACLE_SID
+d1admsrv
+dd0175alyn.genworth.net /home/oracle > echo $ORACLE_HOME
+/u01/oracle/product/12.1.0/db_1
+dd0175alyn.genworth.net /home/oracle > export ORACLE_HOME=/u01/oracle/product/19.3.0/db_1
+dd0175alyn.genworth.net /home/oracle > export PATH=$ORACLE_HOME/bin:$PATH
+dd0175alyn.genworth.net /home/oracle > echo $ORACLE_HOME
+/u01/oracle/product/19.3.0/db_1
+dd0175alyn.genworth.net /home/oracle > /u01/oracle/product/19.3.0/db_1/bin/dbua
+*******************************************************************************************************************************
+Issues:
+
+
+three findings on d1admsrv upgrade 
+ 
+
+NAME                                 TYPE        VALUE
+
+------------------------------------ ----------- ------------------------------
+
+db_recovery_file_dest                string      /backup/fra_2july24
+
+db_recovery_file_dest_size           big integer 10G
+ 
+you have to crate FRA mount inder Arch as per our standerd 
+ 
+
+the db_recovery_file_dest_size   should be set at least half of db size 
+ 
+
+also the db should be always start with spfile here its started using pfile 
+
+please make note of this for future upgrade . 
+ 

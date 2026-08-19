@@ -1,0 +1,17 @@
+
+SELECT owner_name, 
+job_name, operation, job_mode, state 
+FROM dba_datapump_jobs
+where state='EXECUTING';
+
+SELECT owner_name, job_name, operation, job_mode,
+state, attached_sessions
+FROM dba_datapump_jobs;
+
+SELECT w.sid, w.event, w.seconds_in_wait
+FROM V$SESSION s, DBA_DATAPUMP_SESSIONS d, V$SESSION_WAIT w
+WHERE s.saddr = d.saddr AND s.sid = w.sid;
+
+select user_id, session_id, status, start_time, suspend_time, sql_text, error_number,
+ error_msg
+ from dba_resumable;

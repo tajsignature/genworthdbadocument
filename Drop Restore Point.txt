@@ -1,0 +1,40 @@
+create restore point p1phscoe_DR_ACTIVITY guarantee flashback database;
+
+
+set lines 499
+SELECT DATABASE_ROLE, DB_UNIQUE_NAME INSTANCE, OPEN_MODE, PROTECTION_MODE, PROTECTION_LEVEL, SWITCHOVER_STATUS FROM V$DATABASE;
+
+col name for a20
+col GUARANTEE_FLASHBACK_DATABASE for a10
+col TIME for a60
+set lines 190
+select NAME,GUARANTEE_FLASHBACK_DATABASE,TIME from V$restore_point;
+
+NAME                 GUARANTEE_ TIME
+-------------------- ---------- ------------------------------------------------------------
+T8PROC1_BEFORE_UPGRA YES        11-OCT-24 01.36.46.000000000 AM
+DE_11OCT24
+
+
+SQL> select name,open_mode from v$database;
+
+NAME                 OPEN_MODE
+-------------------- --------------------
+T8PROC1              READ WRITE
+
+SQL> DROP RESTORE POINT M8ICN_RITM0669354;
+
+Restore point dropped.
+
+SQL>  col name for a20
+
+#########################################################################################
+
+script to check recovery free size and total size in oracle
+
+SELECT 
+    round((SPACE_LIMIT - SPACE_USED)/1024/1024/1024, 2) "Free Recovery Space (GB)",
+    round(SPACE_LIMIT/1024/1024/1024, 2) "Total Recovery Space (GB)" 
+FROM V$RECOVERY_FILE_DEST;
+
+select sum(bytes)/1024/1024/1024 size_in_gb from dba_data_files;

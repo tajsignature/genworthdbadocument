@@ -1,0 +1,1139 @@
+RITM0556048 P7BPM Oracle new database creation:
+
+Requested Item: RITM0556048
+Catalog Item: Database Request
+
+Variable Values: 
+Requested for = Srini Yadala (502003727)
+Location = Lynchburg
+Office/Cube = MST
+Requested by date = 2023-11-10
+Request type = New database
+Business service = PEGA-LTC Claims - Production
+CMDB Request type = Add
+Database name = P7BPM
+Database type = Oracle
+Environment = Production
+Status = Installed
+Owned by = Michael B Esposito (308001220)
+Company = Genworth
+IT operations emergency contact = @GNW GIST DBA
+Size of database in MB/GB = same as P6BPM
+Purpose = This is for Pega 8.8.3 Claims production environment
+Age of database = Permanent
+Estimated future growth of the database = same as P6BPM
+NLS character set = same as P6BPM
+Details = HI Team, 
+
+Could you please help with the below request.
+
+Create a new DB with name "P7BPM" ( Should be on Oracle version 19c)  with the same size, memory  and configuration parameters by copying  the existing DB "P6BPM". 
+
+We need the new DB with the exact data of P6BPM for us to progress with the upgrade. Existing Claims application ( P6BPM)  will be brought down at 6.45 PM EST on 10th November- Friday- This is tentative date and final date will be recorded on the request when it is finalized) and Final sync up with P6BPM should happen as soon as the existing application is brought down. Once the new DB is ready with the exact same data as P6BPM( at the earliest possible after 6.45 PM EST), Pega Upgrade will take place.
+
+We also need new DBs for DR and ADG ( for online reporting). So this will be 3 DBs in total and they are :
+
+1) P7BPM
+2) DR for P7BPM
+3) ADG for P7BPM ( For reporting)
+
+Above is the  requirement and request you to follow the suitable approach for the same.
+
+We had a brief discussion on this requirement with Prince and Amit .
+
+Exact date will be confirmed as soon as it is finalized. Meanwhile you can go ahead with the storage, DB installation, VIP creation etc.. tasks.
+
+Please let me know if any queries or additional details needed on the same. 
+
+Thank you for your help in advance.
+
+
+
+Reason = This DB is for Pega 8.8.3 Claims Upgrade ( For new environment) production environment.
+Notes = Exact Final date will be confirmed later.
+Watch list = Srini Yadala (502003727), Michael B Esposito (308001220), Ravi Singh (502007632), Surya Prasanth (501292965)
+Configuration Item = PEGA-LTC Claims - Production
+
+============================================================================================================================================================
+
+Raised RITM0557237 ticket for new mount point for Prod
+New Database name: p7bpm
+Server: dp0028alli
+Volume: USLI_dp0028alli_p7bpm_u31
+Size: 12TB
+Desired mount point: /u31/oradata/p7bpm
+oracle:dba >> Please provide read write permissions to the user
+
+RITM0559937 for Archive mount point on Prod
+New Database name: p7bpm
+Server: dp0028alli
+Volume: USLI_dp0028alli_p7bpm_arch
+Size: 20TB
+Desired mount point: /arch/p7bpm
+oracle:dba >> Please provide read write permissions to the user
+
+
+
+RITM0559750 for DR Mount point for Prod
+DR Database name: p7bpm
+Server: DP0012ABLI
+Volume: USLI_dp0012abli_p7bpm_u20
+Size: 9TB
+Desired mount point: /u20/oradata/p7bpm
+oracle:dba >> Please provide read write permissions to the user
+
+RITM0559939 DR Archive mount point for Prod
+DR Database name: p7bpm
+Server: DP0012ABLI
+Volume: USLI_dp0012abli_p7bpm_arch
+Size: 20TB
+Desired mount point: /arch/p7bpm
+oracle:dba >> Please provide read write permissions to the user
+
+
+
+RITM0559751 for Active DG DR Mount point for Prod
+Active Data Guard DR Database name: p7bpm
+Server: dp0032alli
+Volume: USLI_dp0032alli_p7bpm_u27
+Size: 9TB
+Desired mount point: /u27/oradata/p7bpm
+oracle:dba >> Please provide read write permissions to the user
+
+RITM0559940 Archive mount for Active DG DR for Prod
+Active Data Guard DR Database name: p7bpm
+Server: dp0032alli
+Volume: USLI_dp0032alli_p7bpm_arch
+Size: 20TB
+Desired mount point: /arch/p7bpm
+oracle:dba >> Please provide read write permissions to the user
+
+
+
+
+=====================================================================================================
+
+p6bpm_stdby.WORLD =
+  (DESCRIPTION =
+    (ADDRESS_LIST =
+      (ADDRESS = (PROTOCOL = TCP)(HOST = dp0012abli.genworth.net)(PORT = 1521))
+    )
+    (CONNECT_DATA =
+    (SERVER = DEDICATED)
+    (SERVICE_NAME = p6bpm_stdby)
+    )
+  )
+
+
+p6bpm.WORLD =
+  (DESCRIPTION =
+    (ADDRESS_LIST =
+      (ADDRESS = (PROTOCOL = TCP)(HOST = dp0028alli.genworth.net)(PORT = 1521))
+    )
+    (CONNECT_DATA =
+    (SERVER = DEDICATED)
+    (SERVICE_NAME = p6bpm)
+    )
+  )
+
+
+
+
+
+p6bpm.world =
+    (DESCRIPTION =
+        (ADDRESS =(PROTOCOL = TCP)(HOST = P6BPM_VIP.GENWORTH.NET)(PORT = 1521))
+        (CONNECT_DATA =
+         (SID = P6BPM)
+         (SERVER = DEDICATED)
+        )
+  )
+  
+p6bpm_adg_stdby.world =
+  (DESCRIPTION =
+    (ADDRESS_LIST =
+      (ADDRESS = (PROTOCOL = TCP)(HOST = dp0032alli.genworth.net)(PORT = 1521))
+    )
+    (CONNECT_DATA =
+    (SERVER = DEDICATED)
+    (SERVICE_NAME = p6bpm_adg_stdby)
+    )
+  )
+
+
+P6PHS.WORLD =
+  (DESCRIPTION =
+    (ADDRESS_LIST =
+      (ADDRESS = (PROTOCOL = TCP)(HOST = dp0029alli.genworth.net)(PORT = 1521))
+    )
+    (CONNECT_DATA =
+    (SERVER = DEDICATED)
+    (SERVICE_NAME = P6PHS)
+    )
+  )
+
+P6PHS_stdby.WORLD =
+  (DESCRIPTION =
+    (ADDRESS_LIST =
+      (ADDRESS = (PROTOCOL = TCP)(HOST = dp0012abli.genworth.net)(PORT = 1521))
+    )
+    (CONNECT_DATA =
+    (SERVER = DEDICATED)
+    (SERVICE_NAME = P6PHS)
+    )
+  )
+
+
+
+P6PHS.WORLD =
+  (DESCRIPTION =
+    (ADDRESS_LIST =
+      (ADDRESS = (PROTOCOL = TCP)(HOST = p6phs_vip.genworth.net)(PORT = 1521))
+    )
+    (CONNECT_DATA =
+    (SERVER = DEDICATED)
+    (SERVICE_NAME = P6PHS)
+    )
+  )
+
+p6phs_adg_stdby.WORLD =
+  (DESCRIPTION       =
+      (ADDRESS       =
+        (PROTOCOL    = TCP)
+        (HOST        = dp0032alli.genworth.net)
+        (PORT        = 1521)
+      )
+    (CONNECT_DATA    =
+      (SID           = p6phs)
+      (SERVER        = DEDICATED)
+    )
+  )
+
+==================================================================================================================
+
+
+RITM0565707
+CNAME (alias): p7bpm_vip.genworth.net
+Host (existing record): dp0028alli.genworth.net
+Kindly create vip for p7bpm database on server dp0028alli
+
+
+RITM0565883
+CNAME (alias): p7phs_vip.genworth.net
+Host (existing record): dp0029alli.genworth.net
+Kindly create vip for p7phs database on server dp0029alli
+
+
+---- Query to Check refrence database size (s6phs)----
+========================================================================================================================
+Check db size – large database
+
+For very big databases where the size run into multiple GB or TB, below command will help you get a bird’s eye view on the database size, used space and free space.
+========================================================================================================================
+ $ . setohome s6phs
+alias setm1anb set
+alias setm1bpm set
+alias setm1phs set
+alias setm6phs set
+alias setm1finshr set
+alias setm1gefahr set
+alias sets6bpm set
+alias sets6phs set
+alias setm1hqshr set
+alias setclns6bpm set
+alias setm2sbl set
+alias setmgenius set
+alias setm6bpm set
+alias sets6bpma set
+alias setp1filcln set
+alias sets6phsa set
+alias setm2cs set
+alias setm1sfdc set
+alias setm4lynshr set
+alias setclnsptfr set
+alias setm7mob set
+alias sets7mob set
+alias sets7phs set
+Set ORACLE_SID=s6phs, set ORACLE_HOME=/u01/oracle/product/12.1.0/db_1 using /etc/oratab
+$ sqlplus / as sysdba
+
+SQL*Plus: Release 12.1.0.2.0 Production on Wed Jul 19 09:54:25 2023
+
+Copyright (c) 1982, 2014, Oracle.  All rights reserved.
+
+
+Connected to:
+Oracle Database 12c Enterprise Edition Release 12.1.0.2.0 - 64bit Production
+With the Partitioning, OLAP, Advanced Analytics and Real Application Testing options
+
+SQL> select
+"Reserved_Space(GB)", "Reserved_Space(GB)" - "Free_Space(GB)" "Used_Space(GB)",
+  "Free_Space(GB)"
+from(
+  select
+ (select sum(bytes/(1014*1024*1024)) from dba_data_files) "Reserved_Space(GB)",
+(select sum(bytes/(1024*1024*1024)) from dba_free_space) "Free_Space(GB)"
+ from dual
+  );
+
+Reserved_Space(GB) Used_Space(GB) Free_Space(GB)
+------------------ -------------- --------------
+        454.567061     325.699446     128.867615
+
+========================================================================================================================
+---- Exact database size
+
+The size of the database is the space the files physically consume on disk. You can find this with -----
+========================================================================================================================
+
+SQL> col "Database Size" format a20
+col "Free space" format a20
+col "Used space" format a20
+select round(sum(used.bytes) / 1024 / 1024 / 1024 ) || ' GB' "Database Size"
+ , round(sum(used.bytes) / 1024 / 1024 / 1024 ) -
+round(free.p / 1024 / 1024 / 1024) || ' GB' "Used space"
+, round(free.p / 1024 / 1024 / 1024) || ' GB' "Free space"
+from (select bytes
+ from v$datafile
+union all
+select bytes
+from v$tempfile
+union all
+select bytes
+ from v$log) used
+, (select sum(bytes) as p
+ from dba_free_space) free
+  group by free.p
+  /
+
+Database Size        Used space           Free space
+-------------------- -------------------- --------------------
+506 GB               377 GB               129 GB
+
+SQL>
+
+============================================================================================================================================================
+
+Raised ticket RITM0542765 for new archive mount point creation
+Server: ds0005alli
+Volume: USLI_ds0005alli_s7phs_arch
+Size: 1TB
+Desired mount point: /arch/s7phs
+oracle:dba >> Please provide read write permissions to the user
+
+
+
+============================================================================================================================================================
+Once this mount is been created than run DBCA Application to create a new Database
+
+============================================================================================================================================================
+Password for S7PHS database to add in Cyberark safe
+h5V176R$SfMQTM0,z_YcL
+
+============================================================================================================================================================
+/u27/oradata/s7phs
+/arch/s7phs
+
+/u14/redo1
+/u15/redo2
+
+/u16/control1
+/u17/control2
+
+============================================================================================================================================================
+===========================================================================================================================================
+
+Password for S7PHS database to add in Cyberark safe
+Lu1+A1?Jw!9WE@%HlN2Nc
+
+===========================================================================================================================================
+
+Create Domain Name System (DNS) Entry Ticket RITM0552662 for vip name creation
+
+
+S7PHS.WORLD =
+  (DESCRIPTION =
+    (ADDRESS_LIST =
+      (ADDRESS = (PROTOCOL = TCP)(HOST = s7phs_vip.genworth.net)(PORT =1521))
+    )
+    (CONNECT_DATA =
+      (SERVER = DEDICATED)
+      (SERVICE_NAME = S7PHS)
+    )
+  )
+
+
+
+
+============================================================================================================================================================
+
+
+need to check if we need to create adg and Dr server
+
+P6BPM.WORLD =
+  (DESCRIPTION =
+    (ADDRESS_LIST =
+      (ADDRESS = (PROTOCOL = TCP)(HOST = p6bpm_vip.genworth.net)(PORT = 1521))
+    )
+    (CONNECT_DATA =
+    (SERVER = DEDICATED)
+    (SERVICE_NAME = P6BPM)
+    )
+  )
+
+
+p6bpm.world =
+    (DESCRIPTION =
+        (ADDRESS =
+            (PROTOCOL = TCP)
+          (HOST = P6BPM_VIP.GENWORTH.NET)
+          (PORT = 1521)
+    )
+        (CONNECT_DATA =
+         (SID = P6BPM)
+         (SERVER = DEDICATED)
+        )
+  )
+
+p6bpm_adg_stdby.world =
+  (DESCRIPTION =
+    (ADDRESS_LIST =
+      (ADDRESS = (PROTOCOL = TCP)(HOST = dp0032alli.genworth.net)(PORT = 1521))
+    )
+    (CONNECT_DATA =
+    (SERVER = DEDICATED)
+    (SERVICE_NAME = p6bpm_adg_stdby)
+    )
+  )
+
+
+p6bpm_stdby.WORLD =
+  (DESCRIPTION =
+    (ADDRESS_LIST =
+      (ADDRESS = (PROTOCOL = TCP)(HOST = dp0012abli.genworth.net)(PORT = 1521))
+    )
+    (CONNECT_DATA =
+    (SERVER = DEDICATED)
+    (SERVICE_NAME = p6bpm_stdby)
+    )
+  )
+
+============================================================================================================================================================
+
+Once new Database is created create the below Users, Profiles, Roles, Functions
+===============================================================================================================================
+
+CREATE PROFILE CHANGE_CONTROL LIMIT
+  SESSIONS_PER_USER 3
+  CPU_PER_SESSION DEFAULT
+  CPU_PER_CALL DEFAULT
+  CONNECT_TIME DEFAULT
+  IDLE_TIME 60
+  LOGICAL_READS_PER_SESSION DEFAULT
+  LOGICAL_READS_PER_CALL DEFAULT
+  COMPOSITE_LIMIT DEFAULT
+  PRIVATE_SGA DEFAULT
+  FAILED_LOGIN_ATTEMPTS DEFAULT
+  PASSWORD_LIFE_TIME DEFAULT
+  PASSWORD_REUSE_TIME DEFAULT
+  PASSWORD_REUSE_MAX DEFAULT
+  PASSWORD_LOCK_TIME DEFAULT
+  PASSWORD_GRACE_TIME DEFAULT
+  PASSWORD_VERIFY_FUNCTION DEFAULT;
+  
+  
+
+CREATE PROFILE "DEFAULT" LIMIT
+  SESSIONS_PER_USER UNLIMITED
+  CPU_PER_SESSION UNLIMITED
+  CPU_PER_CALL UNLIMITED
+  CONNECT_TIME UNLIMITED
+  IDLE_TIME UNLIMITED
+  LOGICAL_READS_PER_SESSION UNLIMITED
+  LOGICAL_READS_PER_CALL UNLIMITED
+  COMPOSITE_LIMIT UNLIMITED
+  PRIVATE_SGA UNLIMITED
+  FAILED_LOGIN_ATTEMPTS 10
+  PASSWORD_LIFE_TIME UNLIMITED
+  PASSWORD_REUSE_TIME UNLIMITED
+  PASSWORD_REUSE_MAX UNLIMITED
+  PASSWORD_LOCK_TIME UNLIMITED
+  PASSWORD_GRACE_TIME UNLIMITED
+  PASSWORD_VERIFY_FUNCTION VERIFY_FUNCTION;
+  
+  
+  
+CREATE PROFILE SECURE_USER LIMIT
+  SESSIONS_PER_USER 20
+  CPU_PER_SESSION UNLIMITED
+  CPU_PER_CALL DEFAULT
+  CONNECT_TIME DEFAULT
+  IDLE_TIME UNLIMITED
+  LOGICAL_READS_PER_SESSION UNLIMITED
+  LOGICAL_READS_PER_CALL DEFAULT
+  COMPOSITE_LIMIT DEFAULT
+  PRIVATE_SGA DEFAULT
+  FAILED_LOGIN_ATTEMPTS 10
+  PASSWORD_LIFE_TIME 90
+  PASSWORD_REUSE_TIME UNLIMITED
+  PASSWORD_REUSE_MAX UNLIMITED
+  PASSWORD_LOCK_TIME UNLIMITED
+  PASSWORD_GRACE_TIME 14
+  PASSWORD_VERIFY_FUNCTION VERIFY_FUNCTION;
+  
+  
+  
+CREATE ROLE EXEMPT_REDACTION NOT IDENTIFIED;
+
+-- Grantees of EXEMPT_REDACTION
+GRANT EXEMPT_REDACTION TO CHANGE_CONTROL_ROLE;
+GRANT EXEMPT_REDACTION TO GSMADMIN_INTERNAL;
+GRANT EXEMPT_REDACTION TO GSMCATUSER;
+GRANT EXEMPT_REDACTION TO GSMUSER;
+GRANT EXEMPT_REDACTION TO RNP_PORTAL_A01 WITH ADMIN OPTION;
+
+
+
+CREATE ROLE CHANGE_CONTROL_ROLE NOT IDENTIFIED;
+
+-- System privileges granted to CHANGE_CONTROL_ROLE
+GRANT ALTER ANY INDEX TO CHANGE_CONTROL_ROLE;
+GRANT ALTER ANY INDEXTYPE TO CHANGE_CONTROL_ROLE;
+GRANT ALTER ANY MATERIALIZED VIEW TO CHANGE_CONTROL_ROLE;
+GRANT ALTER ANY PROCEDURE TO CHANGE_CONTROL_ROLE;
+GRANT ALTER ANY ROLE TO CHANGE_CONTROL_ROLE;
+GRANT ALTER ANY SEQUENCE TO CHANGE_CONTROL_ROLE;
+GRANT ALTER ANY TABLE TO CHANGE_CONTROL_ROLE;
+GRANT ALTER ANY TRIGGER TO CHANGE_CONTROL_ROLE;
+GRANT ALTER ANY TYPE TO CHANGE_CONTROL_ROLE;
+GRANT ALTER PROFILE TO CHANGE_CONTROL_ROLE;
+GRANT ALTER SESSION TO CHANGE_CONTROL_ROLE;
+GRANT ALTER USER TO CHANGE_CONTROL_ROLE;
+GRANT COMMENT ANY TABLE TO CHANGE_CONTROL_ROLE;
+GRANT CREATE ANY INDEX TO CHANGE_CONTROL_ROLE;
+GRANT CREATE ANY INDEXTYPE TO CHANGE_CONTROL_ROLE;
+GRANT CREATE ANY PROCEDURE TO CHANGE_CONTROL_ROLE;
+GRANT CREATE ANY SEQUENCE TO CHANGE_CONTROL_ROLE;
+GRANT CREATE ANY SYNONYM TO CHANGE_CONTROL_ROLE;
+GRANT CREATE ANY TABLE TO CHANGE_CONTROL_ROLE;
+GRANT CREATE ANY TRIGGER TO CHANGE_CONTROL_ROLE;
+GRANT CREATE ANY TYPE TO CHANGE_CONTROL_ROLE;
+GRANT CREATE ANY VIEW TO CHANGE_CONTROL_ROLE;
+GRANT CREATE MATERIALIZED VIEW TO CHANGE_CONTROL_ROLE;
+GRANT CREATE PROFILE TO CHANGE_CONTROL_ROLE;
+GRANT CREATE PUBLIC SYNONYM TO CHANGE_CONTROL_ROLE;
+GRANT CREATE ROLE TO CHANGE_CONTROL_ROLE;
+GRANT CREATE SEQUENCE TO CHANGE_CONTROL_ROLE;
+GRANT CREATE SESSION TO CHANGE_CONTROL_ROLE;
+GRANT CREATE TABLE TO CHANGE_CONTROL_ROLE;
+GRANT CREATE TRIGGER TO CHANGE_CONTROL_ROLE;
+GRANT DEBUG ANY PROCEDURE TO CHANGE_CONTROL_ROLE;
+GRANT DELETE ANY TABLE TO CHANGE_CONTROL_ROLE;
+GRANT DROP ANY INDEX TO CHANGE_CONTROL_ROLE;
+GRANT DROP ANY INDEXTYPE TO CHANGE_CONTROL_ROLE;
+GRANT DROP ANY MATERIALIZED VIEW TO CHANGE_CONTROL_ROLE;
+GRANT DROP ANY PROCEDURE TO CHANGE_CONTROL_ROLE;
+GRANT DROP ANY SEQUENCE TO CHANGE_CONTROL_ROLE;
+GRANT DROP ANY SYNONYM TO CHANGE_CONTROL_ROLE;
+GRANT DROP ANY TABLE TO CHANGE_CONTROL_ROLE;
+GRANT DROP ANY TRIGGER TO CHANGE_CONTROL_ROLE;
+GRANT DROP ANY TYPE TO CHANGE_CONTROL_ROLE;
+GRANT DROP ANY VIEW TO CHANGE_CONTROL_ROLE;
+GRANT DROP PROFILE TO CHANGE_CONTROL_ROLE;
+GRANT DROP PUBLIC SYNONYM TO CHANGE_CONTROL_ROLE;
+GRANT EXECUTE ANY INDEXTYPE TO CHANGE_CONTROL_ROLE;
+GRANT EXECUTE ANY PROCEDURE TO CHANGE_CONTROL_ROLE;
+GRANT EXECUTE ANY TYPE TO CHANGE_CONTROL_ROLE;
+GRANT EXEMPT REDACTION POLICY TO CHANGE_CONTROL_ROLE;
+GRANT GLOBAL QUERY REWRITE TO CHANGE_CONTROL_ROLE;
+GRANT GRANT ANY OBJECT PRIVILEGE TO CHANGE_CONTROL_ROLE;
+GRANT GRANT ANY PRIVILEGE TO CHANGE_CONTROL_ROLE;
+GRANT GRANT ANY ROLE TO CHANGE_CONTROL_ROLE;
+GRANT INSERT ANY TABLE TO CHANGE_CONTROL_ROLE;
+GRANT ON COMMIT REFRESH TO CHANGE_CONTROL_ROLE;
+GRANT QUERY REWRITE TO CHANGE_CONTROL_ROLE;
+GRANT SELECT ANY DICTIONARY TO CHANGE_CONTROL_ROLE;
+GRANT SELECT ANY SEQUENCE TO CHANGE_CONTROL_ROLE;
+GRANT SELECT ANY TABLE TO CHANGE_CONTROL_ROLE;
+GRANT UPDATE ANY TABLE TO CHANGE_CONTROL_ROLE;
+
+-- Roles granted to CHANGE_CONTROL_ROLE
+GRANT EXEMPT_REDACTION TO CHANGE_CONTROL_ROLE;
+
+-- Grantees of CHANGE_CONTROL_ROLE
+GRANT CHANGE_CONTROL_ROLE TO "501295340";
+GRANT CHANGE_CONTROL_ROLE TO "502007467";
+GRANT CHANGE_CONTROL_ROLE TO "502007468";
+GRANT CHANGE_CONTROL_ROLE TO "502007619";
+GRANT CHANGE_CONTROL_ROLE TO "502007899";
+GRANT CHANGE_CONTROL_ROLE TO RNP_PORTAL_A01 WITH ADMIN OPTION;
+
+
+
+
+
+CREATE USER RNP_PORTAL_A01
+  IDENTIFIED BY VALUES 'S:E48DCD9AE91AC48D7297699780316A654DD98E881F4B7549C5148750F1F6;T:7DF8549417A4C7133CC99EB6AC2F9629656D944A105C188EC04D2DF448AF2735BAD3C130CE7CF834504FAE73C36F52FF59B4DB42EE8BA8872BCC36B24738B5734878EF914F9BA278F24C1AFE4E34555A;ADF4C2C6627F0063'
+  DEFAULT TABLESPACE USERS
+  TEMPORARY TABLESPACE TEMP
+  PROFILE DEFAULT
+  ACCOUNT UNLOCK;
+  -- 4 Roles for RNP_PORTAL_A01 
+  GRANT CHANGE_CONTROL_ROLE TO RNP_PORTAL_A01 WITH ADMIN OPTION;
+  GRANT EXECUTE_CATALOG_ROLE TO RNP_PORTAL_A01;
+  GRANT EXEMPT_REDACTION TO RNP_PORTAL_A01 WITH ADMIN OPTION;
+  GRANT SELECT_CATALOG_ROLE TO RNP_PORTAL_A01;
+  ALTER USER RNP_PORTAL_A01 DEFAULT ROLE ALL;
+  -- 53 System Privileges for RNP_PORTAL_A01 
+  GRANT ALTER ANY INDEX TO RNP_PORTAL_A01;
+  GRANT ALTER ANY PROCEDURE TO RNP_PORTAL_A01;
+  GRANT ALTER ANY ROLE TO RNP_PORTAL_A01;
+  GRANT ALTER ANY SEQUENCE TO RNP_PORTAL_A01;
+  GRANT ALTER ANY TABLE TO RNP_PORTAL_A01;
+  GRANT ALTER ANY TRIGGER TO RNP_PORTAL_A01;
+  GRANT ALTER PROFILE TO RNP_PORTAL_A01;
+  GRANT ALTER SESSION TO RNP_PORTAL_A01;
+  GRANT ALTER SYSTEM TO RNP_PORTAL_A01;
+  GRANT ALTER USER TO RNP_PORTAL_A01;
+  GRANT ANALYZE ANY TO RNP_PORTAL_A01;
+  GRANT COMMENT ANY TABLE TO RNP_PORTAL_A01;
+  GRANT CREATE ANY INDEX TO RNP_PORTAL_A01;
+  GRANT CREATE ANY PROCEDURE TO RNP_PORTAL_A01;
+  GRANT CREATE ANY SEQUENCE TO RNP_PORTAL_A01;
+  GRANT CREATE ANY SYNONYM TO RNP_PORTAL_A01;
+  GRANT CREATE ANY TABLE TO RNP_PORTAL_A01;
+  GRANT CREATE ANY TRIGGER TO RNP_PORTAL_A01;
+  GRANT CREATE ANY VIEW TO RNP_PORTAL_A01;
+  GRANT CREATE DATABASE LINK TO RNP_PORTAL_A01;
+  GRANT CREATE PROCEDURE TO RNP_PORTAL_A01;
+  GRANT CREATE PROFILE TO RNP_PORTAL_A01;
+  GRANT CREATE PUBLIC DATABASE LINK TO RNP_PORTAL_A01;
+  GRANT CREATE PUBLIC SYNONYM TO RNP_PORTAL_A01;
+  GRANT CREATE ROLE TO RNP_PORTAL_A01;
+  GRANT CREATE SEQUENCE TO RNP_PORTAL_A01;
+  GRANT CREATE SESSION TO RNP_PORTAL_A01;
+  GRANT CREATE SYNONYM TO RNP_PORTAL_A01;
+  GRANT CREATE TABLE TO RNP_PORTAL_A01;
+  GRANT CREATE TRIGGER TO RNP_PORTAL_A01;
+  GRANT CREATE USER TO RNP_PORTAL_A01;
+  GRANT CREATE VIEW TO RNP_PORTAL_A01;
+  GRANT DELETE ANY TABLE TO RNP_PORTAL_A01;
+  GRANT DROP ANY INDEX TO RNP_PORTAL_A01;
+  GRANT DROP ANY ROLE TO RNP_PORTAL_A01;
+  GRANT DROP ANY SYNONYM TO RNP_PORTAL_A01;
+  GRANT DROP ANY TABLE TO RNP_PORTAL_A01;
+  GRANT DROP ANY TRIGGER TO RNP_PORTAL_A01;
+  GRANT DROP ANY VIEW TO RNP_PORTAL_A01;
+  GRANT DROP PROFILE TO RNP_PORTAL_A01;
+  GRANT DROP USER TO RNP_PORTAL_A01;
+  GRANT EXECUTE ANY TYPE TO RNP_PORTAL_A01;
+  GRANT EXPORT FULL DATABASE TO RNP_PORTAL_A01;
+  GRANT GRANT ANY OBJECT PRIVILEGE TO RNP_PORTAL_A01;
+  GRANT GRANT ANY PRIVILEGE TO RNP_PORTAL_A01;
+  GRANT GRANT ANY ROLE TO RNP_PORTAL_A01;
+  GRANT IMPORT FULL DATABASE TO RNP_PORTAL_A01;
+  GRANT INSERT ANY TABLE TO RNP_PORTAL_A01;
+  GRANT SELECT ANY DICTIONARY TO RNP_PORTAL_A01;
+  GRANT SELECT ANY SEQUENCE TO RNP_PORTAL_A01;
+  GRANT SELECT ANY TABLE TO RNP_PORTAL_A01;
+  GRANT UNLIMITED TABLESPACE TO RNP_PORTAL_A01;
+  GRANT UPDATE ANY TABLE TO RNP_PORTAL_A01;
+  -- 60 Object Privileges for RNP_PORTAL_A01 
+    GRANT EXECUTE, DEBUG ON DBA_AUDIT_S01.AUDIT_PURGE TO RNP_PORTAL_A01;
+    GRANT DELETE, INSERT, SELECT, UPDATE ON SYS.AUD$ TO RNP_PORTAL_A01;
+    GRANT SELECT ON SYS.CDB_TABLESPACES TO RNP_PORTAL_A01;
+    GRANT SELECT ON SYS.COL$ TO RNP_PORTAL_A01;
+    GRANT SELECT ON SYS.DBA_OBJECTS TO RNP_PORTAL_A01 WITH GRANT OPTION;
+    GRANT SELECT ON SYS.DBA_PLSQL_OBJECT_SETTINGS TO RNP_PORTAL_A01 WITH GRANT OPTION;
+    GRANT SELECT ON SYS.DBA_SOURCE TO RNP_PORTAL_A01 WITH GRANT OPTION;
+    GRANT SELECT ON SYS.DBA_TABLESPACES TO RNP_PORTAL_A01;
+    GRANT SELECT ON SYS.DBA_TEMP_FILES TO RNP_PORTAL_A01;
+    GRANT EXECUTE ON SYS.DBMS_REGISTRY_SYS TO RNP_PORTAL_A01;
+    GRANT EXECUTE ON SYS.DO_TRUNCATE TO RNP_PORTAL_A01;
+    GRANT SELECT ON SYS.GV_$CONTAINERS TO RNP_PORTAL_A01;
+    GRANT SELECT ON SYS.GV_$RMAN_CONFIGURATION TO RNP_PORTAL_A01;
+    GRANT SELECT ON SYS.GV_$SESSION TO RNP_PORTAL_A01;
+    GRANT SELECT ON SYS.GV_$THREAD TO RNP_PORTAL_A01;
+    GRANT SELECT ON SYS.OBJ$ TO RNP_PORTAL_A01;
+    GRANT SELECT ON SYS.OBJAUTH$ TO RNP_PORTAL_A01;
+    GRANT SELECT ON SYS.TABLE_PRIVILEGE_MAP TO RNP_PORTAL_A01;
+    GRANT SELECT ON SYS.USER$ TO RNP_PORTAL_A01;
+    GRANT EXECUTE ON SYS.UTL_RECOMP TO RNP_PORTAL_A01;
+    GRANT SELECT ON SYS.UTL_RECOMP_ERRORS TO RNP_PORTAL_A01;
+    GRANT SELECT ON SYS.V_$ACTIVE_INSTANCES TO RNP_PORTAL_A01;
+    GRANT SELECT ON SYS.V_$ACTIVE_SESSION_HISTORY TO RNP_PORTAL_A01;
+    GRANT SELECT ON SYS.V_$ARCHIVED_LOG TO RNP_PORTAL_A01;
+    GRANT SELECT ON SYS.V_$ARCHIVE_DEST TO RNP_PORTAL_A01;
+    GRANT SELECT ON SYS.V_$ARCHIVE_DEST_STATUS TO RNP_PORTAL_A01;
+    GRANT SELECT ON SYS.V_$BACKUP TO RNP_PORTAL_A01;
+    GRANT SELECT ON SYS.V_$BACKUP_DATAFILE TO RNP_PORTAL_A01;
+    GRANT SELECT ON SYS.V_$BACKUP_PIECE TO RNP_PORTAL_A01;
+    GRANT SELECT ON SYS.V_$BACKUP_SET TO RNP_PORTAL_A01;
+    GRANT SELECT ON SYS.V_$BLOCK_CHANGE_TRACKING TO RNP_PORTAL_A01;
+    GRANT SELECT ON SYS.V_$CONTAINERS TO RNP_PORTAL_A01;
+    GRANT SELECT ON SYS.V_$CONTROLFILE TO RNP_PORTAL_A01;
+    GRANT SELECT ON SYS.V_$CONTROLFILE_RECORD_SECTION TO RNP_PORTAL_A01;
+    GRANT SELECT ON SYS.V_$DATABASE TO RNP_PORTAL_A01;
+    GRANT SELECT ON SYS.V_$DATABASE_INCARNATION TO RNP_PORTAL_A01;
+    GRANT SELECT ON SYS.V_$DATAFILE TO RNP_PORTAL_A01;
+    GRANT SELECT ON SYS.V_$DATAFILE_HEADER TO RNP_PORTAL_A01;
+    GRANT SELECT ON SYS.V_$DNFS_CHANNELS TO RNP_PORTAL_A01;
+    GRANT SELECT ON SYS.V_$INSTANCE TO RNP_PORTAL_A01;
+    GRANT SELECT ON SYS.V_$LICENSE TO RNP_PORTAL_A01;
+    GRANT SELECT ON SYS.V_$LOG TO RNP_PORTAL_A01;
+    GRANT SELECT ON SYS.V_$LOGFILE TO RNP_PORTAL_A01;
+    GRANT SELECT ON SYS.V_$NLS_PARAMETERS TO RNP_PORTAL_A01;
+    GRANT SELECT ON SYS.V_$OPTION TO RNP_PORTAL_A01;
+    GRANT SELECT ON SYS.V_$PARAMETER TO RNP_PORTAL_A01;
+    GRANT SELECT ON SYS.V_$PARAMETER2 TO RNP_PORTAL_A01;
+    GRANT SELECT ON SYS.V_$PDB_INCARNATION TO RNP_PORTAL_A01;
+    GRANT SELECT ON SYS.V_$RMAN_CONFIGURATION TO RNP_PORTAL_A01;
+    GRANT SELECT ON SYS.V_$SQLTEXT TO RNP_PORTAL_A01;
+    GRANT SELECT ON SYS.V_$STANDBY_LOG TO RNP_PORTAL_A01;
+    GRANT SELECT ON SYS.V_$SYSSTAT TO RNP_PORTAL_A01;
+    GRANT SELECT ON SYS.V_$SYSTEM_FIX_CONTROL TO RNP_PORTAL_A01;
+    GRANT SELECT ON SYS.V_$TABLESPACE TO RNP_PORTAL_A01;
+    GRANT SELECT ON SYS.V_$TEMPFILE TO RNP_PORTAL_A01;
+    GRANT SELECT ON SYS.V_$THREAD TO RNP_PORTAL_A01;
+    GRANT SELECT ON SYS.V_$TRANSACTION TO RNP_PORTAL_A01;
+    GRANT SELECT ON SYS.V_$TRANSPORTABLE_PLATFORM TO RNP_PORTAL_A01;
+    GRANT SELECT ON SYS.V_$VERSION TO RNP_PORTAL_A01;
+    GRANT SELECT ON SYS.V_X$KCCFE TO RNP_PORTAL_A01;
+
+
+
+
+
+
+CREATE USER SECADM_USER
+  IDENTIFIED BY VALUES 'BF7DEFC75A4D7B60'
+  DEFAULT TABLESPACE USERS
+  TEMPORARY TABLESPACE TEMP
+  PROFILE DEFAULT
+  ACCOUNT UNLOCK;
+  -- 1 System Privilege for SECADM_USER 
+  GRANT CREATE SESSION TO SECADM_USER;
+  -- 1 Tablespace Quota for SECADM_USER 
+  ALTER USER SECADM_USER QUOTA UNLIMITED ON USERS;
+  -- 2 Object Privileges for SECADM_USER 
+    GRANT SELECT ON SYS.DBA_USERS TO SECADM_USER;
+    GRANT SELECT ON SYS.USER$ TO SECADM_USER;
+	
+	
+	
+	
+	
+	
+CREATE OR REPLACE FUNCTION SYS.VERIFY_FUNCTION_APP_USRS (
+   username        VARCHAR2,
+   password        VARCHAR2,
+   old_password    VARCHAR2)
+   RETURN BOOLEAN
+IS
+   digitarray   VARCHAR2 (10) := '0123456789';
+   chararray    VARCHAR2 (52)
+                   := 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
+   lchararray   VARCHAR2 (26) := 'abcdefghijklmnopqrstuvwxyz';
+   uchararray   VARCHAR2 (26) := 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+   punctarray   VARCHAR2 (29) := '@.!#$%&(){}`*+,-/:;<=>?_[]~\|';
+   differ       NUMBER;
+   m            NUMBER;
+BEGIN
+   -- IA-5 I. For Application / Service Accounts, The password must be at least 12 characters in length;
+   IF LENGTH (password) < 12
+   THEN
+      raise_application_error (
+         -20006,
+         'GNW Security Policy Violation: Password must be at least 12 characters long.');
+   END IF;
+
+   -- IA-5 I. For Application / Service Accounts, The password cannot contain the The user¿¿¿¿¿¿s entire AccountName;
+   IF (   NLS_LOWER (PASSWORD) = NLS_LOWER (username)
+       OR INSTR (NLS_LOWER (PASSWORD), NLS_LOWER (username)) > 0)
+   THEN
+      RAISE_APPLICATION_ERROR (
+         -20006,
+         'GNW Security Policy Violation: The password cannot contain the The user¿¿¿¿¿¿s entire AccountName');
+   END IF;
+
+   -- IA-5 I. For Application / Service Accounts, Password must have complexity;
+   IF NOT (    REGEXP_LIKE (password, '[A-Z]+')
+           AND REGEXP_LIKE (password, '[a-z]+')
+           AND REGEXP_LIKE (password, '[0-9]+')
+           AND REGEXP_LIKE (password, '(\@|\#|\$|\!)+'))
+   THEN
+      IF NOT (REGEXP_LIKE (password, '[A-Z]+'))
+      THEN
+         RAISE_APPLICATION_ERROR (
+            -20006,
+            'GNW Security Policy Violation: Password must have complexity[Should have 1 or many Upper case letters]');
+      END IF;
+
+      IF NOT (REGEXP_LIKE (password, '[a-z]+'))
+      THEN
+         RAISE_APPLICATION_ERROR (
+            -20006,
+            'GNW Security Policy Violation: Password must have complexity[Should have 1 or many Lower case letters]');
+      END IF;
+
+      IF NOT (REGEXP_LIKE (password, '[0-9]+'))
+      THEN
+         RAISE_APPLICATION_ERROR (
+            -20006,
+            'GNW Security Policy Violation: Password must have complexity[Should have 1 or many Numbers]');
+      END IF;
+
+      IF NOT (REGEXP_LIKE (password, '(\@|\#|\$|\!)+'))
+      THEN
+         RAISE_APPLICATION_ERROR (
+            -20006,
+            'GNW Security Policy Violation: Password must have complexity[Should have 1 or many Special Characters: @ # $ or !]');
+      END IF;
+   END IF;
+
+
+   IF REGEXP_LIKE (
+         password,
+         '(spring|summer|fall|winter|genworth|12345678|87654321|700MainSt|700MainStreet|6620WBroad|6620WBroadSt|6620WBroadStreet|6620WestBroad|6620WestBroadSt|6620WestBroadStreet|3001Summer|3001SummerSt|3001SummerStreet|3003Summer|3003SummerSt)')
+   THEN
+      raise_application_error (
+         -20002,
+         'GNW Security Policy Violation: Password cannot contain Genworth-prohibited dictionary words');
+   END IF;
+
+   IF REGEXP_LIKE (
+         password,
+         '(3003SummerStreet|3100AlbertLankfo|3100AlbertLankford|3100AlbertLankfordDr|3100AlbertLankfordDrive|Lynchburg|LynchburgVA|Richmond|RichmondVA|Stamford|StamfordCT|Blythewood|BlythewoodSC|Raleigh|RaleighNC|password|passw0rd|pa55word|pa55w0rd|p@ssword|p@ssw0rd|p@55word|p@55w0rd|pa$$word|pa$$w0rd|pa$5word|pa5$w0rd|p@$$word|p@$$w0rd|p@$5word|p@5$w0rd)')
+   THEN
+      raise_application_error (
+         -20002,
+         'GNW Security Policy Violation: Password cannot contain Genworth-prohibited dictionary words');
+   END IF;
+
+   /*
+      IF old_password IS NOT NULL
+      THEN
+         differ := LENGTH (old_password) - LENGTH (password);
+
+         IF ABS (differ) < 3
+         THEN
+            IF LENGTH (password) < LENGTH (old_password)
+            THEN
+               m := LENGTH (password);
+            ELSE
+               m := LENGTH (old_password);
+            END IF;
+
+            differ := ABS (differ);
+
+            FOR i IN 1 .. m
+            LOOP
+               IF SUBSTR (password, i, 1) != SUBSTR (old_password, i, 1)
+               THEN
+                  differ := differ + 1;
+               END IF;
+            END LOOP;
+
+            IF differ < 3
+            THEN
+               raise_application_error (
+                  -20004,
+                  'GNW Security Policy Violation: Password should differ by at least 3 characters');
+            END IF;
+         END IF;
+      END IF;
+   */
+   -- Everything is fine; return TRUE ;
+   RETURN (TRUE);
+END;
+/
+
+
+
+
+
+
+
+CREATE PROFILE SWLICCOMP LIMIT
+  SESSIONS_PER_USER 20
+  CPU_PER_SESSION UNLIMITED
+  CPU_PER_CALL DEFAULT
+  CONNECT_TIME DEFAULT
+  IDLE_TIME UNLIMITED
+  LOGICAL_READS_PER_SESSION UNLIMITED
+  LOGICAL_READS_PER_CALL DEFAULT
+  COMPOSITE_LIMIT DEFAULT
+  PRIVATE_SGA DEFAULT
+  FAILED_LOGIN_ATTEMPTS 5
+  PASSWORD_LIFE_TIME UNLIMITED
+  PASSWORD_REUSE_TIME 365
+  PASSWORD_REUSE_MAX 12
+  PASSWORD_LOCK_TIME UNLIMITED
+  PASSWORD_GRACE_TIME 14
+  PASSWORD_VERIFY_FUNCTION VERIFY_FUNCTION_APP_USRS;
+  
+  
+  
+  
+  
+CREATE USER SWLICCOMP
+  IDENTIFIED BY VALUES 'S:DF568C476E9EE596B976C9578B4418E1FF8A5A960D7B3CB557B5B3EC7692;DB9CEE6CD67C749C'
+  DEFAULT TABLESPACE USERS
+  TEMPORARY TABLESPACE TEMP
+  PROFILE SWLICCOMP
+  ACCOUNT UNLOCK;
+  -- 1 Role for SWLICCOMP 
+  GRANT CONNECT TO SWLICCOMP;
+  ALTER USER SWLICCOMP DEFAULT ROLE ALL;
+  -- 3 System Privileges for SWLICCOMP 
+  GRANT CREATE SESSION TO SWLICCOMP;
+  GRANT SELECT ANY DICTIONARY TO SWLICCOMP;
+  GRANT SELECT ANY TABLE TO SWLICCOMP;
+
+
+========================================================================================================================================
+========================================================================================================================================
+========================================================================================================================================
+
+
+
+-----PEGA_DATA_S01
+
+CREATE TABLESPACE PEGA_DATA_S01 DATAFILE
+'/u16/oradata/p7mob/data/PEGA_DATA_S01.dbf' SIZE 1G AUTOEXTEND ON NEXT 100M MAXSIZE 30G;
+
+CREATE PROFILE "PEGA_DATA_S01" LIMIT
+SESSIONS_PER_USER UNLIMITED
+CPU_PER_SESSION UNLIMITED
+CPU_PER_CALL UNLIMITED
+CONNECT_TIME UNLIMITED
+IDLE_TIME UNLIMITED
+LOGICAL_READS_PER_SESSION UNLIMITED
+LOGICAL_READS_PER_CALL UNLIMITED
+COMPOSITE_LIMIT UNLIMITED
+PRIVATE_SGA UNLIMITED
+FAILED_LOGIN_ATTEMPTS 10
+PASSWORD_LIFE_TIME UNLIMITED
+PASSWORD_REUSE_TIME UNLIMITED
+PASSWORD_REUSE_MAX UNLIMITED
+PASSWORD_LOCK_TIME UNLIMITED
+PASSWORD_GRACE_TIME UNLIMITED
+PASSWORD_VERIFY_FUNCTION VERIFY_FUNCTION_APP_USRS;
+
+
+CREATE USER PEGA_DATA_S01
+IDENTIFIED BY "Peg#dJmj1a3fsdf"
+DEFAULT TABLESPACE PEGA_DATA_S01
+TEMPORARY TABLESPACE TEMP
+PROFILE PEGA_DATA_S01
+ACCOUNT UNLOCK;
+
+
+-- 3 Roles for PEGA_DATA_S01
+GRANT CONNECT TO PEGA_DATA_S01;
+GRANT GEFA_ROLE0 TO PEGA_DATA_S01;
+GRANT GEFA_ROLE1 TO PEGA_DATA_S01;
+ALTER USER PEGA_DATA_S01 DEFAULT ROLE ALL;
+-- 1 System Privilege for PEGA_DATA_S01
+GRANT UNLIMITED TABLESPACE TO PEGA_DATA_S01;
+-- 1 Tablespace Quota for PEGA_DATA_S01
+ALTER USER PEGA_DATA_S01 QUOTA UNLIMITED ON PEGA_DATA_S01;
+
+
+===============================================================================================
+
+---PEGA_RULES_S01
+
+
+CREATE TABLESPACE PEGA_RULES_S01 DATAFILE
+'/u16/oradata/p7mob/data/PEGA_RULES_S01.dbf' SIZE 1G AUTOEXTEND ON NEXT 100M MAXSIZE 30G;
+
+
+CREATE PROFILE "PEGA_RULES_S01" LIMIT
+SESSIONS_PER_USER UNLIMITED
+CPU_PER_SESSION UNLIMITED
+CPU_PER_CALL UNLIMITED
+CONNECT_TIME UNLIMITED
+IDLE_TIME UNLIMITED
+LOGICAL_READS_PER_SESSION UNLIMITED
+LOGICAL_READS_PER_CALL UNLIMITED
+COMPOSITE_LIMIT UNLIMITED
+PRIVATE_SGA UNLIMITED
+FAILED_LOGIN_ATTEMPTS 10
+PASSWORD_LIFE_TIME UNLIMITED
+PASSWORD_REUSE_TIME UNLIMITED
+PASSWORD_REUSE_MAX UNLIMITED
+PASSWORD_LOCK_TIME UNLIMITED
+PASSWORD_GRACE_TIME UNLIMITED
+PASSWORD_VERIFY_FUNCTION VERIFY_FUNCTION_APP_USRS;
+
+
+CREATE USER PEGA_RULES_S01
+IDENTIFIED BY "Jam#dJmj1p3obdf"
+DEFAULT TABLESPACE PEGA_RULES_S01
+TEMPORARY TABLESPACE TEMP
+PROFILE PEGA_RULES_S01
+ACCOUNT UNLOCK;
+
+-- 3 Roles for PEGA_RULES_S01
+GRANT CONNECT TO PEGA_RULES_S01;
+GRANT GEFA_ROLE0 TO PEGA_RULES_S01;
+GRANT GEFA_ROLE1 TO PEGA_RULES_S01;
+ALTER USER PEGA_RULES_S01 DEFAULT ROLE ALL;
+-- 1 System Privilege for PEGA_RULES_S01
+GRANT UNLIMITED TABLESPACE TO PEGA_RULES_S01;
+-- 1 Tablespace Quota for PEGA_RULES_S01
+ALTER USER PEGA_RULES_S01 QUOTA UNLIMITED ON PEGA_RULES_S01;
+
+
+===============================================================================================
+
+-----PEGA_BASE_USER
+
+
+CREATE USER PEGA_BASE_USER
+  IDENTIFIED BY "ktm#dTmj123ridee"
+  DEFAULT TABLESPACE USERS
+  TEMPORARY TABLESPACE TEMP
+  PROFILE DEFAULT
+  ACCOUNT UNLOCK;
+  -- 2 Roles for PEGA_BASE_USER 
+  GRANT CONNECT TO PEGA_BASE_USER;
+  GRANT SELECT_CATALOG_ROLE TO PEGA_BASE_USER;
+  ALTER USER PEGA_BASE_USER DEFAULT ROLE ALL;
+  -- 22 System Privileges for PEGA_BASE_USER 
+  GRANT ALTER ANY TABLE TO PEGA_BASE_USER;
+  GRANT ALTER ANY TRIGGER TO PEGA_BASE_USER;
+  GRANT ANALYZE ANY TO PEGA_BASE_USER;
+  GRANT ANALYZE ANY DICTIONARY TO PEGA_BASE_USER;
+  GRANT CREATE ANY INDEX TO PEGA_BASE_USER;
+  GRANT CREATE ANY PROCEDURE TO PEGA_BASE_USER;
+  GRANT CREATE ANY TABLE TO PEGA_BASE_USER;
+  GRANT CREATE ANY TRIGGER TO PEGA_BASE_USER;
+  GRANT CREATE ANY TYPE TO PEGA_BASE_USER;
+  GRANT CREATE ANY VIEW TO PEGA_BASE_USER;
+  GRANT DELETE ANY TABLE TO PEGA_BASE_USER;
+  GRANT DROP ANY INDEX TO PEGA_BASE_USER;
+  GRANT DROP ANY PROCEDURE TO PEGA_BASE_USER;
+  GRANT DROP ANY TABLE TO PEGA_BASE_USER;
+  GRANT DROP ANY TRIGGER TO PEGA_BASE_USER;
+  GRANT DROP ANY VIEW TO PEGA_BASE_USER;
+  GRANT EXECUTE ANY PROCEDURE TO PEGA_BASE_USER;
+  GRANT EXEMPT REDACTION POLICY TO PEGA_BASE_USER;
+  GRANT GRANT ANY OBJECT PRIVILEGE TO PEGA_BASE_USER;
+  GRANT INSERT ANY TABLE TO PEGA_BASE_USER WITH ADMIN OPTION;
+  GRANT SELECT ANY TABLE TO PEGA_BASE_USER;
+  GRANT UPDATE ANY TABLE TO PEGA_BASE_USER;
+  -- 3 Tablespace Quotas for PEGA_BASE_USER 
+  ALTER USER PEGA_BASE_USER QUOTA UNLIMITED ON PEGA_DATA_S01;
+  ALTER USER PEGA_BASE_USER QUOTA UNLIMITED ON PEGA_RULES_S01;
+  ALTER USER PEGA_BASE_USER QUOTA UNLIMITED ON USERS;
+  
+  
+===============================================================================================
+  
+-----PEGA_INSTALL_USER
+  
+CREATE USER PEGA_INSTALL_USER
+  IDENTIFIED BY "Ptm#dTmj676obdfe"
+  DEFAULT TABLESPACE USERS
+  TEMPORARY TABLESPACE TEMP
+  PROFILE DEFAULT
+  ACCOUNT UNLOCK;
+  -- 3 Roles for PEGA_INSTALL_USER 
+  GRANT CONNECT TO PEGA_INSTALL_USER;
+  GRANT EXEMPT_REDACTION TO PEGA_INSTALL_USER;
+  GRANT SELECT_CATALOG_ROLE TO PEGA_INSTALL_USER;
+  ALTER USER PEGA_INSTALL_USER DEFAULT ROLE ALL;
+  -- 21 System Privileges for PEGA_INSTALL_USER 
+  GRANT ALTER ANY TABLE TO PEGA_INSTALL_USER;
+  GRANT ALTER ANY TRIGGER TO PEGA_INSTALL_USER;
+  GRANT ANALYZE ANY TO PEGA_INSTALL_USER;
+  GRANT ANALYZE ANY DICTIONARY TO PEGA_INSTALL_USER;
+  GRANT CREATE ANY INDEX TO PEGA_INSTALL_USER;
+  GRANT CREATE ANY PROCEDURE TO PEGA_INSTALL_USER;
+  GRANT CREATE ANY TABLE TO PEGA_INSTALL_USER;
+  GRANT CREATE ANY TRIGGER TO PEGA_INSTALL_USER;
+  GRANT CREATE ANY TYPE TO PEGA_INSTALL_USER;
+  GRANT CREATE ANY VIEW TO PEGA_INSTALL_USER;
+  GRANT DELETE ANY TABLE TO PEGA_INSTALL_USER;
+  GRANT DROP ANY INDEX TO PEGA_INSTALL_USER;
+  GRANT DROP ANY PROCEDURE TO PEGA_INSTALL_USER;
+  GRANT DROP ANY TABLE TO PEGA_INSTALL_USER;
+  GRANT DROP ANY TRIGGER TO PEGA_INSTALL_USER;
+  GRANT DROP ANY VIEW TO PEGA_INSTALL_USER;
+  GRANT EXECUTE ANY PROCEDURE TO PEGA_INSTALL_USER;
+  GRANT GRANT ANY OBJECT PRIVILEGE TO PEGA_INSTALL_USER;
+  GRANT INSERT ANY TABLE TO PEGA_INSTALL_USER WITH ADMIN OPTION;
+  GRANT SELECT ANY TABLE TO PEGA_INSTALL_USER;
+  GRANT UPDATE ANY TABLE TO PEGA_INSTALL_USER;
+  -- 3 Tablespace Quotas for PEGA_INSTALL_USER 
+  ALTER USER PEGA_INSTALL_USER QUOTA UNLIMITED ON PEGA_DATA_S01;
+  ALTER USER PEGA_INSTALL_USER QUOTA UNLIMITED ON PEGA_RULES_S01;
+  ALTER USER PEGA_INSTALL_USER QUOTA UNLIMITED ON USERS;
+  
+===============================================================================================
+Update Database inventory for adding new database in P1LYNDBA
+
+----S7PHS
+
+select * from DB_ENV_S01.DBINSTANCE
+where SERVER_NAME = 'ds0005alli'
+order by database_name;
+
+select max(db_id) from dbinstance
+--Output+1
+54179906 + 1
+
+
+select * from DB_ENV_S01.DBINSTANCE
+where SERVER_NAME = 'ds0005alli' and Database_name='s6phs';
+
+
+Insert into DB_ENV_S01.DBINSTANCE(SERVER_NAME, DB_ID, DATABASE_NAME, INSTANCE_NAME, DB_TYPE, DB_VERSION, DB_ENV, APPL_NAME, BACKUP_TYPE, STANDBY, SERVER_ID,VIP_NAME ,DB_CRITICALITY, DATABASE_OWNER)
+Values('ds0005alli', 54179907, 'S7PHS', 'S7PHS', 'Oracle', '19.7.0.0.0','Stage', 'Claims Pega Mobile application', 'Daily', 'N', 1111127,'p7mob_vip.genworth.net','Y', 'Ric.Evans@genworth.com');
+
+
+select * from DB_ENV_S01.DBINSTANCE
+where SERVER_NAME = 'ds0005alli' and Database_name ='p7mob';
+
+commit
+
+===============================================================================================
+
+Send email to Pushpendra to add the database to Cyberark safe:
+
+Hi Pushpendra,
+
+
+Please add the below new database details in Cyberark:
+
+Password for S7PHS database to add in Cyberark safe
+Database Name: S7PHS
+SYS Password: W#5nI3t%!kZa9uXbU7%7f
+
+
+
+Connection details updated in tnsnames.ora:
+
+S7PHS.WORLD =
+(DESCRIPTION =
+(ADDRESS_LIST =
+(ADDRESS = (PROTOCOL = TCP)(HOST = s7phs_vip.genworth.net)(PORT =1521))
+)
+(CONNECT_DATA =
+(SERVER = DEDICATED)
+(SERVICE_NAME = S7PHS)
+)
+)
+
+Thanks & Regards,
+Pravin Shetty
+
+
+
+===============================================================================================
+
+
+
+

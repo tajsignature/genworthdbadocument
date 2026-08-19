@@ -1,0 +1,7 @@
+export ORACLE_HOME=/dboracle-cfdi/12.1.0.2
+ export ORACLE_BASE=/dboracle-cfdi
+ export TNS_ADMIN=/dboracle-cfdi/12.1.0.2/network/admin
+ export LD_LIBRARY_PATH=$ORACLE_HOME/lib
+ export LD_LIBRARY_PATH=$ORACLE_HOME/lib
+ export PATH=$ORACLE_HOME/bin:$PATH
+export PATH=/dboracle-cfdi/12.1.0.2/OPatch:$PATH

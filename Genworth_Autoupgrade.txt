@@ -1,0 +1,537 @@
+set lines 499
+SELECT DATABASE_ROLE, DB_UNIQUE_NAME INSTANCE, OPEN_MODE, PROTECTION_MODE, PROTECTION_LEVEL, SWITCHOVER_STATUS FROM V$DATABASE;
+
+select sum(bytes)/1024/1024/1024 size_in_gb from dba_data_files;
+
+create pfile='/u23/arch/t8proc1/autoupgrade_11oct24/pfile_before.ora' from spfile;
+alter database backup controlfile to trace as '/u23/arch/t8proc1/autoupgrade_11oct24/before_control.trc';
+
+
+select sum(bytes)/1024/1024/1024 size_in_gb from dba_data_files;
+
+4. Create backup and restore point. 
+	i) DB should be in Archivelog mode.
+	
+SQL> archive log list;
+Database log mode              No Archive Mode
+Automatic archival             Disabled
+Archive destination            /exp_backup_new/arch/d1admsrv
+Oldest online log sequence     14609
+Current log sequence           14613
+SQL> !date
+Fri Jul 19 00:32:19 EDT 2024
+
+SQL> shut immediate ;
+Database closed.
+Database dismounted.
+ORACLE instance shut down.
+SQL>
+SQL> startup mount;
+ORACLE instance started.
+
+Total System Global Area 1.9327E+10 bytes
+Fixed Size                  5293464 bytes
+Variable Size            1.2482E+10 bytes
+Database Buffers         6777995264 bytes
+Redo Buffers               61812736 bytes
+Database mounted.
+SQL>
+SQL>
+SQL> alter database archivelog;
+
+Database altered.
+
+SQL> alter database open;
+
+Database altered.
+
+SQL> archive log list;
+Database log mode              Archive Mode
+Automatic archival             Enabled
+Archive destination            /exp_backup_new/arch/d1admsrv
+Oldest online log sequence     14609
+Next log sequence to archive   14613
+Current log sequence           14613
+SQL>
+
+###############################################################################################################################
+Before Upgrade
+
+Stop Data Guard: On primary database, defer the redo log transport to the standby
+
+On Primary:
+===========
+
+SQL> show parameter log_archive_dest_2 
+SQL> alter system set log_archive_dest_state_2='defer' scope=both;
+Cancel redolog apply on standby and shutdown the database
+
+On Standby:
+===========
+
+SQL> alter database recover managed standby database cancel;
+SQL> Shut immediate;
+###############################################################################################################################
+Primary :
+
+** Database Backup  
+** tnsnames.ora
+** listener.ora
+** sqlnet.ora
+** pfile and spfile
+** orapw file
+
+ii) Create the FRA
+
+SQL>
+SQL> show parameter db_rec
+alter system set db_recovery_file_dest='/u23/arch/flashback/t8proc1' scope=both;
+
+alter system set db_recovery_file_dest_size=60G scope=both;
+
+NAME                                 TYPE        VALUE
+------------------------------------ ----------- ------------------------------
+db_recovery_file_dest                string      /exp_backup_new/arch/d1admsrv/
+                                                 FRA
+db_recovery_file_dest_size           big integer 1000G----this should be half of the DB size.
+db_recycle_cache_size                big integer 0
+SQL>
+
+SQL> show parameter db_recovery_file
+
+
+SQL> select name from V$RECOVERY_FILE_DEST;
+
+NAME
+--------------------------------------
+/dbaclassdb/oradata/FRA
+
+
+2. Change db_recovery_file_dest parameter.
+
+SQL> 
+
+SQL> create restore point t8proc1_before_upgrade_11oct24 guarantee flashback database;
+
+Restore point created.
+
+col name for a30
+col GUARANTEE_FLASHBACK_DATABASE for a10
+col TIME for a60
+set lines 190
+select NAME,GUARANTEE_FLASHBACK_DATABASE,TIME from V$restore_point;
+
+
+       SCN DATABASE_INCARNATION# GUA STORAGE_SIZE TIME                                                                        RESTORE_POINT_TIME                         PRE NAME                                                                                                                                  CON_ID
+---------- --------------------- --- ------------ --------------------------------------------------------------------------- --------------------------------------------------------------------------- --- -------------------------------------------------------------------------------------------------------------------------------- ----------
+1.6564E+13                     5 YES   1073741824 23-JUL-24 11.50.46.000000000 PM                                                                                        YES d1admsrv_BEFORE_UPGRADE                                                                                                                    0
+################################################################################################################
+restore db from restore point if DBUA fails
+$> su – oracle
+$> sqlplus / as sysdba;
+SQL> select current_scn from v$database;
+SQL> shutdown immediate;
+SQL> startup mount;
+SQL> select * from v$restore_point;
+SQL> flashback database to restore point T1CLFDW_BEFORE_DOWNGRADE_21_2;
+SQL> alter database open resetlogs;
+SQL> select current_scn from v$database;
+SQL>
+###############################################################################################################################
+
+backup parameter file.
+SQL> create pfile from spfile;---copy to backup location
+
+File created.
+###############################################################################################################################
+
+SQL>
+
+take control file backup: 
+
+RMAN> backup current controlfile;---copy to backup location.
+###############################################################################################################################
+
+5. Perform remediate tasks from preupgrade. 
+
+
+SQL> purge RECYCLEBIN;
+
+Recyclebin purged.
+
+SQL>
+
+###############################################################################################################################
+
+run the utlrp.
+
+@$ORACLE_HOME/rdbms/admin/utlrp.sql
+###############################################################################################################################
+
+
+SET LINES 200
+COL OWNER FOR A20
+COL OBJECT_NAME FOR A30
+SELECT OWNER, OBJECT_NAME, STATUS
+FROM DBA_OBJECTS WHERE STATUS NOT IN ('VALID');
+
+SQL>
+SYS/SYSTEM INVALID OBJECTS
+OWNER                         |OBJECT_NAME
+|OBJECT_TYPE
+--------------------------------------------------------------------------------
+------------------------------------------------
+SYS                           DBA_OUTLINES
+VIEW
+SYS                           DBA_OUTLINE_HINTS
+VIEW
+SYS                           DBMS_SQLTCB_INTERNAL
+PACKAGE BODY
+SYS                           KU$_OUTLINE_VIEW
+VIEW
+SYS                           OUTLN_PKG
+PACKAGE BODY
+SYS                           USER_OUTLINES
+VIEW
+SYS                           USER_OUTLINE_HINTS
+VIEW
+SYSTEM                        RODS_BRANCH_LKP_VW
+VIEW
+
+###############################################################################################################################
+If required drop view.
+
+SQL> drop view DBA_OUTLINES;
+
+View dropped.
+
+SQL> drop view DBA_OUTLINE_HINTS;
+
+View dropped.
+
+SQL> drop package DBMS_SQLTCB_INTERNAL body;
+drop package DBMS_SQLTCB_INTERNAL body
+                                  *
+ERROR at line 1:
+ORA-00933: SQL command not properly ended
+
+
+SQL> drop package DBMS_SQLTCB_INTERNAL;
+
+Package dropped.
+
+SQL> drop view KU$_OUTLINE_VIEW;
+
+View dropped.
+
+SQL> alter package OUTLN_PKG compile body;
+
+Warning: Package Body altered with compilation errors.
+###############################################################################################################################
+
+SQL> show errors
+Errors for PACKAGE BODY OUTLN_PKG:
+###############################################################################################################################
+
+SQL> select object_name , object_type , owner from dba_objects where status='INVALID' and owner='SYSTEM';
+
+no rows selected
+
+###############################################################################################################################
+
+
+SQL> select object_name , object_type , owner from dba_objects where status='INVALID' and owner='SYS';
+
+OBJECT_NAME                                                                                                                      OBJECT_TYPE             OWNER
+-------------------------------------------------------------------------------------------------------------------------------- ----------------------- --------------------------------------------------------------------------------------------------------------------------------
+DBMS_SQLDIAG                                                                                                                     PACKAGE BODY            SYS
+
+SQL>
+
+###############################################################################################################################
+Wallet should be NO
+
+SQL> select * from v$encryption_wallet;
+
+WRL_TYPE             WRL_PARAMETER                     STATUS                         WALLET_TYPE          WALLET_OR FULLY_BAC     CON_ID
+-------------------- --------------------------------- ------------------------------ -------------------- --------- --------- ----------
+FILE                 /u01/oracle/admin/wallet/d1admsrv OPEN                           AUTOLOGIN            SINGLE    NO                 0
+                     /
+
+
+SQL>
+###############################################################################################################################
+SGA should be minimum 3GB.
+
+SQL> show parameter sga
+
+NAME                                 TYPE        VALUE
+------------------------------------ ----------- ------------------------------
+allow_group_access_to_sga            boolean     FALSE
+lock_sga                             boolean     FALSE
+pre_page_sga                         boolean     TRUE
+sga_max_size                         big integer 18G
+sga_target                           big integer 16G
+unified_audit_sga_queue_size         integer     1048576
+SQL>
+SQL>
+###############################################################################################################################
+
+SQL> show parameter pga
+
+NAME                                 TYPE        VALUE
+------------------------------------ ----------- ------------------------------
+pga_aggregate_limit                  big integer 8G
+pga_aggregate_target                 big integer 4G
+SQL>
+
+ALTER SYSTEM SET pga_aggregate_limit=100G SCOPE=BOTH;
+ALTER SYSTEM SET pga_aggregate_target=100G SCOPE=BOTH;
+###############################################################################################################################
+
+SQL> SELECT PROPERTY_NAME, SUBSTR(property_value, 1, 30) value FROM DATABASE_PROPERTIES WHERE PROPERTY_NAME LIKE 'DST_%' ORDER BY PROPERTY_NAME;
+
+PROPERTY_NAME
+--------------------------------------------------------------------------------
+VALUE
+------------------------------
+DST_PRIMARY_TT_VERSION
+4
+
+DST_SECONDARY_TT_VERSION
+0
+
+DST_UPGRADE_STATE
+NONE----THIS SHOULD BE NONE.
+###############################################################################################################################
+components valid check:if any component is invalid fix before dbua.
+
+col comp_id format a15
+ col COMP_NAME format a33
+ col status format a10
+col version format a15
+ col schema format a7
+ col OTHER_SCHEMAS format a45
+ col procedure format a33
+set line 999
+set pagesize 1000
+select COMP_ID , COMP_NAME , VERSION , STATUS , SCHEMA , PROCEDURE ,OTHER_SCHEMAS from dba_registry;
+
+COMP_ID         COMP_NAME                         VERSION         STATUS     SCHEMA  PROCEDURE                         OTHER_SCHEMAS
+--------------- --------------------------------- --------------- ---------- ------- --------------------------------- ---------------------------------------------
+XML             Oracle XDK                        12.1.0.2.0      VALID      SYS     XMLVALIDATE
+OWM             Oracle Workspace Manager          12.1.0.2.0      VALID      WMSYS   VALIDATE_OWM
+XDB             Oracle XML Database               12.1.0.2.0      INVALID    XDB     DBMS_REGXDB.VALIDATEXDB           ANONYMOUS,XS$NULL
+CATPROC         Oracle Database Packages and Type 12.1.0.2.0      INVALID    SYS     DBMS_REGISTRY_SYS.VALIDATE_CATPRO APPQOSSYS,DBSNMP,DIP,GSMADMIN_INTERNAL,ORACLE
+                s                                                                    C                                 _OCM,OUTLN,SYSTEM
+
+CATALOG         Oracle Database Catalog Views     12.1.0.2.0      VALID      SYS     DBMS_REGISTRY_SYS.VALIDATE_CATALO
+                                                                                     G
+
+###############################################################################################################################
+
+
+run the catproc and utlrp .. and check the status again .
+###############################################################################################################################
+
+
+
+SQL> select object_name , object_type , owner from dba_objects where status='INVALID' and owner in ('SYS','SYSTEM');
+
+OBJECT_NAME               OBJECT_TYPE             OWNER
+------------------------- ----------------------- -------
+DBMS_SQLTCB_INTERNAL      PACKAGE BODY            SYS
+KU$_OUTLINE_VIEW          VIEW                    SYS
+OUTLN_PKG                 PACKAGE BODY            SYS
+###############################################################################################################################
+
+
+SQL> select object_name , object_type , owner from dba_objects where status='INVALID' and owner='SYSTEM';
+
+no rows selected
+
+ SELECT 'ALTER TRIGGER ' || owner || '.' || trigger_name || ' DISABLE;'  FROM dba_triggers where TRIGGER_TYPE in ('BEFORE EVENT','AFTER EVENT','AFTER STATEMENT');
+
+
+###############################################################################################################################
+###############################################################################################################################
+#######################################preupgrade_fixups.sql###################################################################
+EXECUTE DBMS_STATS.GATHER_DICTIONARY_STATS;
+EXECUTE DBMS_STATS.GATHER_FIXED_OBJECTS_STATS;
+EXECUTE DBMS_PREUP.INVALID_OBJECTS;
+@?/rdbms/admin/utlrp.sql
+purge dba_recyclebin;
+ 
+###############################################################################################################################
+###############################################################################################################################
+
+
+17.Analyze the autoupgrade.
+
+vi suc.cfg
+
+global.autoupg_log_dir=/dbbkup01-suc/upgrade/logs
+sbmx1.dbname=suc
+sbmx1.sid=suc
+sbmx1.start_time=NOW
+sbmx1.source_home=/dboracle-suc/18.0.0.0
+sbmx1.target_home=/dboracle-suc/19.0.0.0
+sbmx1.log_dir=/dbbkup01-suc/upgrade/logs
+sbmx1.upgrade_node=localhost
+sbmx1.target_version=19
+sbmx1.restoration=no
+sbmx1.timezone_upg=yes
+sbmx1.remove_underscore_parameters=
+
+**If analyze is already done as a part of installation (Replace log folder then run analyze command)
+    cd /respaldo/upgrade/
+    mv logs logsbck
+
+cd /respaldo/upgrade/
+check the config file & run analyze command
+/dboracle-suc/18.0.0.0/jdk/jre/bin/java -jar autoupgrade.jar -config suc.cfg -mode analyze
+**Check the logs.
+*********************************************************************************************************************
+*********************************************************************************************************************
+Step 14 :
+
+18.Deploye autoupgrade.  
+cd /respaldo/upgrade/
+/dboracle-suc/18.0.0.0/jdk/jre/bin/java -jar autoupgrade.jar -config suc.cfg -mode deploy----Upgrade deploy command has to be given
+ 
+lsj  --> to check status 
+tasks
+
+Check the upgrade logs and ensure upgrade was successful. 
+*********************************************************************************************************************
+*********************************************************************************************************************
+Step 15:
+Add 19c entries in .bash_profile
+
+[prhtorac@007114srv1 ~]$ls -la
+[prhtorac@007114srv1 ~]$ cp .bash_profile .bash_profile_bkp----EDIT BASH PROFILE WITH LASTEST 19C network admin location.
+[prhtorac@007114srv1 ~]$ . .bash_profile
+
+/dboracle-suc/homes/OraDB19Home1/network/admin
+Change sqlnet.ora & Listener.ora
+
+check & Add sqlnet.ora parameters.
+
+    go to new oracle [ 19c] home 
+
+    and check below if not there, add the below manually 
+    
+vi sqlnet.ora
+SQLNET.ALLOWED_LOGON_VERSION_CLIENT=8
+SQLNET.ALLOWED_LOGON_VERSION_SERVER=8
+
+Listener.ora------make changes as per 19c
+Stop & start the Listener after makeing changes in listener.ora sqlnet.ora & .bash_profile
+lsnrctl start LISTENER_suc
+*********************************************************************************************************************
+*********************************************************************************************************************
+
+
+20. Set compatible with alter command & start,stop the db.
+    
+sqlplus / as sysdba
+
+
+create pfile='/respaldo/suc_18c_rman_backup/pfile_after.ora' from spfile;
+alter database backup controlfile to trace as '/respaldo/suc_18c_rman_backup/after_control.trc';
+
+
+alter system set compatible='19.0.0.0' scope=spfile;
+
+
+
+*********************************************************************************************************************
+*********************************************************************************************************************
+
+
+Step 17:
+
+22.Post Upgrade steps:
+
+Check invalids & check any alertq invalids are there.
+
+23. If alertQ objects are invalid follow below steps.
+
+SET LINES 200
+COL OWNER FOR A20
+COL OBJECT_NAME FOR A30
+SELECT OWNER, OBJECT_NAME, STATUS
+FROM DBA_OBJECTS WHERE STATUS NOT IN ('VALID');
+
+Recreate the the SYS.ALERT_QUE using the following steps:
+
+1. Drop the alert_QT
+
+sqlplus / as sysdba
+alter system enable restricted session;
+exec dbms_aqadm.drop_queue_table('ALERT_QT',true);
+
+2. Drop tables wri$_alert_history and WRI$_ALERT_OUTSTANDING
+drop table WRI$_ALERT_OUTSTANDING;
+drop table WRI$_ALERT_HISTORY;
+
+3. Recreate the alert_que and associated objects:
+
+@$ORACLE_HOME/rdbms/admin/dbmsslrt.sql
+@$ORACLE_HOME/rdbms/admin/catalrt.sql
+@$ORACLE_HOME/rdbms/admin/catmwin.sql
+@$ORACLE_HOME/rdbms/admin/exechae.sql
+@$ORACLE_HOME/rdbms/admin/utlrp.sql
+alter system disable restricted session;
+
+
+@?/rdbms/admin/utlrp.sql
+
+
+SET LINES 200
+COL OWNER FOR A20
+COL OBJECT_NAME FOR A30
+SELECT OWNER, OBJECT_NAME, STATUS
+FROM DBA_OBJECTS WHERE STATUS NOT IN ('VALID');
+
+
+4.Stop & start DB
+shu immediate;
+startup;
+
+Check INVALID Objects and crosscheck with earlier results------->cross check before & after INVALIDS.
+
+SET LINES 200
+COL OWNER FOR A20
+COL OBJECT_NAME FOR A30
+SELECT OWNER, OBJECT_NAME, STATUS
+FROM DBA_OBJECTS WHERE STATUS NOT IN ('VALID');
+*********************************************************************************************************************
+*********************************************************************************************************************
+
+Step 20 :
+
+Evidence collecting post upgrade:
+
+SET LINESIZE 500
+SET PAGESIZE 1000
+SET SERVEROUT ON
+SET LONG 2000000
+COLUMN action_time FORMAT A12
+COLUMN action FORMAT A10
+COLUMN comments FORMAT A30
+COLUMN description FORMAT A60
+COLUMN namespace FORMAT A20
+COLUMN status FORMAT A10
+SELECT TO_CHAR(action_time, 'YYYY-MM-DD') AS action_time,action,status,
+description,patch_id FROM sys.dba_registry_sqlpatch ORDER by action_time;
+SELECT DATABASE_ROLE, DB_UNIQUE_NAME INSTANCE, OPEN_MODE, PROTECTION_MODE, PROTECTION_LEVEL, SWITCHOVER_STATUS FROM V$DATABASE;
+select comp_id,status ,version from dba_registry;
+SELECT version FROM v$timezone_file;
+show parameter comp;
+set lines 999
+col name for A35
+COL VALUE FOR A60
+select name ,type,value from v$parameter where name in ('sga_max_size','sga_target','db_cache_size','shared_pool_size','shared_pool_reserved_size','streams_pool_size','java_pool_size','large_pool_size','log_buffer','processes','job_queue_processes');
+exit;
+lsnrctl status LISTENER_suc

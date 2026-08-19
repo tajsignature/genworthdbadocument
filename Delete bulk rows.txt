@@ -1,0 +1,58 @@
+This only delete from 26 july to 27 july
+
+
+DECLARE
+  v_rows_deleted  NUMBER := 0;
+  v_total_deleted NUMBER := 0;
+BEGIN
+  LOOP
+    DELETE FROM LC_AUDIT_A01.LC_AUDIT_ITEMS
+    WHERE UPPER(SYSTEMORIGIN) = 'EPROCESS'
+      AND UPLOADEDON >= TO_DATE('26-JUL-2026 00:00:00', 'DD-MON-YYYY HH24:MI:SS')
+      AND UPLOADEDON <  TO_DATE('27-JUL-2026 00:00:00', 'DD-MON-YYYY HH24:MI:SS')
+     AND AUDITED='N'
+      AND ROWNUM <= 10000;
+    v_rows_deleted  := SQL%ROWCOUNT;
+    v_total_deleted := v_total_deleted + v_rows_deleted;
+    COMMIT; -- Commits every 10,000 rows to release locks
+    DBMS_OUTPUT.PUT_LINE('Deleted batch: ' || v_rows_deleted || ' | Total: ' || v_total_deleted);
+    EXIT WHEN v_rows_deleted = 0;
+  END LOOP;
+END;
+/
+
+
+###########################OUTPUT LOOKS LIKE BELOW###############################
+
+SQL> SET SERVEROUTPUT ON
+SQL> DECLARE
+  2    v_rows_deleted  NUMBER := 0;
+  3    v_total_deleted NUMBER := 0;
+  4  BEGIN
+  5    LOOP
+  6      DELETE FROM LC_AUDIT_A01.LC_AUDIT_ITEMS
+  7      WHERE UPPER(SYSTEMORIGIN) = 'EPROCESS'
+  8        AND UPLOADEDON >= TO_DATE('26-JUL-2026 00:00:00', 'DD-MON-YYYY HH24:MI:SS')
+  9        AND UPLOADEDON <  TO_DATE('27-JUL-2026 00:00:00', 'DD-MON-YYYY HH24:MI:SS')
+ 10       AND AUDITED='N'
+ 11        AND ROWNUM <= 10000;
+ 12      v_rows_deleted  := SQL%ROWCOUNT;
+ 13      v_total_deleted := v_total_deleted + v_rows_deleted;
+ 14      COMMIT; -- Commits every 10,000 rows to release locks
+ 15      DBMS_OUTPUT.PUT_LINE('Deleted batch: ' || v_rows_deleted || ' | Total: ' || v_total_deleted);
+ 16      EXIT WHEN v_rows_deleted = 0;
+ 17    END LOOP;
+ 18  END;
+  19  /
+Deleted batch: 10000 | Total: 10000
+Deleted batch: 10000 | Total: 20000
+Deleted batch: 10000 | Total: 30000
+...
+...
+Deleted batch: 10000 | Total: 19000000
+Deleted batch: 8689 | Total: 19008689
+Deleted batch: 0 | Total: 19008689
+
+PL/SQL procedure successfully completed.
+
+SQL>

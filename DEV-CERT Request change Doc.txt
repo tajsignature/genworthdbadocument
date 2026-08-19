@@ -1,0 +1,21 @@
+Service catlog---QRO - SSMM BD ORACLE - Information
+
+
+
+Description:
+
+Debería ser asignado a Daniel Valerdi
+
+Es necesario actualizar de 18c a 19c en las siguientes BDs el 09 de julio
+
+tfsuccen@mxbrvlswbqai001 | Certificación | 
+
+Note:Change dates & Sert or dev
+
+*************
+Edit excel sheet and attach in request
+
+
+**********************
+send out a mail to adrian and seperate mail to OROZCO PEREZ ALEJANDRO <aorozcop@externos.santander.com.mx>
+sample mail is in request folder copy paste mail After makeing changes for server details & dates

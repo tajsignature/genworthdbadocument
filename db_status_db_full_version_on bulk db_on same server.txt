@@ -1,0 +1,74 @@
+#!/bin/bash
+
+# --- Configuration ---
+EMAIL_RECIPIENT="MohammedMussaib.Uddin@genworth.com"
+HOSTNAME=$(hostname)
+LOG_FILE="/tmp/db_status_report.log"
+ORATAB="/etc/oratab"
+
+# Clear previous log file
+> "$LOG_FILE"
+
+{
+    echo "Oracle Database Status Report"
+    echo "Host: $HOSTNAME"
+    echo "Date: $(date)"
+    echo "================================================================================"
+} >> "$LOG_FILE"
+
+# --- Process oratab ---
+# Filters out comments and empty lines
+grep -v '^#' "$ORATAB" | grep -v '^$' | while IFS=: read -r ORA_SID ORA_HOME FLAG
+do
+    # Remove trailing slash from ORA_HOME if it exists
+    ORA_HOME=$(echo "$ORA_HOME" | sed 's/\/$//')
+    
+    # Check if sqlplus exists in this home
+    if [ -x "$ORA_HOME/bin/sqlplus" ]; then
+        
+        # Set Environment
+        export ORACLE_SID=$ORA_SID
+        export ORACLE_HOME=$ORA_HOME
+        export PATH=$ORACLE_HOME/bin:$PATH
+
+        echo -e "\n[ DATABASE: $ORA_SID ]" >> "$LOG_FILE"
+        
+        # --- Run SQLPlus ---
+        $ORACLE_HOME/bin/sqlplus -S / as sysdba <<EOF >> "$LOG_FILE"
+SET LINESIZE 499
+SET PAGESIZE 100
+SET FEEDBACK OFF
+SET HEADING ON
+COLUMN DATABASE_ROLE    FORMAT A18
+COLUMN INSTANCE         FORMAT A15
+COLUMN OPEN_MODE        FORMAT A18
+COLUMN VERSION          FORMAT A12
+COLUMN PROTECTION_MODE  FORMAT A18
+COLUMN SWITCHOVER_STATUS FORMAT A18
+
+SELECT 
+    d.DATABASE_ROLE, 
+    d.DB_UNIQUE_NAME AS INSTANCE, 
+    d.OPEN_MODE, 
+    i.VERSION,
+    d.PROTECTION_MODE, 
+    d.SWITCHOVER_STATUS 
+FROM 
+    V\$DATABASE d, 
+    V\$INSTANCE i;
+EXIT;
+EOF
+        echo "--------------------------------------------------------------------------------" >> "$LOG_FILE"
+    else
+        # Optional: Log that this entry was skipped (useful for the Agent entry)
+        echo -e "\n[ SKIPPED: $ORA_SID ] - No sqlplus found in $ORA_HOME" >> "$LOG_FILE"
+    fi
+done
+
+# --- Send Email ---
+if [ -s "$LOG_FILE" ]; then
+    mailx -s "Daily DB Status Report: $HOSTNAME" "$EMAIL_RECIPIENT" < "$LOG_FILE"
+    echo "Success: Report sent to $EMAIL_RECIPIENT"
+else
+    echo "Error: Log file is empty."
+fi

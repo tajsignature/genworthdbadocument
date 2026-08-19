@@ -1,0 +1,30 @@
+sqlcmd -S dp0002abli -E -Q "SELECT is_broker_enabled FROM sys.databases WHERE name = 'msdb'"
+
+Use SQLCMD to Disable Email Alerts
+
+You can execute SQL commands using sqlcmd from the Command Prompt or PowerShell:
+
+ ########################################################################################
+Check If Database Mail is Enabled--Run from power shell
+
+	1.	Open Command Prompt as Administrator.
+
+	2.	Run the following command to check if Database Mail is enabled: 
+     
+	sqlcmd -S YourServerName -E -Q "SELECT is_broker_enabled FROM sys.databases WHERE name = 'msdb'"
+	  
+	 * If it returns 1, it is enabled.
+
+	 * If 0, it is disabled.
+
+ ########################################################################################
+Disable Database Mail 
+
+sqlcmd -S YourServerName -E -Q "EXEC msdb.dbo.sysmail_stop_sp;"
+ 
+ 
+ ########################################################################################
+Remove the Mail Profile (If No Other Jobs Use It)
+ 
+
+ sqlcmd -S YourServerName -E -Q "EXEC msdb.dbo.sysmail_delete_profile_sp @profile_name = 'YourMailProfile';"

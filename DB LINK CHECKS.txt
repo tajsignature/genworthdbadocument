@@ -1,0 +1,42 @@
+/u01/oracle/product/19.3.0/db_1/network/admin
+SET LINESIZE 150
+COLUMN owner FORMAT A30
+COLUMN db_link FORMAT A30
+COLUMN username FORMAT A30
+COLUMN host FORMAT A30
+
+SELECT owner,
+       db_link,
+       username,
+       host
+FROM   dba_db_links
+ORDER BY owner, db_link;
+
+
+
+SQL> show parameter open_links;
+
+NAME                                 TYPE        VALUE
+------------------------------------ ----------- ------------------------------
+open_links                           integer     4
+open_links_per_instance              integer     4
+SQL> alter system set open_links_per_instance=15 scope=both;
+alter system set open_links_per_instance=15 scope=both
+                 *
+ERROR at line 1:
+ORA-02095: specified initialization parameter cannot be modified
+
+
+SQL> alter system set open_links_per_instance=15 scope=spfile;
+
+System altered.
+
+SQL>  alter system set open_links=15 scope=spfile;
+
+System altered.
+
+SQL> select * from dual@DBL_C_CTM;
+
+
+
+select * from dual@DBL_C_CTM;

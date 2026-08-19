@@ -1,0 +1,582 @@
+-------------------------------------------------------------------------------------------------------------------------------
+SWITCH OVER AND SWITCHBACK ON 11gR2
+-------------------------------------------------------------------------------------------------------------------------------
+##show parameter log_archive_dest_2--- in primary it should point to standby service & In standby it should point to primary or else switch back will fail.
+## Please put both the Primary and Standby database in Black out.
+## Primary Database should be running on One Node during DR exercise
+##Take snapcenter backup.
+##Disbale db_broker on both primary & standby.
+##Disable crontab on both.
+##Disbale ADG if you have and keep ADG down till switch over & Switch back completed.
+
+ SELECT DESTINATION, STATUS, ERROR FROM V$ARCHIVE_DEST WHERE DEST_ID=2;
+############################################################################################################################
+
+ON PRIMARY:
+
+A.	Pre-check Before switchover
+
+Oracle dp0291alyn /scratch/oradata> sqlplus /as sysdba
+
+SQL>select instance_name "DB",host_name "NODE",status,to_char(startup_time,'YYYY-MM-DD HH24:MI SS') as "UPTime" from gv$instance;
+
+SQL> !hostname
+
+dp0291alyn
+
+SQL>SHOW PARAMETER job_queue_processes;---RUN THIS ON BOTH PRIMARY & STANDBY
+
+NAME                                 TYPE        VALUE
+------------------------------------ ----------- ------------------------------
+job_queue_processes                  integer    50
+
+SQL>ALTER SYSTEM SET job_queue_processes=0 SCOPE=BOTH;
+System altered.
+
+Clear Potential Blocking Parameters & Jobs
+Capture current job state on the primary:
+SQL> SELECT * FROM DBA_JOBS_RUNNING; 
+
+Depending on what the running job is, be ready to terminate the job if necessary.
+
+SQL> SELECT OWNER, JOB_NAME, START_DATE, END_DATE, ENABLED FROM  
+     DBA_SCHEDULER_JOBS WHERE ENABLED=’TRUE’ AND OWNER <> 'SYS';
+
+SQL> SHOW PARAMETER job_queue_processes
+
+
+Note: Job candidates to be disabled among others: oracle text sync and optimizer, RMAN backups, application garbage collectors, application background agents.
+
+Block further job submission
+SQL> ALTER SYSTEM SET job_queue_processes=0 SCOPE=BOTH SID=’*’;
+
+Disable any jobs that may interfere.
+SQL> EXECUTE DBMS_SCHEDULER.DISABLE( <job_name> );
+
+############################################################################################################################
+On Standby Server: dp0014ably
+SQL>SHOW PARAMETER job_queue_processes;
+
+NAME                                 TYPE        VALUE
+------------------------------------ ----------- ------------------------------
+job_queue_processes                  integer    50
+
+SQL>ALTER SYSTEM SET job_queue_processes=0 SCOPE=BOTH;
+System altered.
+
+On Primary Server: dp0291alyn
+
+oracle dp0291alyn /scratch/oradata > sqlplus /as sysdba
+
+SQL> Select instance_name "DB",host_name "NODE",status,to_char(startup_time,'YYYY-MM-DD HH24:MI SS') as "UPTime" from gv$instance;
+
+On Standby Server: 
+
+SQL>select instance_name "DB",host_name "NODE",status,to_char(startup_time,'YYYY-MM-DD HH24:MI SS') as "UPTime" from gv$instance;
+
+##############################################################################
+Note: -   Now only one instance running on Primary Site.
+##############################################################################
+DO TNSPING ON BOTH PRIMARY AND STANDBY.
+
+
+############################################################################################################################
+
+On Primary Server:  dp0291alyn
+
+SQL> select name , database_role, controlfile_type from v$database;
+NAME      OPEN_MODE     CONTROLFILE_TYPE
+--------- --------------------
+P1INVDM     READ WRITE    CURRENT
+
+SQL> show parameter dg_broker_start---DG BROKER SHOULD BE FALSE ON BOTH PRIMARY& STANDBY.
+NAME                                 TYPE        VALUE
+------------------------------------ ----------- ------------------------------
+dg_broker_start                      boolean     FALSE
+
+SQL> alter system set dg_broker_start=FALSE scope=both sid='*';
+
+System altered.
+
+
+############################################################################################################################
+
+On Standby Server: 
+
+oracle ds0012ably /scratch/oradata > sqlplus 
+
+SQL> select name , database_role from v$database;
+
+NAME      OPEN_MODE    
+--------- ------------
+P1INVDM     MOUNTED    
+
+SQL> show parameter dg_broker_start
+NAME                                 TYPE        VALUE
+------------------------------------ ----------- ------------------------------
+dg_broker_start                      boolean     FALSE
+
+SQL> alter system set dg_broker_start=FALSE scope=both sid=’*’;
+
+System altered.
+
+
+############################################################################################################################
+
+
+On both Server:
+
+For Tempfiles:
+
+SQL> select FILE#,NAME,BYTES/1024/1024 from v$tempfile;
+
+For other datafiles:
+
+SQL> SELECT NAME FROM V$DATAFILE  WHERE STATUS='OFFLINE' ;
+
+
+NOTE:
+If above query return the data, let’s make sure we bring the respective datafile online before we switch over.
+########################################################################################################################################################################################################################################################
+------------------------------------------------------------------------------------------------
+B. Switchover started here
+------------------------------------------------------------------------------------------------------
+########################################################################################################################################################################################################################################################
+##############################################################################
+Converting primary database to standby In this case
+
+
+
+PRIMARY:
+********
+
+SQL> select name,database_role, controlfile_type,switchover_status  from v$database;
+
+NAME      DATABASE_ROLE    CONTROL SWITCHOVER_STATUS
+--------- ---------------- ------- --------------------
+P1LTCNB  PRIMARY          CURRENT TO STANDBY
+
+SQL>
+
+
+STANDBY :
+*********
+
+SQL> select name,database_role, controlfile_type,switchover_status  from v$database;
+
+NAME      DATABASE_ROLE    CONTROL SWITCHOVER_STATUS
+--------- ---------------- ------- --------------------
+P1LTCNB  PHYSICAL STANDBY STANDBY NOT ALLOWED
+
+SQL>
+
+SQL> SELECT NAME , OPEN_MODE FROM V$DATABASE;
+
+NAME      OPEN_MODE
+--------- --------------------
+P1LTCNB  MOUNTED
+
+SQL>
+#######################################################
+If it is RAC:
+
+[oracle@dp0020alli ~]$ srvctl start instance -d P8ROUTE -i p8route2
+[oracle@dp0020alli ~]$ srvctl start instance -d P8ROUTE -i p8route1
+
+
+srvctl status database -d p8proc3
+srvctl start database -d p8route
+
+ srvctl stop instance -d P8ROUTE -i p8route2 
+sql>start mount;
+SQL>alter system set cluster_database=false scope=spfile sid='*';
+alter system set cluster_database=true scope=spfile sid='*';
+
+srvctl start instance -d p8icn -i p8icn1 
+srvctl start instance -d p8icn -i p8icn2
+
+srvctl stop instance -d p8icn -i p8icn2
+srvctl start instance -d p8icn -i p8icn2
+##############################################################################
+
+On Primary Server: dp0038alli:
+*******************************
+
+SQL> select name,database_role, controlfile_type,switchover_status  from v$database;
+
+NAME      DATABASE_ROLE    CONTROL SWITCHOVER_STATUS
+--------- ---------------- ------- --------------------
+P1LTCNB  PRIMARY          CURRENT TO STANDBY
+
+SQL>
+
+SQL> alter database commit to switchover to standby with session shutdown;---On PRIMARY:
+
+Database altered.
+
+SQL> startup nomount
+ORACLE instance started.
+
+Total System Global Area 4294963248 bytes
+Fixed Size                  8933424 bytes
+Variable Size            1392508928 bytes
+Database Buffers         2868903936 bytes
+Redo Buffers               24616960 bytes
+
+SQL> alter database mount standby database;
+
+Database altered.
+
+SQL> select name,database_role,controlfile_type from v$database;
+
+NAME      DATABASE_ROLE    CONTROL
+--------- ---------------- -------
+P1LTCNB  PHYSICAL STANDBY STANDBY
+
+SQL> select name,database_role, controlfile_type,switchover_status  from v$database;
+
+NAME      DATABASE_ROLE    CONTROL SWITCHOVER_STATUS
+--------- ---------------- ------- --------------------
+P1LTCNB  PHYSICAL STANDBY STANDBY RECOVERY NEEDED
+
+SQL> ALTER DATABASE RECOVER MANAGED STANDBY DATABASE USING CURRENT LOGFILE DISCONNECT FROM SESSION;
+
+Database altered.
+
+SQL>  select name,database_role, controlfile_type,switchover_status  from v$database;
+
+NAME      DATABASE_ROLE    CONTROL SWITCHOVER_STATUS
+--------- ---------------- ------- --------------------
+P1LTCNB  PHYSICAL STANDBY STANDBY TO PRIMARY
+
+SQL>
+
+
+
+Standby side : 
+***************
+
+SQL> select name,database_role, controlfile_type, switchover_status from v$database;
+
+NAME      DATABASE_ROLE    CONTROL SWITCHOVER_STATUS
+--------- ---------------- ------- --------------------
+P1LTCNB  PHYSICAL STANDBY STANDBY TO PRIMARY
+
+SQL> ALTER DATABASE RECOVER MANAGED STANDBY DATABASE CANCEL;
+
+Database altered.
+
+SQL> alter database commit to switchover to primary nowait;---On orginal standby.
+
+Database altered.
+
+SQL> shutdown immediate;
+ORA-01109: database not open
+
+
+Database dismounted.
+ORACLE instance shut down.
+SQL> exit
+Disconnected from Oracle Database 19c Enterprise Edition Release 19.0.0.0.0 - Production
+Version 19.19.0.0.0
+You have mail in /var/spool/mail/oracle
+dp0012abli.genworth.net /u01/oracle/admin > sqlplus " / as sysdba "
+
+SQL*Plus: Release 19.0.0.0.0 - Production on Wed Sep 4 02:20:09 2024
+Version 19.19.0.0.0
+
+Copyright (c) 1982, 2022, Oracle.  All rights reserved.
+
+Connected to an idle instance.
+
+SQL> startup
+ORACLE instance started.
+
+Total System Global Area 2147481632 bytes
+Fixed Size                  8927264 bytes
+Variable Size             637534208 bytes
+Database Buffers         1493172224 bytes
+Redo Buffers                7847936 bytes
+Database mounted.
+Database opened.
+SQL>
+SQL>
+SQL> select name,database_role, controlfile_type from v$database;
+
+NAME      DATABASE_ROLE    CONTROL
+--------- ---------------- -------
+P1LTCNB  PRIMARY          CURRENT
+
+SQL> select name,database_role, controlfile_type, switchover_status from v$database;
+
+NAME      DATABASE_ROLE    CONTROL SWITCHOVER_STATUS
+--------- ---------------- ------- --------------------
+P1LTCNB  PRIMARY          CURRENT TO STANDBY
+
+SQL>
+
+
+Switchover completed , then proceed with DNS flip activity. 
+
+
+############################################################################################################################
+
+DNS flip activty:
+
+
+INFOLBIX DNS FLIP.
+
+############################################################################################################################
+                                                 switchback activity:
+
+############################################################################################################################
+
+Step 1: Before going to switch back make changes in infoblox and make orginal values .
+
+Step 2:Before doing switch back make sure new primary & new standby in sync .
+
+
+
+New primary / Original standby:
+*******************************
+
+SQL> alter database commit to switchover to standby with session shutdown;
+
+Database altered.
+
+SQL> startup nomount;
+ORACLE instance started.
+
+Total System Global Area 2147481632 bytes
+Fixed Size                  8927264 bytes
+Variable Size             654311424 bytes
+Database Buffers         1476395008 bytes
+Redo Buffers                7847936 bytes
+
+SQL> alter database mount standby database;
+
+Database altered.
+
+SQL> select name,database_role,controlfile_type from v$database;
+
+NAME      DATABASE_ROLE    CONTROL
+--------- ---------------- -------
+P1LTCNB  PHYSICAL STANDBY STANDBY
+
+SQL> select name,database_role, controlfile_type,switchover_status  from v$database;
+
+NAME      DATABASE_ROLE    CONTROL SWITCHOVER_STATUS
+--------- ---------------- ------- --------------------
+P1LTCNB  PHYSICAL STANDBY STANDBY RECOVERY NEEDED
+
+SQL> ALTER DATABASE RECOVER MANAGED STANDBY DATABASE USING CURRENT LOGFILE DISCONNECT FROM SESSION;
+
+Database altered.
+
+SQL> select name,database_role, controlfile_type,switchover_status  from v$database;
+
+NAME      DATABASE_ROLE    CONTROL SWITCHOVER_STATUS
+--------- ---------------- ------- --------------------
+P1LTCNB  PHYSICAL STANDBY STANDBY TO PRIMARY
+
+SQL>
+
+
+
+##########################################################################################################################
+##########################################################################################################################
+
+New standby / Original Primary :
+********************************
+
+SQL> select name,database_role, controlfile_type, switchover_status from v$database;
+
+NAME      DATABASE_ROLE    CONTROL SWITCHOVER_STATUS
+--------- ---------------- ------- --------------------
+P1LTCNB  PHYSICAL STANDBY STANDBY TO PRIMARY
+
+SQL> ALTER DATABASE RECOVER MANAGED STANDBY DATABASE CANCEL;
+
+Database altered.
+
+SQL> alter database commit to switchover to primary nowait;
+
+Database altered.
+
+SQL> shutdown immediate;
+ORA-01109: database not open
+
+
+Database dismounted.
+ORACLE instance shut down.
+SQL> exit
+Disconnected from Oracle Database 19c Enterprise Edition Release 19.0.0.0.0 - Production
+Version 19.19.0.0.0
+[oracle@dp0038alli dbs]$ sqlplus " / as sysdba "
+
+SQL*Plus: Release 19.0.0.0.0 - Production on Thu Sep 5 01:56:01 2024
+Version 19.19.0.0.0
+
+Copyright (c) 1982, 2022, Oracle.  All rights reserved.
+
+Connected to an idle instance.
+
+SQL> startup
+ORACLE instance started.
+
+Total System Global Area 4294963248 bytes
+Fixed Size                  8933424 bytes
+Variable Size            1392508928 bytes
+Database Buffers         2868903936 bytes
+Redo Buffers               24616960 bytes
+Database mounted.
+Database opened.
+SQL> select name,database_role, controlfile_type from v$database;
+
+NAME      DATABASE_ROLE    CONTROL
+--------- ---------------- -------
+P1LTCNB  PRIMARY          CURRENT
+
+SQL> select name,database_role, controlfile_type, switchover_status from v$database;
+
+NAME      DATABASE_ROLE    CONTROL SWITCHOVER_STATUS
+--------- ---------------- ------- --------------------
+P1LTCNB  PRIMARY          CURRENT TO STANDBY
+
+SQL>
+
+
+DG Sync Check: 
+*************
+
+SQL> archive log list;
+Database log mode              Archive Mode
+Automatic archival             Enabled
+Archive destination            /arch/P1LTCNB/
+Oldest online log sequence     230536
+Next log sequence to archive   230537
+Current log sequence           230537
+SQL>
+SQL>
+SQL> alter system switch logfile;
+/
+
+System altered.
+
+SQL>
+
+System altered.
+
+SQL> SQL>
+SQL>
+SQL> /
+
+System altered.
+
+SQL> archive log list;
+Database log mode              Archive Mode
+Automatic archival             Enabled
+Archive destination            /arch/P1LTCNB/
+Oldest online log sequence     230544
+Next log sequence to archive   230545
+Current log sequence           230545
+SQL>
+
+
+SQL> @MRP
+
+PROCESS      THREAD#  SEQUENCE# STATUS
+--------- ---------- ---------- ------------
+MRP0               1     230537 APPLYING_LOG
+
+SQL> @DG_SYNC
+
+    Thread Last Sequence Received Last Sequence Applied Difference
+---------- ---------------------- --------------------- ----------
+         1                 230537                230537          0
+
+SQL>
+SQL>
+SQL> /
+
+    Thread Last Sequence Received Last Sequence Applied Difference
+---------- ---------------------- --------------------- ----------
+         1                 230542                230540          2
+
+SQL> /
+
+    Thread Last Sequence Received Last Sequence Applied Difference
+---------- ---------------------- --------------------- ----------
+         1                 230543                230543          0
+
+SQL> @MRP
+
+PROCESS      THREAD#  SEQUENCE# STATUS
+--------- ---------- ---------- ------------
+MRP0               1     230543 APPLYING_LOG
+
+SQL>
+$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$
+
+A:  Enable all crontab jobs which are disable before DR testing on each node dp0291alyn/blyn and dp0014ably
+C:  Monitor the alert log of primary and standby instance for verifying log application on standby        database 
+
+
+
+#######################################################################################################################################################################################ERRORS#################################################################
+
+SQL>  select name,database_role, controlfile_type from v$database;
+
+NAME      DATABASE_ROLE    CONTROL
+--------- ---------------- -------
+P8ROUTE   PHYSICAL STANDBY STANDBY
+
+SQL> alter database commit to switchover to primary nowait;
+
+alter database commit to switchover to primary nowait
+*
+ERROR at line 1:
+ORA-00349: failure obtaining block size for
+'/u15/redo2/p8route/p8route_redo_1_1_b.log'
+ORA-27041: unable to open file
+Linux-x86_64 Error: 2: No such file or directory
+Additional information: 9
+
+
+SQL> exit
+SQL> alter system set standby_file_management='MANUAL';
+
+System altered.
+
+SQL> ALTER DATABASE RENAME FILE '/u15/redo2/p8route/p8route_redo_1_1_b.log' TO '/u01/oradata/p8route/p8route_redo_1_1_b.log';
+
+Database altered.
+
+SQL> alter database commit to switchover to primary nowait;
+
+Issue 2:
+
+java.sql.SQLException: Listener refused the connection with the following error: ORA-12514, TNS:listener does not currently know of service requested in connect descriptor DSRA0010E:
+
+SQL> show parameter service
+
+NAME                                 TYPE        VALUE
+------------------------------------ ----------- ------------------------------
+service_names                        string      p8proc6_stdby
+SQL>
+SQL>
+SQL>
+SQL> alter system set service_names=p8proc6;
+
+System altered.
+
+SQL> show parameter service
+
+NAME                                 TYPE        VALUE
+------------------------------------ ----------- ------------------------------
+service_names                        string      P8PROC6
+SQL>
+SQL>
+SQL>
+SQL>
+SQL>

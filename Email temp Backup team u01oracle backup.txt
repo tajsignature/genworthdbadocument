@@ -1,0 +1,33 @@
+RITM0767118-Backup Request: Full Mount Point Backup (/u01/oracle/)
+
+Hi Backup Team,
+ 
+Please trigger a full mount point backup for /u01/oracle/ on the following three servers. These backups are required as a baseline for Oracle home binary patching.
+Schedule
+
+•	Date:  11-Mar-26 & 13-Marc-26 
+•	Time: Any time (IST)
+ 
+Target Servers
+•	DS0141ALYN
+•	DS0142ALYN
+ 
+Please let us know once the backups are completed successful .
+ 
+
+
+
+#######################PATCH#########################
+
+Hi All,
+ 
+We are starting ORACLE_HOME binary patching activity (upgrading from version 19.19 to 19.28) on server DS0004ALLI in  next 30 minutes.
+
+During this window, the following databases will be unavailable:
+ 	1. fsggrpm 2. m1ascoe 3. m1entdw 4. m1esb 5. m1infor 6. m1ivr 7. m1lyndba 8. m1metadex 9. m1nbpro 10. m1riishr 11. m1rnpshr 12. m1sblltc 13. m1scrtpt 14. m1scrtrpt 15. m1sipmdm 16. m1tpms 17. m2ascoe 18. m6lynshr 19. marc 20. mprntshr 21. sarc
+
+Timeline:
+Start Time: 14:00 EST 
+Estimated End Time: 20:00 EST 
+
+Once the patching is successfully completed, we will send a follow-up email to request your validation.

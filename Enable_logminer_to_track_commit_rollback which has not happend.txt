@@ -1,0 +1,76 @@
+Setting up LogMiner in Oracle lets you analyze redo logs to see exactly what DML happened — including COMMIT and ROLLBACK operations by specific users.
+
+Here’s a complete, step-by-step guide to set up and use LogMiner, assuming you’re using Oracle 12c or later.
+####################################################
+Step 1: Enable Archive Log Mode (If Not Already Enabled)
+
+Check if your DB is in ARCHIVELOG mode:
+
+ARCHIVE LOG LIST;
+
+If not, enable it (this requires a database restart):
+
+SHUTDOWN IMMEDIATE;
+
+STARTUP MOUNT;
+
+ALTER DATABASE ARCHIVELOG;
+
+ALTER DATABASE OPEN;
+
+####################################################
+Step 2: Find or Add Redo/Archive Log Files to LogMiner
+
+Find logs you want to analyze:
+
+SELECT name FROM v$archived_log ORDER BY completion_time DESC;
+
+Then add one or more logs to LogMiner:
+
+EXEC DBMS_LOGMNR.ADD_LOGFILE(
+  LOGFILENAME => '/path/to/your/archive_log_file.arc',
+  OPTIONS     => DBMS_LOGMNR.NEW);
+
+To add multiple:
+
+EXEC DBMS_LOGMNR.ADD_LOGFILE(
+  LOGFILENAME => '/path/to/another_log.arc',
+  OPTIONS     => DBMS_LOGMNR.ADDFILE);
+
+####################################################
+Step 3: Start LogMiner with Dictionary Option
+
+You need to provide metadata (dictionary) so Oracle can interpret the redo contents. Use this for the online dictionary:
+
+EXEC DBMS_LOGMNR.START_LOGMNR(
+  OPTIONS => DBMS_LOGMNR.DICT_FROM_ONLINE_CATALOG);
+
+Alternatively, you can use a dictionary file exported earlier with DBMS_LOGMNR_D.BUILD.
+####################################################
+Step 4: Query the Redo Contents
+
+Now, query the mined content (your example):
+
+SELECT username, operation, sql_redo, timestamp
+FROM v$logmnr_contents
+WHERE username = 'USERNAME'
+  AND operation IN ('COMMIT', 'ROLLBACK');
+
+Other useful operations:
+
+	•	'INSERT', 'UPDATE', 'DELETE'
+
+	•	'DDL', 'START', 'SELECT_FOR_UPDATE'
+
+You can filter by table:
+
+AND table_name = 'YOUR_TABLE'
+
+####################################################
+Step 5: End LogMiner Session (Cleanup)
+
+After you’re done:
+
+EXEC DBMS_LOGMNR.END_LOGMNR;
+
+####################################################

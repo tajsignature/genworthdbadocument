@@ -1,0 +1,131 @@
+RMAN Restoration to New Server with Different Directory and New Database Name
+August 01, 2012
+
+
+In this case, I have an existing production database with RMAN Level 0 backup:
+
+CONFIGURE CONTROLFILE AUTOBACKUP ON;
+CONFIGURE CONTROLFILE AUTOBACKUP FORMAT FOR DEVICE TYPE DISK TO 'C:\flash_recovery_area\galaxy\backupsets\autobackup\SAMSUNG-ctl_%F';
+CONFIGURE RETENTION POLICY TO RECOVERY WINDOW OF 7 DAYS;
+CONFIGURE CHANNEL DEVICE TYPE DISK FORMAT 'C:\flash_recovery_area\galaxy\backupsets\level0\level0-%d-%T-%U' MAXPIECESIZE 4G;
+DELETE NOPROMPT ARCHIVELOG ALL COMPLETED BEFORE 'SYSDATE - 7';
+SHOW ALL;
+REPORT SCHEMA;
+LIST BACKUP OF DATABASE;
+REPORT NEED BACKUP;
+REPORT UNRECOVERABLE;
+LIST EXPIRED BACKUP BY FILE;
+LIST ARCHIVELOG ALL;
+REPORT OBSOLETE;
+CROSSCHECK BACKUP DEVICE TYPE DISK;
+CROSSCHECK COPY OF ARCHIVELOG ALL;
+DELETE NOPROMPT EXPIRED BACKUP DEVICE TYPE DISK;
+DELETE NOPROMPT OBSOLETE DEVICE TYPE DISK;
+RUN {
+sql 'alter system archive log current';
+BACKUP INCREMENTAL LEVEL 0 DATABASE PLUS ARCHIVELOG DELETE INPUT;
+}
+LIST BACKUP OF DATABASE;
+REPORT NEED BACKUP;
+REPORT UNRECOVERABLE;
+LIST EXPIRED BACKUP BY FILE;
+LIST ARCHIVELOG ALL;
+REPORT OBSOLETE;
+CROSSCHECK BACKUP DEVICE TYPE DISK;
+CROSSCHECK COPY OF ARCHIVELOG ALL;
+DELETE NOPROMPT EXPIRED BACKUP DEVICE TYPE DISK;
+DELETE NOPROMPT OBSOLETE DEVICE TYPE DISK;
+
+#############################################
+
+PROD:
+
+ select * from v$logfile;
+ 
+    GROUP# STATUS  TYPE    MEMBER                                                       IS_     CON_ID
+---------- ------- ------- ------------------------------------------------------------ --- ----------
+         1         ONLINE  /u07/oradata/t1sipmdm/redo/t1sipmdm_redo1_a.log              NO           0
+         1         ONLINE  /u09/oradata/t1sipmdm/redo/t1sipmdm_redo1_b.log              NO           0
+         3         ONLINE  /u09/oradata/t1sipmdm/redo/t1sipmdm_redo3_a.log              NO           0
+         3         ONLINE  /u07/oradata/t1sipmdm/redo/t1sipmdm_redo3_b.log              NO           0
+         2         ONLINE  /u07/oradata/t1sipmdm/redo/t1sipmdm_redo2_a.log              NO           0
+         2         ONLINE  /u09/oradata/t1sipmdm/redo/t1sipmdm_redo2_b.log              NO           0
+
+6 rows selected.
+
+SQL>
+
+
+6 rows selected.
+
+prod:
+
+create pfile='C:\TEMP\initGALAXYrman.ora' from spfile;
+
+. Edit the pfile to have the following parameters:
+
+Copy all the RMAN backup pieces generated in the source database. Transfer the edited pfile as well. Make sure that all directories presented in the pfile
+exists in the target server.
+
+FROM THE TARGET DATABASE (DBGRID)
+
+rman target /
+
+set dbid = 3578870300; --> THIS IS THE DBID OF THE SOURCE DATABASE!
+
+RMAN> startup nomount pfile='C:\TEMP\initDBGRIDnew.ora'; -->restore the edited pfile
+
+RMAN> restore controlfile from 'D:\fra\backupsets\duplicate\autobackup\SAMSUNG-CTL_C-3578870300-20120801-00'; -->restore the correct controlfile
+
+
+RMAN> alter database mount; -->mount the database
+
+
+RMAN> catalog start with "D:\fra\backupsets\duplicate";
+--> catalog the location of the backup pieces to make it known to the control file
+
+RMAN> list backup summary; -->check your backup they are now known
+
+RMAN> list archivelog all; -->list you archivelog for point in time recovery
+
+RMAN> REPORT SCHEMA; 
+
+SET NEWNAME has the format:
+
+SET NEWNAME FOR DATAFILE [FILE NUMBER IN THE REPORT SCHEMA COMMAND] TO
+‘[NEW LOCATION AND FILENAME OF THE DATAFILES]’;
+
+
+RMAN> run {
+SET UNTIL SEQUENCE 30 THREAD 1;
+set newname for datafile 1 to 'D:\oradbgrid\oradata\SYSTEM01.DBF';
+set newname for datafile 2 to 'D:\oradbgrid\oradata\SYSAUX01.DBF';
+set newname for datafile 3 to 'D:\oradbgrid\oradata\UNDOTBS01.DBF';
+set newname for datafile 4 to 'D:\oradbgrid\oradata\USERS01.DBF';
+set newname for datafile 5 to 'D:\oradbgrid\oradata\EXAMPLE01.DBF';
+set newname for datafile 6 to 'D:\oradbgrid\oradata\ALLINDEX01.DBF';
+restore database;
+switch datafile all;
+recover database;
+}
+
+Log in to SQL*Plus to recreate the redolog files.
+
+sqlplus "/ as sysdba"
+
+SQL> select instance_name, status from v$instance;
+
+INSTANCE_NAME    STATUS
+---------------- ------------
+dbgrid           MOUNTED
+
+
+ALTER DATABASE RENAME FILE '/u07/oradata/t1sipmdm/redo/REDO03A.LOG' TO '/u19/oradata/s1sipmdm/redo/REDO03A.LOG';
+
+
+ALTER DATABASE RENAME FILE '/u07/oradata/t1sipmdm/redo/t1sipmdm_redo1_a.log TO '/u19/oradata/s1sipmdm/redo/REDO03A.LOG';
+ALTER DATABASE RENAME FILE '/u09/oradata/t1sipmdm/redo/t1sipmdm_redo1_b.log to '/u19/oradata/s1sipmdm/redo/REDO03A.LOG';
+ALTER DATABASE RENAME FILE '/u09/oradata/t1sipmdm/redo/t1sipmdm_redo3_a.log to '/u19/oradata/s1sipmdm/redo/REDO03A.LOG';
+ALTER DATABASE RENAME FILE '/u07/oradata/t1sipmdm/redo/t1sipmdm_redo3_b.log to '/u19/oradata/s1sipmdm/redo/REDO03A.LOG';
+ALTER DATABASE RENAME FILE '/u07/oradata/t1sipmdm/redo/t1sipmdm_redo2_a.log to '/u19/oradata/s1sipmdm/redo/REDO03A.LOG';
+ALTER DATABASE RENAME FILE '/u09/oradata/t1sipmdm/redo/t1sipmdm_redo2_b.log to '/u19/oradata/s1sipmdm/redo/REDO03A.LOG';

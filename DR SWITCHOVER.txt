@@ -1,0 +1,9 @@
+1) crontab disable In prod & Standby.
+2)set job_que =0---production & Standby.
+3)Check primary & Standby is insync.
+4)Verify temp files on prod & standby.
+5)Check any datafile is offline on both standby & production.
+6)Select * from dba_jobs_running;----prod
+7)keep OEM blackout.
+8)
+9)

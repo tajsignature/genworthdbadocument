@@ -1,0 +1,54 @@
+https://oracledbwr.com/oracle-12c-golden-gate-unidirectional-configuration/
+
+Url Preview for Oracle-12c Configure Step by step Goldengate Unidirectional Method | Oracledbwr
+Oracle-12c Configure Step by step Goldengate Unidirectional Method | Oracledbwr
+Oracle-12c Configure Step by step Goldengate Unidirectional Method Description:- In oracle goldengate unidirectional configuration allows data workflow in one direction, from source to target only....
+
+oracledbwr.com
+1. BAU oracle team 2. APp team 3.    Orac... by HARSHAL ZOPE
+HARSHAL ZOPE10:30 PM
+1. BAU oracle team
+2. APp team
+3.  Oracle Obsolescence Team -
+
+
+
+
+
+1. create GG user at OS level and Database level
+2. Installation of GG software from the newly created GG OS user
+3. Giving permission to GG db user
+4. creating the manager parameter file
+5. Database level change as a prerequiste for gG
+
+
+
+ALTER DATABASE FORCE LOGGING;
+ALTER DATABASE ADD SUPPLEMENTAL LOG DATA;
+select SUPPLEMENTAL_LOG_DATA_MIN,FORCE_LOGGING from v$database;
+ALTER SYSTEM SET ENABLE_GOLDENGATE_REPLICATION=TRUE SCOPE=BOTH;
+show parameter ENABLE_GOLDENGATE_REPLICATION
+
+
+
+Create the administrator and user/schema owners on both source and target database.
+
+
+
+create user gguser identified by gguser default tablespace goldengate quota unlimited on goldengate;
+
+
+
+grant create session,connect,resource,alter system to gguser;
+
+
+
+EXEC DBMS_GOLDENGATE_AUTH.GRANT_ADMIN_PRIVILEGE(grantee=>’gguser’, privilege_type=>’CAPTURE’, grant_optional_privileges=>’*’);
+
+
+
+5. creating the extrace and pump on source
+6. creating replicate on targer server
+7. some gg commands
+
+has context menu

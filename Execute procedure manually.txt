@@ -1,0 +1,3 @@
+ SELECT object_name FROM all_procedures WHERE object_name = 'RESET_WORKITEMID' AND owner = 'TRITEK_S01';
+ 
+  exec TRITEK_S01.RESET_WORKITEMID;

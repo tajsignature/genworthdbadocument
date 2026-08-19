@@ -1,0 +1,161 @@
+Script to check schema size:
+
+SELECT sum(bytes)/1024/1024/1024 as "Size in GB" from dba_segments WHERE owner =('TC_GEFA');
+
+select sum(bytes)/1024/1024 as size_in_mega,segment_type from dba_segments where owner='TC_GEFA_MIGR'group by segment_type;
+select sum(bytes)/1024/1024 as size_in_mega,segment_type from dba_segments where owner='TC_GEFA'group by segment_type;
+###################################################################
+SQL> DROP SEQUENCE pega_data_s01.BATCH_STEP_EXECUTION_SEQ;
+
+Sequence dropped.
+
+SQL> DROP SEQUENCE pega_data_s01.BATCH_JOB_EXECUTION_SEQ;
+
+Sequence dropped.
+
+SQL> DROP SEQUENCE pega_data_s01.BATCH_JOB_SEQ;
+
+Sequence dropped.
+
+SQL>  DROP SEQUENCE pega_data_s01.REC_NUM;
+
+Sequence dropped.
+
+
+
+expdp 
+system/xxxxxxx 
+DIRECTORY=EXPDP_DIR 
+DUMPFILE=test.dmp 
+LOGFILE=test.log 
+CONTENT=DATA_ONLY 
+SCHEMAS=AUD 
+INCLUDE=TABLE:"IN(select table_name from dba_tables where owner ='AUD';)" 
+query=\"where change_date > to_date('31-Dec-2020','DD-MON-YYYY')\"
+	
+#########################################################################################################################################################Single schemaEXPDP##################################################################################
+
+/arch/s7bpm/pega_data_s01_TASK0178769_donotdelete_until_28dec24
+
+schema:pega_data_s01
+
+select owner,sum(bytes)/1024/1024/1024 as "Size in GB"
+from dba_segments group by owner;
+
+mkdir pega_data_s01_TASK0178769_donotdelete_until_28dec24
+
+vi expdp_pega_data_s01.par
+
+userid= '/ as sysdba'
+directory=pega_data_s01_TASK0178769
+parallel=4
+dumpfile=expdp_pega_data_s01_%U.dmp
+logfile=expdp_pega_data_s01.log
+schemas='pega_data_s01'
+
+
+
+chmod 777 expdp_pega_data_s01.par
+
+
+>>Now enter the command . setohome p4lynshr
+
+>>>sqlplus / as sysdba
+
+>>>Now create the directory 
+SQL> CREATE OR REPLACE DIRECTORY RITM0640361_p1lims AS '/exp_backup_new/RITM0640361_p1lims';
+
+Directory created.
+
+SQL> GRANT READ, WRITE ON DIRECTORY RITM0640361_p1lims TO sys;
+
+Grant succeeded.
+
+SQL> exit
+
+ nohup expdp parfile=expdp_pega_data_s01.par > /arch/s7bpm/pega_data_s01_TASK0178769_donotdelete_until_28dec24/expdp_pega_data_s01.log &
+ 
+ 
+ ##################################################################################################################################################################################IMPDP SCHEMAS############################################################
+ 
+mkdir TASK0177039
+
+ CREATE OR REPLACE DIRECTORY TASK0177039_production AS '/arch/p4lynshr/import_pega_data_s01_dev';
+GRANT READ, WRITE ON DIRECTORY TASK0177039_production TO sys;
+
+ 
+cd /arch/p4lynshr/import_pega_data_s01_dev
+
+ vi impdp_pega_data_s01_schema_prod.par
+
+ 
+
+chmod 777 impdp_pega_data_s01_schema_prod.par
+
+ 
+
+userid= '/ as sysdba'
+directory=TASK0040882 ==========================> Same directory of Source Db
+parallel=2
+dumpfile=expdp_RPAM932_S01_%U.dmp ====================> Source_dumpfile
+logfile=impdp_POCRPAM941_S01_schema.log
+remap_schema=RPAM932_S01:POCRPAM941_S01 =====> remap_schema = Source_schema:Target_schema
+TABLE_EXISTS_ACTION=REPLACE
+
+ 
+
+vi impdp_pega_data_s01_schema_prod.par
+userid= '/ as sysdba'
+directory=TASK0177039_production
+parallel=4
+dumpfile= expdp_pega_data_s01_%U.dmp
+logfile=impdp_pega_data_s01_schema_prod.log
+remap_schema=pega_data_s01:pega_data_s01
+table_exists_action=replace
+
+nohup impdp parfile=impdp_pega_data_s01_schema_prod.par > /arch/p4lynshr/import_pega_data_s01_dev/impdp_pega_data_s01_schema_prod.log &
+
+ remap_schema=LAUNCHPD_S01:PROWEB_S01
+remap_tables=LAUNCHPD_S01.ANNCMNT_USER_ACCESS,LAUNCHPD_S01.ANNCMNT_USER_GRANTS,LAUNCHPD_S01.ANNCMNT_ANNOUNCEMENT_GRANT,LAUNCHPD_S01.APP_COMMON_PROPS,LAUNCHPD_S01.LAUNCHPD_PRODUCTION,LAUNCHPD_S01.LAUNCHPD_PRPTY,LAUNCHPD_S01.LAUNCHPD_RRD_FIRM_MAPNG,LAUNCHPD_S01.LAUNCHPD_SMART_FIRM_MAPNG
+:PROWEB_S01.ANNCMNT_ANNOUNCEMENTS,PROWEB_S01.ANNCMNT_USER_ACCESS,PROWEB_S01.ANNCMNT_USER_GRANTS,PROWEB_S01.ANNCMNT_ANNOUNCEMENT_GRANT,PROWEB_S01.APP_COMMON_PROPS,'PROWEB_S01.LAUNCHPD_PRODUCTION','PROWEB_S01.LAUNCHPD_PRPTY','PROWEB_S01.LAUNCHPD_RRD_FIRM_MAPNG','PROWEB_S01.LAUNCHPD_SMART_FIRM_MAPNG'
+table_exists_action=replace
+
+ 
+
+
+
+
+nohup impdp parfile=impdp_pega_data_s01_schema_prod.par > /arch/p4lynshr/import_pega_data_s01_dev/impdp_pega_data_s01_schema_prod.log &
+ 
+
+#########################################################################################################################################################Multiple schema#####################################################################################
+
+userid= '/ as sysdba'
+directory=RITM0576744
+parallel=4
+dumpfile=expdp_pega_schemas_%U.dmp
+logfile=expdp_pega_schemas.log
+schemas='pega_data_s01','pega_rules_s01'
+
+. setohome m6phs
+Sqlplus/ as sysdba
+
+>CREATE OR REPLACE DIRECTORY RITM0576744 AS '/arch/m6phs/RITM0576744';
+
+>GRANT READ, WRITE ON DIRECTORY RITM0576744 TO sys;
+
+>Exit
+
+nohup expdp parfile=EXP_SCHEMA_CALYPSO_ODS_S01.par &> /backup/RITM0633934_expdp/EXP_SCHEMA_CALYPSO_ODS_S01.log &
+
+
+ 
+
+##########################
+
+Validation:
+
+SELECT TABLE_NAME, NUM_ROWS
+FROM ALL_TABLES
+WHERE OWNER = 'SYMPH_LOC';
+ 

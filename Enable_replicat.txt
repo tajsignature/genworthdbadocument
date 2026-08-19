@@ -1,0 +1,41 @@
+
+ SELECT apply_name, status
+FROM dba_apply
+WHERE apply_name like 'OGG$PDR_RE%';
+
+Enable:
+
+BEGIN
+  DBMS_APPLY_ADM.START_APPLY(
+    apply_name => 'OGG$PDR_RE03'
+  );
+END;
+/
+
+
+APPLY_NAME                     STATUS
+------------------------------ --------
+OGG$PDR_RE01                   DISABLED
+OGG$PDR_RE02                   DISABLED
+OGG$PDR_RE03                   DISABLED
+OGG$PDR_RE04                   DISABLED
+OGG$PDR_RE14                   DISABLED
+OGG$PDR_RE15                   DISABLED
+OGG$PDR_RE20                   ENABLED
+OGG$PDR_RE21                   ENABLED
+
+
+Disable auto disable.
+
+BEGIN
+  DBMS_APPLY_ADM.SET_PARAMETER(
+    apply_name => 'OGG$PDR_RE03',
+    parameter  => 'disable_on_error',
+    value      => 'N'
+  );
+END;
+/  
+
+PL/SQL procedure successfully completed.
+
+SQL>

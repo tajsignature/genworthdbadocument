@@ -1,0 +1,319 @@
+[oracle@ap0347alli bin]$ find /u01/oracle/em13cr4/ -name orapki
+/u01/oracle/em13cr4/agent/agent_13.4.0.0.0/oracle_common/plugins/maven/com/oracle/fmwshare/orapki
+/u01/oracle/em13cr4/agent/agent_13.4.0.0.0/oracle_common/bin/orapki
+/u01/oracle/em13cr4/middleware/oracle_common/plugins/maven/com/oracle/fmwshare/orapki
+/u01/oracle/em13cr4/middleware/oracle_common/bin/orapki
+/u01/oracle/em13cr4/middleware/bin/orapki
+[oracle@ap0347alli bin]$ cd /u01/oracle/em13cr4/middleware/oracle_common/bin
+[oracle@ap0347alli bin]$ export JAVA_HOME=/u01/oracle/em13cr4/middleware/oracle_common/jdk
+[oracle@ap0347alli bin]$ export PATH=$JAVA_HOME/bin:$PATH
+#################################################################
+
+Steps to Generate the CSR for OEM 13c OMS:
+
+Set Environment Variables and Navigate:
+
+#############################################################
+
+# 1. Change to the directory where orapki is located
+cd /u01/oracle/em13cr4/middleware/oracle_common/bin
+
+# 2. Set the JAVA_HOME and PATH to your confirmed JDK location
+export JAVA_HOME=/u01/oracle/em13cr4/middleware/oracle_common/jdk
+export PATH=$JAVA_HOME/bin:$PATH
+
+# Verify Java is now found:
+java -version
+# This should output the Java version, confirming the path is correct.
+Prepare Wallet Directory:
+
+#############################################################
+
+# 3. Create a temporary wallet directory if it doesn't exist.
+#    We'll work here to keep the active OMS wallet untouched until import.
+mkdir -p /tmp/em_certs_new
+Create a New Oracle Wallet:
+
+This command creates an empty wallet in /tmp/em_certs_new. Remember to replace Uslip_17Oem with your actual strong wallet password.
+
+#############################################################
+
+./orapki wallet create -wallet /tmp/em_certs_new -auto_login -pwd Uslip_17Oem
+Add the Certificate Request to the Wallet:
+
+This step generates the private key within the wallet and prepares the certificate request. Double-check that the CN (Common Name) matches your OMS FQDN (oms-prd.genworth.net) exactly, as this is critical for the certificate.
+
+#############################################################
+
+./orapki wallet add -wallet /tmp/em_certs_new -dn 'CN=oms-prd.genworth.net,OU=HQ Infrastructure,O=Genworth Financial ,L=Richmond,ST=Virginia,C=US' -keysize 2048 -pwd Uslip_17Oem
+Important: Ensure the entire Distinguished Name string is enclosed in single quotes.
+
+Export the Certificate Signing Request (CSR):
+
+This command extracts the CSR from the wallet into a file.
+
+#############################################################
+
+./orapki wallet export -wallet /tmp/em_certs_new -dn 'CN=oms-prd.genworth.net,OU=HQ Infrastructure,O=Genworth Financial ,L=Richmond,ST=Virginia,C=US' -request /tmp/em_certs_new/oms-prd.csr -pwd Uslip_17Oem
+
+The CSR will be saved as /tmp/em_certs_new/oms-prd.csr.
+
+Again, ensure the -dn matches exactly.
+
+View the CSR Content:
+
+#############################################################
+
+cat /tmp/em_certs_new/oms-prd.csr
+Copy the entire output, including -----BEGIN NEW CERTIFICATE REQUEST----- and -----END NEW CERTIFICATE REQUEST-----, and provide it to your Certificate Authority (CA).
+
+Please execute these commands in the sequence provided. You should now be able to generate the CSR successfully.
+
+
+
+
+
+$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$
+
+Okay, let's go step-by-step to import your new certificates and update OEM 13c OMS.
+
+Prerequisites:
+
+You have already successfully generated the CSR and sent it to your CA.
+
+You have received the signed certificates from your CA and placed them in /tmp/em_certs_new.
+
+The files in /tmp/em_certs_new are:
+
+ewallet.p12
+
+cwallet.sso
+
+oms-prd.csr
+
+certnew-prod-DER.cer
+
+certnew-prod-DER-Chain.p7b
+
+certnew-prod-base64.cer
+
+certnew-prod-base64-chain.p7b
+
+Your OMS FQDN is oms-prd.genworth.net.
+
+Your wallet password is Uslip_17Oem.
+
+You are logged in as the oracle user.
+
+Step 1: Set Environment Variables and Navigate
+
+Ensure your shell environment is correctly set up for orapki.
+
+Bash
+
+# Navigate to the directory where orapki is located
+cd /u01/oracle/em13cr4/middleware/oracle_common/bin
+
+# Set JAVA_HOME to your confirmed JDK location
+export JAVA_HOME=/u01/oracle/em13cr4/middleware/oracle_common/jdk
+
+# Add Java's bin directory to your PATH
+export PATH=$JAVA_HOME/bin:$PATH
+
+# Verify Java is found (Optional, but good for confirmation)
+java -version
+# You should see Java version output here.
+Step 2: Extract Individual Certificates from the PKCS#7 Chain
+
+It's generally more reliable to import individual certificates. We'll use openssl to extract the CA certificates from the chain file.
+
+Bash
+
+# Navigate to your temporary certificates directory
+cd /tmp/em_certs_new
+
+# Use openssl to extract all certificates from the base64-chain.p7b file
+# This will output all certificates (your server, intermediate, root) into extracted_chain.pem
+openssl pkcs7 -print_certs -in certnew-prod-base64-chain.p7b -outform PEM -out extracted_chain.pem
+
+# View the content of the extracted_chain.pem file
+cat extracted_chain.pem
+What to look for in extracted_chain.pem:
+
+You will see multiple certificate blocks, each starting with -----BEGIN CERTIFICATE----- and ending with -----END CERTIFICATE-----.
+
+One will be your server certificate for oms-prd.genworth.net. This should be identical to the content of certnew-prod-base64.cer.
+
+Others will be Intermediate CA certificates (if any).
+
+One will be the Root CA certificate.
+
+You need to identify and separate these into individual .pem files.
+
+Example of how to separate (You'll do this manually):
+
+Rename your signed server certificate:
+
+Bash
+
+mv certnew-prod-base64.cer oms-prd.pem
+Create separate files for Intermediate and Root CAs:
+Open extracted_chain.pem in a text editor (like vi or nano).
+Carefully copy each -----BEGIN CERTIFICATE----- ... -----END CERTIFICATE----- block into a new file.
+
+For the Root CA certificate:
+
+Bash
+
+vi rootCA.pem
+# Paste the block for the Root CA certificate and save (e.g., :wq in vi)
+For the Intermediate CA certificate(s): (If you have multiple, create intermediateCA1.pem, intermediateCA2.pem, etc.)
+
+Bash
+
+vi intermediateCA.pem
+# Paste the block for the Intermediate CA certificate and save
+Important: Identify them correctly. Often, the Root CA certificate is self-signed (Issuer and Subject are the same). Intermediate CAs are issued by the Root CA or another intermediate. Your server certificate is issued by the intermediate CA (or root if no intermediates).
+
+At the end of this step, you should have:
+
+oms-prd.pem (your signed server certificate)
+
+rootCA.pem
+
+intermediateCA.pem (or intermediateCA1.pem, etc., if multiple)
+
+Step 3: Import Certificates into the Oracle Wallet
+
+Now, we'll add the CA certificates and your signed server certificate to the wallet.
+
+Bash
+
+# Navigate back to the orapki directory
+cd /u01/oracle/em13cr4/middleware/oracle_common/bin
+
+# 3.1. Import the Root CA Certificate
+# Use the file you created in Step 2 (e.g., rootCA.pem)
+./orapki wallet add -wallet /tmp/em_certs_new -trustedcert -cert /tmp/em_certs_new/rootCA.pem -pwd Uslip_17Oem
+
+# 3.2. Import any Intermediate CA Certificates (if applicable)
+# IMPORTANT: Import in order from the root towards your server cert.
+# If you had multiple intermediates (e.g., intermediateCA1.pem issued by root,
+# and intermediateCA2.pem issued by intermediateCA1.pem), import intermediateCA1.pem first.
+./orapki wallet add -wallet /tmp/em_certs_new -trustedcert -cert /tmp/em_certs_new/intermediateCA.pem -pwd Uslip_17Oem
+# Repeat this command for each intermediate certificate you have.
+
+# 3.3. Import Your Signed User Certificate
+# Use the renamed file from Step 2 (oms-prd.pem)
+./orapki wallet add -wallet /tmp/em_certs_new -user_cert -cert /tmp/em_certs_new/oms-prd.pem -pwd Uslip_17Oem
+Step 4: Verify the Wallet Content
+
+Confirm that all certificates are correctly imported and the chain is complete.
+
+Bash
+
+# Navigate back to the orapki directory
+cd /u01/oracle/em13cr4/middleware/oracle_common/bin
+
+# Display the wallet content
+./orapki wallet display -wallet /tmp/em_certs_new -pwd Uslip_17Oem
+Expected Output:
+You should see:
+
+"User Certificates" section, listing oms-prd.genworth.net as User Private Key, User Certificate.
+
+"Trusted Certificates" section, listing your intermediateCA.pem (if any) and rootCA.pem (by their subject names).
+
+Step 5: Stop Oracle Management Service (OMS)
+
+Before updating the wallet configuration, OMS must be stopped.
+
+Bash
+
+# Navigate to the OMS bin directory
+cd /u01/oracle/em13cr4/middleware/bin
+
+# Stop OMS
+./emctl stop oms -all
+
+# Wait for a few minutes and confirm OMS is down
+./emctl status oms
+# It should report that OMS is down or not running.
+Step 6: Backup the Existing OMS Wallet
+
+It is CRITICAL to back up the current OMS wallet before making changes.
+
+First, identify your exact OMS wallet path. It's usually similar to this:
+/u01/oracle/em13cr4/middleware/gc_inst/user_projects/domains/GCDomain/config/fmwconfig/components/EM/instances/oms1/security/wallets/emwallet
+(Note: The oms1 part might vary if you have multiple OMS instances, or the GCDomain name might be different).
+
+Bash
+
+# Replace <YOUR_OMS_WALLET_PATH> with the actual path to your OMS wallet
+cp -rp <YOUR_OMS_WALLET_PATH> <YOUR_OMS_WALLET_PATH>_backup_$(date +%Y%m%d%H%M%S)
+
+# Example:
+# cp -rp /u01/oracle/em13cr4/middleware/gc_inst/user_projects/domains/GCDomain/config/fmwconfig/components/EM/instances/oms1/security/wallets/emwallet /u01/oracle/em13cr4/middleware/gc_inst/user_projects/domains/GCDomain/config/fmwconfig/components/EM/instances/oms1/security/wallets/emwallet_backup_20250710040604
+Step 7: Configure OMS to Use the New Wallet
+
+This step updates OMS to use the wallet you prepared with the new certificates.
+
+Bash
+
+# Navigate to the OMS bin directory
+cd /u01/oracle/em13cr4/middleware/bin
+
+# Secure OMS with the new wallet
+./emctl secure oms -wallet /tmp/em_certs_new -full_trust
+
+# When prompted, enter your wallet password: Uslip_17Oem
+This command will perform several actions, including updating the WebLogic Server configuration and the agent communication settings. It might take a few moments.
+
+Step 8: Start Oracle Management Service (OMS)
+
+Bash
+
+# Navigate to the OMS bin directory
+cd /u01/oracle/em13cr4/middleware/bin
+
+# Start OMS
+./emctl start oms
+
+# Monitor the startup. This can take several minutes.
+# You can check the status periodically:
+./emctl status oms
+# Eventually, it should show OMS as running.
+Step 9: Verify Certificate Installation
+
+After OMS starts, confirm the new certificate is in use.
+
+Check OMS Status Details:
+
+Bash
+
+# Navigate to the OMS bin directory
+cd /u01/oracle/em13cr4/middleware/bin
+./emctl status oms -details
+Look for secure URLs and confirm they are active.
+
+Access OEM Cloud Control Console:
+Open your web browser and navigate to your OEM URL (e.g., https://oms-prd.genworth.net:7802/em).
+
+Check the padlock icon or certificate details in your browser.
+
+Verify that the certificate is now issued to oms-prd.genworth.net and is issued by your CA.
+
+Confirm the validity dates show the extended period.
+
+Check Agent Communication (Optional but recommended):
+Ensure your agents can still communicate with the OMS. Check agent logs or go into the console and verify agents are reporting successfully.
+
+That's it! Follow these steps carefully, paying close attention to file names, paths, and the order of operations, especially during certificate import. Good luck!
+
+
+
+
+
+
+
+

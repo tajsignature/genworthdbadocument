@@ -1,0 +1,46 @@
+
+2024-08-28T08:19:15.196729-04:00
+Errors in file /u01/oracle/diag/rdbms/mussaib_stdby_2/mussaib/trace/mussaib_mrp0_525556.trc:
+ORA-01111: name for data file 133 is unknown - rename to correct file
+ORA-01110: data file 133: '/u01/oracle/product/19.3.0/db_2/dbs/UNNAMED00133'
+ORA-01157: cannot identify/lock data file 133 - see DBWR trace file
+ORA-01111: name for data file 133 is unknown - rename to correct file
+ORA-01110: data file 133: '/u01/oracle/product/19.3.0/db_2/dbs/UNNAMED00133'
+2024-08-28T08:19:15.196925-04:00
+Background Media Recovery process shutdown (mussaib)
+
+select * from v$recover_file where error like '%FILE%';
+Select file#, name from v$datafile where file#=133;----PRIMARY FILE NUMBER.
+
+alter system set standby_file_management='MANUAL';
+alter database create datafile '/u01/oracle/product/19.3.0/db_2/dbs/UNNAMED00133' as '/u09/oradata/mussaib/data/undotbs01.dbf/undotbs03.dbf' size 1G;
+alter system set standby_file_management='AUTO';
+Alter database recover managed standby database disconnect from session;
+########################################################################################################
+standby:
+select * from v$recover_file where error like '%FILE%';
+
+PRIMARY:
+Select file#, name from v$datafile where file#=209;
+
+
+standby:
+
+select name from v$datafile;
+
+alter system set standby_file_management='MANUAL';
+
+alter database create datafile '/u01/oracle/app/product/19.3.0/mimx_db1/dbs/UNNAMED00209' as '/u27/oradata/p7bpm/pega_data_89.dbf' size 31G;
+
+alter system set standby_file_management='AUTO';
+ALTER DATABASE RECOVER MANAGED STANDBY DATABASE DISCONNECT FROM SESSION;
+
+
+/u27/oradata/p7bpm/pega_data_89.dbf
+
+Errors in file /u01/oracle/diag/rdbms/p7bpm_adg_stdby/p7bpm/trace/p7bpm_pr00_2416069.trc:
+ORA-01111: name for data file 209 is unknown - rename to correct file
+ORA-01110: data file 209: '/u01/oracle/app/product/19.3.0/mimx_db1/dbs/UNNAMED00209'
+ORA-01157: cannot identify/lock data file 209 - see DBWR trace file
+ORA-01111: name for data file 209 is unknown - rename to correct file
+ORA-01110: data file 209: '/u01/oracle/app/product/19.3.0/mimx_db1/dbs/UNNAMED00209'

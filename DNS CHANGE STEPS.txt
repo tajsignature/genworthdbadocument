@@ -1,0 +1,3 @@
+Login to infoblox
+
+Select search---then choonse DNS NAME---WHICH IS VIP to be entered. 

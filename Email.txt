@@ -1,0 +1,26 @@
+Hi All,
+ 
+We are scheduled to begin the ORACLE_HOME binary patching activity (upgrading from version 19.19 to 19.28) on server DS0142ALYN in the next 30 minutes.
+During this window, the following databases will be unavailable:
+
+1. m1lioem 2. m1ltcent 3. m1ltcnb 4. m1orm 5. m1phmask
+
+Timeline:
+Start Time: 14:00 EST 
+Estimated End Time: 20:00 EST 
+
+Once the patching is successfully completed, we will send a follow-up email to request your validation.
+
+
+#####################################################################################
+
+Hi All,
+
+Oracle Database patching on server ds0142alyn is now complete. All databases have been successfully upgraded  from version 19.19 to 19.28.
+
+Patched Databases:
+1. m1lioem 2. m1ltcent 3. m1ltcnb 4. m1orm 5. m1phmask
+
+Request you to please validate from  your end and let me know if you any concerns.
+
+

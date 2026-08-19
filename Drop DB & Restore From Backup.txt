@@ -1,0 +1,93 @@
+SQL> startup nomount pfile='/dbbkup01-otmxrua2/otmxrua2_12c_rman_backup/pfile_before.ora';
+            
+SQL> STARTUP FORCE MOUNT;
+ORA-32004: obsolete or deprecated parameter(s) specified for RDBMS instance
+ORACLE instance started.
+
+Total System Global Area 2147483648 bytes
+Fixed Size                  3712904 bytes
+Variable Size            1409288312 bytes
+Database Buffers          721420288 bytes
+Redo Buffers               13062144 bytes
+Database mounted.
+
+SQL> ALTER SYSTEM ENABLE RESTRICTED SESSION;
+
+System altered.
+
+SQL> drop database;
+
+Database dropped.
+
+SQL> exit
+
+sqlplus / as sysdba
+
+export ORACLE_HOME=/dboracle-otmxrua2/12.2.0.1
+ export ORACLE_BASE=/dboracle-otmxrua2
+ export TNS_ADMIN=/dboracle-otmxrua2/12.2.0.1/network/admin
+ export LD_LIBRARY_PATH=$ORACLE_HOME/lib
+ export LD_LIBRARY_PATH=$ORACLE_HOME/lib
+ export PATH=$ORACLE_HOME/bin:$PATH
+export PATH=/dboracle-otmxrua2/12.2.0.1/OPatch:$PATH
+export ORACLE_SID=otmxrua2
+
+SQL> startup nomount pfile='/dbbkup01-otmxrua2/otmxrua2_12c_rman_backup/pfile_before.ora';
+ rman target /
+
+Recovery Manager: Release 12.1.0.2.0 - Production on Fri Jul 29 10:57:58 2022
+
+Copyright (c) 1982, 2014, Oracle and/or its affiliates.  All rights reserved.
+
+connected to target database: otmxrua2 (not mounted)
+
+RMAN> restore controlfile from '/dbbkup01-otmxrua2/otmxrua2_12c_rman_backup/controlc-2073386076-20220921-00.rman';
+
+RMAN> alter database mount;
+
+
+crosscheck backup;
+delete expired backup;
+crosscheck archivelog all;
+delete expired archivelog all;
+
+
+catalog start with '/dbbkup01-otmxrua2/otmxrua2_12c_rman_backup';
+
+                                                          
+                                                            
+RMAN>restore database;
+                                   
+RMAN>recover database;
+
+
+
+RMAN>alter database open resetlogs;
+
+***************************
+
+SQL> select * from v$recover_file; (It shows any corrupted files are there or not)
+
+no rows selected
+
+SQL> alter system switch logfile;
+
+System altered.
+
+SQL> alter system checkpoint;
+
+System altered.
+
+SQL>
+
+create spfile from pfile='/dbbkup01-otmxrua2/otmxrua2_12c_rman_backup/pfile_before.ora';
+
+SQL>Shut immediate;
+SQL>Startup;
+
+SQL> show parameter spfile
+
+NAME                                 TYPE        VALUE
+------------------------------------ ----------- ------------------------------
+spfile                               string      /dboracle-otmxrua2/12.1.0.2/dbs/s
+                                                 pfileotmxrua2.ora

@@ -1,0 +1,12 @@
+select * from DB_ENV_S01.DBINSTANCE
+where server_name='dd0016alli' and Database_name='m1ltcnb';
+
+Update DB_ENV_S01.DBINSTANCE
+set
+SERVER_NAME = 'dd0026alli'
+where
+SERVER_ID ='111143';
+After executing above query do COMMIT
+
+p1lyndba----connect by toad
+Db_env_s01.dbinstance table

@@ -1,0 +1,123 @@
+(function() {
+    // 1. Isolate the grid layout container context from the open tab view
+    let sampleRow = document.querySelector('.x-grid3-row');
+    if (!sampleRow) {
+        console.error("Error: Please make sure the data grid layout is completely visible on screen.");
+        return;
+    }
+ 
+    let activeGridMain = sampleRow.closest('.x-grid3');
+    if (!activeGridMain) {
+        console.error("Error: Failed to hook into the tab context.");
+        return;
+    }
+ 
+    // 2. Dynamically map ALL available columns in the active grid
+    let gridHead = activeGridMain.querySelector('.x-grid3-header');
+    let columnMappings = []; // Holds { className, title } for every column found
+ 
+    if (gridHead) {
+        let headers = gridHead.querySelectorAll('td[class*="x-grid3-hd"]');
+        headers.forEach(hd => {
+            let text = hd.innerText.trim();
+            let match = hd.className.match(/x-grid3-hd(-|_)([^ \t\r\n\v\f]+)/);
+            // Ignore utility selectors like selection checkboxes
+            if (match && text && !hd.className.includes('checker')) {
+                columnMappings.push({
+                    className: 'x-grid3-td-' + match[2],
+                    title: text
+                });
+            }
+        });
+    }
+ 
+    // Fallback if headers are completely masked by the DOM
+    if (columnMappings.length === 0) {
+        console.warn("Header detection masked. Falling back to default structural layout parsing.");
+        let firstRowCells = sampleRow.querySelectorAll('.x-grid3-cell-inner');
+        firstRowCells.forEach((c, idx) => {
+            columnMappings.push({ className: `x-grid3-col-${idx}`, title: `Column_${idx + 1}` });
+        });
+    }
+ 
+    let allScrapedRows = [];
+    let pageCounter = 1;
+ 
+    console.clear();
+    let headerTitles = columnMappings.map(m => m.title);
+    console.log(`%c [1/3] Initializing pipeline for ALL columns:\n[${headerTitles.join(' | ')}]`, "color: #00bfff; font-weight: bold;");
+ 
+    // 3. Extraction processing logic loop across all columns per page
+    function scrapeCurrentPage() {
+        let currentRows = activeGridMain.querySelectorAll('.x-grid3-row');
+        let itemsThisPage = 0;
+ 
+        currentRows.forEach(row => {
+            let rowValues = [];
+            let hasAnyData = false;
+ 
+            // Loop through every single column mapping discovered
+            columnMappings.forEach(mapping => {
+                let cell = row.querySelector('.' + mapping.className);
+                let val = cell ? cell.innerText.trim() : "";
+                if (val) hasAnyData = true;
+                // Sanitize embedded quotes to prevent Excel column splitting
+                rowValues.push(`"${val.replace(/"/g, '""')}"`);
+            });
+ 
+            // Keep the row if there is any data present in any of the columns
+            if (hasAnyData) {
+                allScrapedRows.push(rowValues.join(','));
+                itemsThisPage++;
+            }
+        });
+ 
+        console.log(`Scraped Page ${pageCounter} — Extracted ${itemsThisPage} rows (Total records: ${allScrapedRows.length})`);
+    }
+ 
+    // 4. Automation driver engine to handle the page step progression safely
+    function navigateAndScrape() {
+        scrapeCurrentPage();
+ 
+        let nextBtn = document.querySelector('.x-tbar-page-next');
+        if (nextBtn && !nextBtn.closest('.x-item-disabled')) {
+            pageCounter++;
+            let clickTarget = nextBtn.querySelector('button') || nextBtn;
+            clickTarget.click();
+ 
+            // 1.8-second buffer time to let the web app map server records completely
+            setTimeout(navigateAndScrape, 1800);
+        } else {
+            triggerFileDownload();
+        }
+    }
+ 
+    // 5. Package layout text to standard CSV blob and write straight to disk
+    function triggerFileDownload() {
+        let csvHeaders = columnMappings.map(m => `"${m.title.replace(/"/g, '""')}"`).join(',');
+        let finalCSVContent = [csvHeaders].concat(allScrapedRows).join('\n');
+        let blob = new Blob([finalCSVContent], { type: 'text/csv;charset=utf-8;' });
+        let link = document.createElement("a");
+        link.href = URL.createObjectURL(blob);
+        link.setAttribute("download", `imperva_full_export_all_columns.csv`);
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+ 
+        console.log(`%c [3/3] SUCCESS! Full dataset saved: imperva_full_export_all_columns.csv (${allScrapedRows.length} rows written across ${pageCounter} pages)`, "color: #00fa9a; font-weight: bold;");
+    }
+ 
+    // 6. INITIALIZATION: Auto-reset layout back to page 1 before running extraction
+    let firstPageBtn = document.querySelector('.x-tbar-page-first');
+    if (firstPageBtn && !firstPageBtn.closest('.x-item-disabled')) {
+        console.log("%c [2/3] Resetting grid layout back to Page 1...", "color: #ff8c00; font-weight: bold;");
+        let resetTarget = firstPageBtn.querySelector('button') || firstPageBtn;
+        resetTarget.click();
+        // Wait 2.5 seconds for page 1 to completely paint the screen before scanning
+        setTimeout(navigateAndScrape, 2500);
+    } else {
+        // Already on Page 1, begin parsing immediately
+        console.log("%c [2/3] Grid confirmed at Page 1. Starting scan...", "color: #ff8c00; font-weight: bold;");
+        navigateAndScrape();
+    }
+})();

@@ -1,0 +1,23 @@
+SELECT 
+    owner, 
+    object_name AS procedure_name 
+FROM 
+    dba_objects 
+WHERE 
+    object_type = 'PROCEDURE' 
+    AND owner = 'SMART '; ----database owner.
+
+
+
+
+GRANT DEBUG ON SMRAPPL.WS_LTC_RPS_ASSGN_TEST  TO "502009894";---Application user.
+
+select 'grant select on '||owner||'.'||object_name||' to "502004601" ;'from all_procedures where object_type = 'PROCEDURE' AND owner in ('CSE');
+
+
+Privilege	What it Allows	Use Case
+EXECUTE	Allows the user to run or execute the procedure.	For users who need to run the procedure but not debug or see the code.
+DEBUG	Allows the user to step through the procedure, set breakpoints, and view the code during execution.	For developers or DBAs needing to troubleshoot, test, or debug the procedure's execution.
+
+GRANT DEBUG ON SMART.TRUNCATE_TABLE TO "502009894";
+GRANT EXECUTE ON SMART.TRUNCATE_TABLE TO "502009894";

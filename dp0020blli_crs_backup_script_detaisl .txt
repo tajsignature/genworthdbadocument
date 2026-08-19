@@ -1,0 +1,152 @@
+	How to backup a Grid Infrastructure installation for 11.2 to 12.2 (Doc ID 1482803.1)
+
+
+ 1. OLR backup: backup is available. 
+ ***********************************
+ 
+
+
+[oracle@dp0020blli backup_before_OS_upgrade]$ ocrconfig -local -showbackup
+
+dp0020blli     2024/11/13 23:56:20     /u01/oracle/OraInventory/crsdata/dp0020blli/olr/autobackup_20241113_235620.olr     3669234883
+
+dp0020blli     2024/11/12 23:56:19     /u01/oracle/OraInventory/crsdata/dp0020blli/olr/autobackup_20241112_235619.olr     3669234883
+
+dp0020blli     2024/10/26 05:25:45     /u01/oracle/OraInventory/crsdata/dp0020blli/olr/backup_20241026_052545.olr     3669234883
+
+dp0020blli     2024/10/26 03:57:37     /u01/oracle/app/18.0.0/grid/cdata/dp0020blli/backup_20241026_035737.olr     2644046243
+
+dp0020blli     2024/10/25 06:23:44     /u01/oracle/app/18.0.0/grid/cdata/dp0020blli/backup_20241025_062344.olr     70732493
+
+dp0020blli     2019/07/25 12:52:52     /u01/oracle/app/18.0.0/grid/cdata/dp0020blli/backup_20190725_125252.olr     70732493
+[oracle@dp0020blli backup_before_OS_upgrade]$
+
+
+
+
+2. OCR backup : backup is available:
+************************************
+
+ 
+
+[oracle@dp0020blli backup_before_OS_upgrade]$ ocrconfig -showbackup
+
+dp0020alli     2024/11/14 00:14:29     +OCRVD_DG:/prdfilenet-clu/OCRBACKUP/backup00.ocr.307.1184976867     3669234883
+
+dp0020alli     2024/11/13 20:14:27     +OCRVD_DG:/prdfilenet-clu/OCRBACKUP/backup01.ocr.313.1184962465     3669234883
+
+dp0020alli     2024/11/13 16:14:24     +OCRVD_DG:/prdfilenet-clu/OCRBACKUP/backup02.ocr.303.1184948063     3669234883
+
+dp0020alli     2024/11/13 00:14:15     +OCRVD_DG:/prdfilenet-clu/OCRBACKUP/day.ocr.306.1184890455     3669234883
+
+dp0020alli     2024/11/05 20:12:33     +OCRVD_DG:/prdfilenet-clu/OCRBACKUP/week.ocr.304.1184271155     3669234883
+
+dp0020alli     2024/10/26 05:25:46     +OCRVD_DG:/prdfilenet-clu/OCRBACKUP/backup_20241026_052546.ocr.301.1183353947     2644046243
+[oracle@dp0020blli backup_before_OS_upgrade]$
+
+
+
+
+3. Take the backup of Grid Infrastructure home:
+***********************************************
+
+cp -pr $GRID_HOME $BKUPDIR  ==> Need to take from ROOT user. 
+
+
+
+
+4. Backup the scripts which are required for proper functioning of the CRS:
+***************************************************************************
+
+[oracle@dp0020blli backup_before_OS_upgrade]$ export BKUPDIR=/backup/backup_before_OS_upgrade
+[oracle@dp0020blli backup_before_OS_upgrade]$ echo $BKUPDIR
+/backup/backup_before_OS_upgrade
+[oracle@dp0020blli backup_before_OS_upgrade]$
+
+
+i) Init scripts:-
+
+
+[oracle@dp0020blli backup_before_OS_upgrade]$ export BKUPDIR=/backup/backup_before_OS_upgrade
+[oracle@dp0020blli backup_before_OS_upgrade]$ echo $BKUPDIR
+/backup/backup_before_OS_upgrade
+[oracle@dp0020blli backup_before_OS_upgrade]$ cp -p /etc/init.d/init.ohasd $BKUPDIR
+[oracle@dp0020blli backup_before_OS_upgrade]$ cp -p /etc/init.d/ohasd $BKUPDIR
+[oracle@dp0020blli backup_before_OS_upgrade]$ cp -p /etc/inittab $BKUPDIR
+
+
+
+ii) SCRBASE:-
+
+[oracle@dp0020blli backup_before_OS_upgrade]$ cp -p /etc/oracle/setasmgid $BKUPDIR
+cp: cannot open ‘/etc/oracle/setasmgid’ for reading: Permission denied
+[oracle@dp0020blli backup_before_OS_upgrade]$ cp -pr /opt/oracle $BKUPDIR
+[oracle@dp0020blli backup_before_OS_upgrade]$ cp -pr /etc/oracle/lastgasp $BKUPDIR
+[oracle@dp0020blli backup_before_OS_upgrade]$ cp -pr /etc/oracle/oprocd $BKUPDIR
+[oracle@dp0020blli backup_before_OS_upgrade]$ cp -pr /etc/oracle/scls_scr $BKUPDIR
+[oracle@dp0020blli backup_before_OS_upgrade]$ cp -p /etc/oracle/ocr.loc $BKUPDIR
+[oracle@dp0020blli backup_before_OS_upgrade]$ cp -p /etc/oracle/olr.loc $BKUPDIR
+[oracle@dp0020blli backup_before_OS_upgrade]$
+[oracle@dp0020blli backup_before_OS_upgrade]$ mkdir rc0.d rc1.d rc2.d rc3.d rc4.d rc5.d rc6.d
+[oracle@dp0020blli backup_before_OS_upgrade]$ cp /etc/rc0.d/K15ohasd $BKUPDIR/rc0.d
+[oracle@dp0020blli backup_before_OS_upgrade]$ cp /etc/rc1.d/K15ohasd $BKUPDIR/rc1.d/
+[oracle@dp0020blli backup_before_OS_upgrade]$ cp /etc/rc2.d/K15ohasd $BKUPDIR/rc2.d/
+[oracle@dp0020blli backup_before_OS_upgrade]$ cp /etc/rc3.d/K15ohasd $BKUPDIR/rc3.d/
+cp: cannot stat ‘/etc/rc3.d/K15ohasd’: No such file or directory
+[oracle@dp0020blli backup_before_OS_upgrade]$ cp /etc/rc3.d/S96ohasd $BKUPDIR/rc3.d/
+[oracle@dp0020blli backup_before_OS_upgrade]$ cp /etc/rc4.d/K15ohasd $BKUPDIR/rc4.d/
+[oracle@dp0020blli backup_before_OS_upgrade]$ cp /etc/rc5.d/K15ohasd  $BKUPDIR/rc5.d/
+cp: cannot stat ‘/etc/rc5.d/K15ohasd’: No such file or directory
+[oracle@dp0020blli backup_before_OS_upgrade]$ cp /etc/rc5.d/S96ohasd $BKUPDIR/rc5.d/
+[oracle@dp0020blli backup_before_OS_upgrade]$ cp /etc/rc6.d/K15ohasd $BKUPDIR/rc6.d/
+[oracle@dp0020blli backup_before_OS_upgrade]$ mkdir rc.d
+[oracle@dp0020blli backup_before_OS_upgrade]$ cp /etc/rc.d/init.d/oracleasm $BKUPDIR/rc.d/
+[oracle@dp0020blli backup_before_OS_upgrade]$ cp /usr/lib/oracleasm $BKUPDIR/
+cp: omitting directory ‘/usr/lib/oracleasm’
+[oracle@dp0020blli backup_before_OS_upgrade]$ cp -rp /usr/lib/oracleasm $BKUPDIR/
+[oracle@dp0020blli backup_before_OS_upgrade]$ cp /opt/oracle/extapi/64/asm/orcl/1/libasm.so $BKUPDIR/
+[oracle@dp0020blli backup_before_OS_upgrade]$
+
+
+
+
+iii) Central Inventory:-
+
+[oracle@dp0020blli backup_before_OS_upgrade]$ cp -p /etc/oraInst.loc $BKUPDIR
+[oracle@dp0020blli backup_before_OS_upgrade]$ cat /etc/oraInst.loc | grep inventory_loc
+inventory_loc=/u01/oracle/app/oraInventory
+[oracle@dp0020blli backup_before_OS_upgrade]$ cp -pr /u01/oracle/app/oraInventory $BKUPDIR
+[oracle@dp0020blli backup_before_OS_upgrade]$ pwd
+/backup/backup_before_OS_upgrade
+[oracle@dp0020blli backup_before_OS_upgrade]$
+
+
+
+iV)  oratab file.
+
+[oracle@dp0020blli oracle]$ cp -p /etc/oratab $BKUPDIR
+[oracle@dp0020blli oracle]$
+
+
+
+backups from root user:
+
+
+[root@dp0020blli ~]# du -sh /etc/oracle/setasmgid
+4.1M    /etc/oracle/setasmgid
+[root@dp0020blli ~]# du -sh /u01/oracle/app/19.0.0/grid
+12G     /u01/oracle/app/19.0.0/grid
+[root@dp0020blli ~]# du -sh /u01/oracle/OraInventory
+9.9G    /u01/oracle/OraInventory
+[root@dp0020blli ~]# cd /backup/backup_before_OS_upgrade
+[root@dp0020blli backup_before_OS_upgrade]# pwd
+/backup/backup_before_OS_upgrade
+[root@dp0020blli backup_before_OS_upgrade]# du -sh /etc/oracle/setasmgid
+4.1M    /etc/oracle/setasmgid
+[root@dp0020blli backup_before_OS_upgrade]# du -sh /u01/oracle/app/19.0.0/grid
+12G     /u01/oracle/app/19.0.0/grid
+[root@dp0020blli backup_before_OS_upgrade]# du -sh /u01/oracle/OraInventory
+9.9G    /u01/oracle/OraInventory
+[root@dp0020blli backup_before_OS_upgrade]# date
+Thu Nov 14 05:52:10 EST 2024
+[root@dp0020blli backup_before_OS_upgrade]#

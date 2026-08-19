@@ -1,0 +1,84 @@
+Note: Take RMAN BACKUP BEFORE DB NAME CHANGE.
+
+******************
+dbmmudlo21mxr05---odmxtms1---source server.
+dbcmvdlo21mxr01---odmxcmv1---Target Server.
+
+COMMON SYS PASSWORD:change_0n_install
+
+****************************
+SQL> STARTUP MOUNT
+select name,open_mode from v$database;
+
+
+SID [odmxcmv1] OH [/dboracle-odmxcmv1/19.0.0.0] PWD [/home/prhtorac]
+12:39:00 prhtorac@dbcmvdlo21mxr01$ nid target=sys/change_0n_install@odmxcmv2 dbname=odmxpcep setname=YES
+
+DBNEWID: Release 19.0.0.0.0 - Production on Tue May 2 12:39:11 2023
+
+Copyright (c) 1982, 2019, Oracle and/or its affiliates.  All rights reserved.
+
+Connected to database ODMXCMV1 (DBID=2663027526)
+
+Connected to server version 19.19.0
+
+Control Files in database:
+    /dbreco02-odmxcmv1/control01.ctl
+    /dbreco04-odmxcmv1/control02.ctl
+    /dbreco06-odmxcmv1/control03.ctl
+
+Change database name of database ODMXCMV1 to ODMXTMS1? (Y/[N]) => Y
+
+Proceeding with operation
+Changing database name from ODMXCMV1 to ODMXTMS1
+    Control File /dbreco02-odmxcmv1/control01.ctl - modified
+    Control File /dbreco04-odmxcmv1/control02.ctl - modified
+    Control File /dbreco06-odmxcmv1/control03.ctl - modified
+    Datafile /dbsyst01-odmxcmv1/system_01.db - wrote new name
+    Datafile /dbsaux01-odmxcmv1/sysaux_01.db - wrote new name
+    Datafile /dbundo01-odmxcmv1/undotbs1_01.db - wrote new name
+    Datafile /dbdata01-odmxcmv1/tbs_default_01.db - wrote new name
+    Datafile /dbdata01-odmxcmv1/tbs_data_b_aa_01.db - wrote new name
+    Datafile /dbdata01-odmxcmv1/tbs_data_m_aa_01.db - wrote new name
+    Datafile /dbdata01-odmxcmv1/tbs_data_s_aa_01.db - wrote new name
+    Datafile /dbindx01-odmxcmv1/tbs_indx_b_aa_01.db - wrote new name
+    Datafile /dbindx01-odmxcmv1/tbs_indx_m_aa_01.db - wrote new name
+    Datafile /dbindx01-odmxcmv1/tbs_indx_s_aa_01.db - wrote new name
+    Datafile /dbdata01-odmxcmv1/pce_tx_m_aa_01.db - wrote new name
+    Datafile /dbindx01-odmxcmv1/pce_idx_m_aa_01.db - wrote new name
+    Datafile /dbdata01-odmxcmv1/pce_datastore_m_aa_01.db - wrote new name
+    Datafile /dbdata01-odmxcmv1/pce_journal_m_aa_01.db - wrote new name
+    Datafile /dbdata02-odmxcmv1/PCE_LOOKUP_01.db - wrote new name
+    Datafile /dbdata01-odmxcmv1/TBS_TLOG_DATA_01.db - wrote new name
+    Datafile /dbdata01-odmxcmv1/TBS_TLOG_INDX_01.db - wrote new name
+    Datafile /dbdata01-odmxcmv1/TSP_PCEDMK_01.db - wrote new name
+    Datafile /dbdata01-odmxcmv1/TSP_PCEMGR_01.db - wrote new name
+    Datafile /dbdata01-odmxcmv1/PCE_DATASTORAGE_01.db - wrote new name
+    Datafile /dbindx01-odmxcmv1/pce_idxbck_m_aa_01.db - wrote new name
+    Datafile /dbindx01-odmxcmv1/pce_idx_correct_m_aa_001.db - wrote new name
+    Datafile /dbtemp01-odmxcmv1/temp_01.db - wrote new name
+    Control File /dbreco02-odmxcmv1/control01.ctl - wrote new name
+    Control File /dbreco04-odmxcmv1/control02.ctl - wrote new name
+    Control File /dbreco06-odmxcmv1/control03.ctl - wrote new name
+    Instance shut down
+
+Database name changed to ODMXTMS1.
+Modify parameter file and generate a new password file before restarting.
+Succesfully changed database name.
+DBNEWID - Completed succesfully.
+
+
+SID [odmxcmv1] OH [/dboracle-odmxcmv1/19.0.0.0] PWD [/home/prhtorac]
+12:40:02 prhtorac@dbcmvdlo21mxr01$
+
+SQL> shutdown immediate;
+startup nomount
+
+SQL>show parameter db_name
+
+alter system set db_name=MYNEWDB scope=spfile;
+alter system set db_name=ODMXPCEP scope=spfile;
+
+shut immediate;
+startup;
+

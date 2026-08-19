@@ -1,0 +1,7 @@
+
+
+grant  EXEMPT REDACTION POLICY  to "213002893";---this grants gives permision to unmask data.
+grant  EXEMPT_REDACTION to "213002893";
+
+REVOKE EXEMPT_REDACTION FROM "213002893";
+revoke EXEMPT REDACTION POLICY  from "213002893";

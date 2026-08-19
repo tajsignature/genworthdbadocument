@@ -1,0 +1,101 @@
+select s.sid, s.serial#, p.spid from v$session s, v$process p where s.paddr = p.addr and s.sid in (select SESSION_ID from v$locked_object);
+
+
+select object_name, s.sid, s.serial#, p.spid 
+from v$locked_object l, dba_objects o, v$session s, v$process p
+where l.object_id = o.object_id and l.session_id = s.sid and s.paddr = p.addr;
+
+
+alter system kill session '6,51500'; --`sid` and `serial#` get from step 1
+
+
+select	decode(lob.kglobtyp, 
+		0, 'NEXT OBJECT', 1, 'INDEX', 2, 'TABLE', 3, 'CLUSTER',
+		4, 'VIEW', 5, 'SYNONYM', 6, 'SEQUENCE',
+		7, 'PROCEDURE', 8, 'FUNCTION', 9, 'PACKAGE',
+		11, 'PACKAGE BODY', 12, 'TRIGGER',
+		13, 'TYPE', 14, 'TYPE BODY',
+		19, 'TABLE PARTITION', 20, 'INDEX PARTITION', 21, 'LOB',
+		22, 'LIBRARY', 23, 'DIRECTORY', 24, 'QUEUE',
+		28, 'JAVA SOURCE', 29, 'JAVA CLASS', 30, 'JAVA RESOURCE',
+		32, 'INDEXTYPE', 33, 'OPERATOR',
+		34, 'TABLE SUBPARTITION', 35, 'INDEX SUBPARTITION',
+		40, 'LOB PARTITION', 41, 'LOB SUBPARTITION',
+		42, 'MATERIALIZED VIEW',
+		43, 'DIMENSION',
+		44, 'CONTEXT', 46, 'RULE SET', 47, 'RESOURCE PLAN',
+		48, 'CONSUMER GROUP',
+		51, 'SUBSCRIPTION', 52, 'LOCATION',
+		55, 'XML SCHEMA', 56, 'JAVA DATA',
+		57, 'SECURITY PROFILE', 59, 'RULE',
+		62, 'EVALUATION CONTEXT','UNDEFINED'
+	) object_type
+,	lob.kglnaobj object_name
+,	pn.kglpnmod lock_mode_held
+,	pn.kglpnreq lock_mode_requested
+,	ses.sid
+,	ses.serial#
+,	ses.username
+from	v$session_wait	vsw
+,	x$kglob		lob
+,	x$kglpn		pn
+,	v$session	ses
+where	vsw.event = 'library cache lock'
+and	vsw.p1raw = lob.kglhdadr
+and	lob.kglhdadr = pn.kglpnhdl
+and	pn.kglpnmod != 0
+and	pn.kglpnuse = ses.saddr;
+
+
+select	'alter system kill session ''' || ddl.session_id || ',' || ses.serial# || ''' immediate;'
+from	dba_ddl_locks ddl
+,	v$session ses
+where	owner like '%userid%'
+and	ddl.session_id = ses.sid;
+
+#####################################################
+
+select s.sid, s.serial#, p.spid from v$session s, v$process p where s.paddr = p.addr and s.sid in (select SESSION_ID from v$locked_object);
+
+       SID|   SERIAL#|SPID
+----------|----------|----------
+       402|     16533|802803
+
+
+###################################################################################
+Check what sid is running:
+
+ SELECT sql_text
+FROM v$sql
+WHERE sql_id = (SELECT sql_id FROM v$session WHERE sid = 402); 
+
+
+SQL_TEXT
+----------------------------------------------------------------------------------------------------
+UPDATE EXPER_S01.EXPERIENCE SET ATTAINED_AGE = :1, DURATION_AT_DEATH_NBR = :2, IMPAIRED_RISK_TXT = :
+3, EXPOSURE_IND = :4, ANONYMIZ_IND = :5 WHERE LOAD_DT = :6 AND CLF_POLICY_ID = :7 AND LEGAL_ID = :8
+AND CLAIM_NBR = :9 AND CLAIM_POLICY_ID = :10 AND SEX_CD = :11
+
+
+SQL>
+
+##############################################################################
+Check what type of locking it is.
+
+ SELECT
+   l.session_id,
+   o.object_name,
+   o.object_type,
+   l.locked_mode
+FROM
+   v$locked_object l,
+   dba_objects o
+WHERE
+   l.object_id = o.object_id
+ AND l.session_id = 402;
+ 
+ 
+SESSION_ID|OBJECT_NAME                   |OBJECT_TYPE            |LOCKED_MODE
+----------|------------------------------|-----------------------|-----------
+       402|EXPERIENCE                    |TABLE                  |          3
+

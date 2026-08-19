@@ -1,0 +1,84 @@
+To create a Golden Image in 19c while the database is running, we use the Image-Based method. This captures your software binaries, the 19.28 patch, and your timezone updates into a portable zip file.
+
+Since your environment uses the dba group (gid 100) command to check "id oracle", we will use that for all configurations.
+
+Phase 1: Create the Golden Image (Source Server)
+You do not need to delete your log files if you are worried about the running database. The createGoldImage tool is smart enough to copy the binaries while they are in use.
+
+Navigate to your patched Oracle Home:
+
+
+cd $ORACLE_HOME
+Run the creation command:
+Pick a destination folder with enough space (about 10GB).
+
+
+./runInstaller -createGoldImage \
+-destinationLocation /u01/app/oracle/gold_images \
+-silent
+What this does: It creates a file named something like db_home_2026-02-17_06-00.zip.
+
+Status: Your database stays UP. No files are deleted.
+################################################################################################################
+Phase 2: Transfer the Image
+Move the zip file to the new server.
+
+
+scp /u01/app/oracle/gold_images/db_home_2026-02-17_06-00.zip oracle@target_server:/tmp/
+
+Phase 3: Install on the Target Server
+In 19c, you unzip the file directly into the directory where you want Oracle to live.
+
+1. Set up the Directories (As root)
+
+mkdir -p /u01/app/oracle/product/19.28/dbhome_1
+mkdir -p /u01/app/oraInventory
+chown -R oracle:dba /u01/app
+chmod -R 775 /u01/app
+
+2. Unzip the Software (As oracle)
+
+cd /u01/app/oracle/product/19.28/dbhome_1
+unzip -q /tmp/db_home_2026-02-17_06-00.zip
+3. Run the "Installation" (As oracle)
+Even though the files are there, you must register them with the OS and the Oracle Inventory. We use your dba group here:
+
+
+./runInstaller -silent -ignorePrereq \
+    oracle.install.option=INSTALL_DB_SWONLY \
+    UNIX_GROUP_NAME=dba \
+    INVENTORY_LOCATION=/u01/app/oraInventory \
+    ORACLE_HOME=/u01/app/oracle/product/19.28/dbhome_1 \
+    ORACLE_BASE=/u01/app/oracle \
+    oracle.install.db.OSDBA_GROUP=dba \
+    oracle.install.db.OSOPER_GROUP=dba \
+    oracle.install.db.OSBACKUPDBA_GROUP=dba \
+    oracle.install.db.OSDGDBA_GROUP=dba \
+    oracle.install.db.OSKMDBA_GROUP=dba \
+    oracle.install.db.OSRACDBA_GROUP=dba
+
+4. Finalize Permissions (As root)
+The installer will tell you to run this:
+
+
+/u01/app/oracle/product/19.28/dbhome_1/root.sh
+Phase 4: Verification
+Confirm that your 19.28 patch and Timezone moved over correctly.
+
+Check Patch Level:
+
+
+$ORACLE_HOME/OPatch/opatch lsinventory
+Check Timezone Files:
+Check the oracore directory to see your latest timezone files:
+
+
+ls -l $ORACLE_HOME/oracore/zoneinfo/timezlrg*
+Summary of what was preserved:
+Patches: 19.28 is now the default in this new Home.
+
+Timezone: The updated .dat files you added previously are now physically present.
+
+Groups: Everything is owned by oracle:dba to match your id output.
+
+Would you like me to show you how to check the sqlnet.ora and listener.ora on the new server to make sure they don't have the old server's hostname?

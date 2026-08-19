@@ -1,0 +1,741 @@
+OS Prechecks Taken:
+*******************************
+
+
+[root@dp0037blli ~]# . setohome +ASM2
+Set ORACLE_SID=+ASM2, set ORACLE_HOME=/u01/grid/product/19.3.0 using /etc/oratab
+Set ORACLE_SID=+ASM2
+
+
+1. DISABLE CRS to avoid autostart:  (As Root ) 
+
+
+#   /u01/grid/product/19.3.0/bin/crsctl disable crs
+
+*************************************************************************************************************
+
+
+[root@dp0037blli ~]# /u01/grid/product/19.3.0/bin/crsctl disable crs
+CRS-4621: Oracle High Availability Services autostart is disabled.
+[root@dp0037blli ~]#
+
+
+[root@dp0037blli ~]# crsctl check crs
+CRS-4638: Oracle High Availability Services is online
+CRS-4537: Cluster Ready Services is online
+CRS-4529: Cluster Synchronization Services is online
+CRS-4533: Event Manager is online
+[root@dp0037blli ~]#
+
+
+[root@dp0037blli ~]# ps -ef | grep d.bin
+root       7440      1  0 Aug11 ?        11:04:13 /u01/grid/product/19.3.0/bin/ohasd.bin reboot
+oracle    14208      1  0 Aug11 ?        09:07:37 /u01/grid/product/19.3.0/bin/mdnsd.bin
+oracle    14209      1  0 Aug11 ?        08:37:31 /u01/grid/product/19.3.0/bin/evmd.bin
+oracle    14282      1  0 Aug11 ?        03:51:26 /u01/grid/product/19.3.0/bin/gpnpd.bin
+oracle    14502      1  0 Aug11 ?        09:24:08 /u01/grid/product/19.3.0/bin/gipcd.bin
+root      18365      1  5 Aug11 ?        5-06:48:45 /u01/grid/product/19.3.0/bin/osysmond.bin
+oracle    18472      1  0 Aug11 ?        16:56:22 /u01/grid/product/19.3.0/bin/ocssd.bin
+root      20165      1  0 Aug11 ?        08:24:20 /u01/grid/product/19.3.0/bin/octssd.bin reboot
+root      20670      1  0 Aug11 ?        10:05:44 /u01/grid/product/19.3.0/bin/crsd.bin reboot
+root      34686 221531  0 08:13 pts/11   00:00:00 grep --color=auto d.bin
+[root@dp0037blli ~]#
+
+
+Before Stopping CRS service, DB Team will be bringing down DB.
+
+
+
+2. Stop CRS : (As Root )
+*************************************************************************************
+
+# /u01/grid/product/19.3.0/bin/crsctl stop crs
+
+
+
+[root@dp0037blli ~]# /u01/grid/product/19.3.0/bin/crsctl stop crs
+CRS-2791: Starting shutdown of Oracle High Availability Services-managed resources on 'dp0037blli'
+CRS-2673: Attempting to stop 'ora.crsd' on 'dp0037blli'
+CRS-2790: Starting shutdown of Cluster Ready Services-managed resources on server 'dp0037blli'
+CRS-2673: Attempting to stop 'ora.LISTENER_SCAN1.lsnr' on 'dp0037blli'
+CRS-33673: Attempting to stop resource group 'ora.asmgroup' on server 'dp0037blli'
+CRS-2673: Attempting to stop 'ora.OCRDG.dg' on 'dp0037blli'
+CRS-2673: Attempting to stop 'ora.chad' on 'dp0037blli'
+CRS-2673: Attempting to stop 'ora.dp0037blli.vip' on 'dp0037blli'
+CRS-2677: Stop of 'ora.dp0037blli.vip' on 'dp0037blli' succeeded
+CRS-2677: Stop of 'ora.OCRDG.dg' on 'dp0037blli' succeeded
+CRS-2673: Attempting to stop 'ora.asm' on 'dp0037blli'
+CRS-2677: Stop of 'ora.LISTENER_SCAN1.lsnr' on 'dp0037blli' succeeded
+CRS-2673: Attempting to stop 'ora.scan1.vip' on 'dp0037blli'
+CRS-2677: Stop of 'ora.scan1.vip' on 'dp0037blli' succeeded
+CRS-2677: Stop of 'ora.asm' on 'dp0037blli' succeeded
+CRS-2673: Attempting to stop 'ora.ASMNET1LSNR_ASM.lsnr' on 'dp0037blli'
+CRS-2677: Stop of 'ora.ASMNET1LSNR_ASM.lsnr' on 'dp0037blli' succeeded
+CRS-2673: Attempting to stop 'ora.asmnet1.asmnetwork' on 'dp0037blli'
+CRS-2677: Stop of 'ora.asmnet1.asmnetwork' on 'dp0037blli' succeeded
+CRS-33677: Stop of resource group 'ora.asmgroup' on server 'dp0037blli' succeeded.
+CRS-2677: Stop of 'ora.chad' on 'dp0037blli' succeeded
+CRS-2672: Attempting to start 'ora.scan1.vip' on 'dp0037alli'
+CRS-2672: Attempting to start 'ora.dp0037blli.vip' on 'dp0037alli'
+CRS-2676: Start of 'ora.scan1.vip' on 'dp0037alli' succeeded
+CRS-2672: Attempting to start 'ora.LISTENER_SCAN1.lsnr' on 'dp0037alli'
+CRS-2676: Start of 'ora.dp0037blli.vip' on 'dp0037alli' succeeded
+CRS-2676: Start of 'ora.LISTENER_SCAN1.lsnr' on 'dp0037alli' succeeded
+CRS-2673: Attempting to stop 'ora.ons' on 'dp0037blli'
+CRS-2677: Stop of 'ora.ons' on 'dp0037blli' succeeded
+CRS-2673: Attempting to stop 'ora.net1.network' on 'dp0037blli'
+CRS-2677: Stop of 'ora.net1.network' on 'dp0037blli' succeeded
+CRS-2792: Shutdown of Cluster Ready Services-managed resources on 'dp0037blli' has completed
+CRS-2677: Stop of 'ora.crsd' on 'dp0037blli' succeeded
+CRS-2673: Attempting to stop 'ora.asm' on 'dp0037blli'
+CRS-2673: Attempting to stop 'ora.crf' on 'dp0037blli'
+CRS-2673: Attempting to stop 'ora.drivers.acfs' on 'dp0037blli'
+CRS-2673: Attempting to stop 'ora.mdnsd' on 'dp0037blli'
+CRS-2677: Stop of 'ora.drivers.acfs' on 'dp0037blli' succeeded
+CRS-2677: Stop of 'ora.mdnsd' on 'dp0037blli' succeeded
+CRS-2677: Stop of 'ora.crf' on 'dp0037blli' succeeded
+CRS-2677: Stop of 'ora.asm' on 'dp0037blli' succeeded
+CRS-2673: Attempting to stop 'ora.cluster_interconnect.haip' on 'dp0037blli'
+CRS-2677: Stop of 'ora.cluster_interconnect.haip' on 'dp0037blli' succeeded
+CRS-2673: Attempting to stop 'ora.ctssd' on 'dp0037blli'
+CRS-2673: Attempting to stop 'ora.evmd' on 'dp0037blli'
+CRS-2677: Stop of 'ora.ctssd' on 'dp0037blli' succeeded
+CRS-2677: Stop of 'ora.evmd' on 'dp0037blli' succeeded
+CRS-2673: Attempting to stop 'ora.cssd' on 'dp0037blli'
+CRS-2677: Stop of 'ora.cssd' on 'dp0037blli' succeeded
+CRS-2673: Attempting to stop 'ora.gipcd' on 'dp0037blli'
+CRS-2673: Attempting to stop 'ora.gpnpd' on 'dp0037blli'
+CRS-2677: Stop of 'ora.gpnpd' on 'dp0037blli' succeeded
+CRS-2677: Stop of 'ora.gipcd' on 'dp0037blli' succeeded
+CRS-2793: Shutdown of Oracle High Availability Services-managed resources on 'dp0037blli' has completed
+CRS-4133: Oracle High Availability Services has been stopped.
+
+[root@dp0037blli ~]# ps -ef | grep d.bin
+root      36356 221531  0 08:14 pts/11   00:00:00 grep --color=auto d.bin
+[root@dp0037blli ~]#
+
+[root@dp0037blli ~]# ps -ef | grep d.bin
+root      36439 221531  0 08:14 pts/11   00:00:00 grep --color=auto d.bin
+
+[root@dp0037blli ~]# crsctl check crs
+CRS-4639: Could not contact Oracle High Availability Services
+
+[root@dp0037blli ~]# ps -ef | grep pmon
+root      36914 221531  0 08:15 pts/11   00:00:00 grep --color=auto pmon
+[root@dp0037blli ~]#
+
+
+Once CRS services are stopped, DB-Team will give us the confirmation to proceed with the OS Upgrade activity i.e., Step-3.
+
+
+Step -3:  upgrade the OS   (Linux team activitity)
+*********************************************************
+
+
+
+[root@dp0037blli etc]# cat yum.conf_bkup_20241123
+## USLIDC Standard configuration
+##  maintained by Ansible, any changes may be overwritten.
+
+[main]
+cachedir=/var/cache/yum/$basearch/$releasever
+keepcache=0
+debuglevel=2
+logfile=/var/log/yum.log
+exactarch=1
+obsoletes=1
+gpgcheck=1
+plugins=1
+installonly_limit=2
+
+#  This is the default, if you make this bigger yum won't see if the metadata
+# is newer on the remote and so you'll "gain" the bandwidth of not having to
+# download the new metadata and "pay" for it by yum not having correct
+# information.
+#  It is esp. important, to have correct metadata, for distributions like
+# Fedora which don't keep old packages around. If you don't like this checking
+# interupting your command line usage, it's much better to have something
+# manually check the metadata once an hour (yum-updatesd will do this).
+# metadata_expire=90m
+
+# PUT YOUR REPOS HERE OR IN separate files named file.repo
+# in /etc/yum.repos.d
+
+# USLIDC Customization
+exclude=kernel*,java*,mySQL*,mysql*,tomcat*,mariadb*
+[root@dp0037blli etc]#
+
+
+
+After OS Upgrade, we need to run the below Ansible playbook  right after the upgrade is complete.
+
+********************************************************************************************************
+
+[saconmgt@up0090alli ~]$ cd /home/saconmgt/ansible-playbooks/pw_policy
+[saconmgt@up0090alli pw_policy]$ ls -alrth
+total 12K
+drwxr-xr-x.  2 saconmgt gnwsa   77 Nov 12 09:19 files
+-rw-r--r--.  1 saconmgt gnwsa 1.4K Nov 12 09:25 pw_policy.yml
+-rw-r--r--.  1 saconmgt gnwsa   11 Nov 16 05:37 hosts
+drwxr-xr-x.  3 saconmgt gnwsa   50 Nov 16 05:37 .
+drwxr-xr-x. 16 saconmgt gnwsa 4.0K Nov 19 15:16 ..
+[saconmgt@up0090alli pw_policy]$ vi hosts
+[saconmgt@up0090alli pw_policy]$ ansible-playbook -i hosts pw_policy.yml
+
+PLAY [all] *************************************************************************************************************************************************************
+
+TASK [Gathering Facts] *************************************************************************************************************************************************
+ok: [dp0037blli]
+
+TASK [Create Backups Folder ...] ***************************************************************************************************************************************
+ok: [dp0037blli]
+
+TASK [File To Copy ...] ************************************************************************************************************************************************
+changed: [dp0037blli] => (item=faillock.conf)
+ok: [dp0037blli] => (item=pwquality.conf)
+changed: [dp0037blli] => (item=pwhistory.conf)
+
+TASK [copy PW policy file faillock.conf RHEL ...] **********************************************************************************************************************
+changed: [dp0037blli]
+
+TASK [copy PW policy file pwquality.conf RHEL ...] *********************************************************************************************************************
+changed: [dp0037blli]
+
+TASK [copy PW policy file pwhistory.conf RHEL ...] *********************************************************************************************************************
+changed: [dp0037blli]
+
+TASK [Enable Faillock RHEL ...] ****************************************************************************************************************************************
+changed: [dp0037blli]
+
+PLAY RECAP *************************************************************************************************************************************************************
+dp0037blli                 : ok=7    changed=5    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0
+
+[saconmgt@up0090alli pw_policy]$
+
+
+
+
+[root@dp0037blli ~]# uname -a
+Linux dp0037blli.genworth.net 4.18.0-553.27.1.el8_10.x86_64 #1 SMP Fri Oct 18 06:18:15 EDT 2024 x86_64 x86_64 x86_64 GNU/Linux
+[root@dp0037blli ~]# date
+Sat Nov 23 10:54:34 EST 2024
+[root@dp0037blli ~]# uptime -p
+up 2 minutes
+[root@dp0037blli ~]# cat /etc/redhat-release
+Red Hat Enterprise Linux release 8.10 (Ootpa)
+
+
+
+
+We need to proceed with Step-4 in B Node:
+================================================
+
+4. Unlock CRS (As root ) 
+
+# /u01/grid/product/19.3.0/crs/install/rootcrs.sh -unlock
+*******************************************************************************************************
+[root@dp0037blli ~]# /u01/grid/product/19.3.0/crs/install/rootcrs.sh -unlock
+Using configuration parameter file: /u01/grid/product/19.3.0/crs/install/crsconfig_params
+The log of current session can be found at:
+  /u01/grid/admin/crsdata/dp0037blli/crsconfig/crsunlock_dp0037blli_2024-11-23_11-00-53AM.log
+2024/11/23 11:01:01 CLSRSC-4012: Shutting down Oracle Trace File Analyzer (TFA) Collector.
+2024/11/23 11:01:19 CLSRSC-4013: Successfully shut down Oracle Trace File Analyzer (TFA) Collector.
+2024/11/23 11:01:28 CLSRSC-347: Successfully unlock /u01/grid/product/19.3.0
+[root@dp0037blli ~]#
+
+
+
+
+5. Relink Grid home (As oracle user ) , Step-5 in B Node will be done by DB-Team.
+
+
+$  /u01/grid/product/19.3.0/bin/relink all
+
+*************************************************************************************************************
+[oracle@dp0037blli ~]$ /u01/grid/product/19.3.0/bin/relink all
+writing relink log to: /u01/grid/product/19.3.0/install/relinkActions2024-11-23_11-02-50AM.log
+[oracle@dp0037blli ~]$
+
+
+
+6. Root Add (As root ) --- Step-6 in B Node will be done by Linux Team.
+
+
+#  /u01/grid/product/19.3.0/rdbms/install/rootadd_rdbms.sh
+
+********************************************************************************************************************
+
+[root@dp0037blli ~]# /u01/grid/product/19.3.0/rdbms/install/rootadd_rdbms.sh
+[root@dp0037blli ~]#
+
+
+
+7. Lock CRS (As root ) --- Step-7 in B Node will be done by Linux Team.
+
+
+#  /u01/grid/product/19.3.0/crs/install/rootcrs.sh -lock
+
+***************************************************************************************************************************************
+[root@dp0037blli ~]# /u01/grid/product/19.3.0/crs/install/rootcrs.sh -lock
+Using configuration parameter file: /u01/grid/product/19.3.0/crs/install/crsconfig_params
+The log of current session can be found at:
+  /u01/grid/admin/crsdata/dp0037blli/crsconfig/crslock_dp0037blli_2024-11-23_11-08-04AM.log
+2024/11/23 11:08:22 CLSRSC-329: Replacing Clusterware entries in file 'oracle-ohasd.service'
+[root@dp0037blli ~]#
+
+
+***************************************************************************************************************************
+
+
+8. Update OS files (As root ) --- Step -8 in B Node will be done by Linux-Team.
+
+
+
+# /u01/grid/product/19.3.0/crs/install/rootcrs.sh -updateosfiles
+
+
+
+[root@dp0037blli ~]# /u01/grid/product/19.3.0/crs/install/rootcrs.sh -updateosfiles
+Using configuration parameter file: /u01/grid/product/19.3.0/crs/install/crsconfig_params
+The log of current session can be found at:
+  /u01/grid/admin/crsdata/dp0037blli/crsconfig/rootcrs_dp0037blli_2024-11-23_11-10-04AM.log
+2024/11/23 11:10:28 CLSRSC-330: Adding Clusterware entries to file 'oracle-ohasd.service'
+[root@dp0037blli ~]#
+
+
+
+Important: Before proceeding with Step-9 on B-Node, Linux-Team will perform Step 1 & Step 2 in A-Node by taking DB Team's confirmation.
+
+OS Prechecks for A Node: (dp0037alli) --- should be taken.
+
+
+
+After this we need to connect the A node once (Step 1 & Step 2 Completed):
+***************************************************************************************
+
+
+Step -1:
+================
+1. DISABLE CRS to avoid autostart:  (As Root ) --- A Node
+
+
+#   /u01/grid/product/19.3.0/bin/crsctl disable crs
+
+
+
+[root@dp0037alli ~]# /u01/grid/product/19.3.0/bin/crsctl disable crs
+CRS-4621: Oracle High Availability Services autostart is disabled.
+[root@dp0037alli ~]#
+[root@dp0037alli ~]# ps -ef | grep pmon
+oracle    21378      1  0 Jul21 ?        00:10:54 asm_pmon_+ASM1
+root      87076  61173  0 11:12 pts/18   00:00:00 grep --color=auto pmon
+[root@dp0037alli ~]#
+[root@dp0037alli ~]# crsctl check crs
+-bash: crsctl: command not found
+[root@dp0037alli ~]# /u01/grid/product/19.3.0/bin/crsctl check crs
+CRS-4638: Oracle High Availability Services is online
+CRS-4537: Cluster Ready Services is online
+CRS-4529: Cluster Synchronization Services is online
+CRS-4533: Event Manager is online
+[root@dp0037alli ~]#
+[root@dp0037alli ~]# ps -ef | grep d.bin
+root       6730      1  0 Jul21 ?        17:54:43 /u01/grid/product/19.3.0/bin/ohasd.bin reboot
+oracle    12713      1  0 Jul21 ?        11:48:03 /u01/grid/product/19.3.0/bin/evmd.bin
+oracle    12715      1  0 Jul21 ?        10:41:46 /u01/grid/product/19.3.0/bin/mdnsd.bin
+oracle    12978      1  0 Jul21 ?        05:20:25 /u01/grid/product/19.3.0/bin/gpnpd.bin
+oracle    13313      1  0 Jul21 ?        12:43:17 /u01/grid/product/19.3.0/bin/gipcd.bin
+root      14981      1  5 Jul21 ?        6-20:13:21 /u01/grid/product/19.3.0/bin/osysmond.bin
+oracle    18007      1  0 Jul21 ?        21:55:43 /u01/grid/product/19.3.0/bin/ocssd.bin
+root      19209      1  0 Jul21 ?        10:59:09 /u01/grid/product/19.3.0/bin/octssd.bin reboot
+root      22507      1  0 Jul21 ?        1-01:04:43 /u01/grid/product/19.3.0/bin/crsd.bin reboot
+root      88138  61173  0 11:12 pts/18   00:00:00 grep --color=auto d.bin
+[root@dp0037alli ~]#
+[root@dp0037alli ~]#
+
+
+
+Important before proceeding with Step in A-Node, DB-Team will bring down the necessary services in A-Node.
+************************************************************************************************************* 
+ 
+
+2. Stop CRS : (As Root ) by Linux-Team in A Node:
+********************************************************
+
+
+# /u01/grid/product/19.3.0/bin/crsctl stop crs
+**************************************************************
+
+
+[root@dp0037alli ~]# /u01/grid/product/19.3.0/bin/crsctl stop crs
+CRS-2791: Starting shutdown of Oracle High Availability Services-managed resources on 'dp0037alli'
+CRS-2673: Attempting to stop 'ora.crsd' on 'dp0037alli'
+CRS-2790: Starting shutdown of Cluster Ready Services-managed resources on server 'dp0037alli'
+CRS-2673: Attempting to stop 'ora.qosmserver' on 'dp0037alli'
+CRS-2673: Attempting to stop 'ora.cvu' on 'dp0037alli'
+CRS-2673: Attempting to stop 'ora.chad' on 'dp0037alli'
+CRS-2673: Attempting to stop 'ora.LISTENER_SCAN1.lsnr' on 'dp0037alli'
+CRS-2673: Attempting to stop 'ora.LISTENER_SCAN2.lsnr' on 'dp0037alli'
+CRS-2673: Attempting to stop 'ora.dp0037alli.vip' on 'dp0037alli'
+CRS-33673: Attempting to stop resource group 'ora.asmgroup' on server 'dp0037alli'
+CRS-2673: Attempting to stop 'ora.OCRDG.dg' on 'dp0037alli'
+CRS-2673: Attempting to stop 'ora.LISTENER_SCAN3.lsnr' on 'dp0037alli'
+CRS-2677: Stop of 'ora.dp0037alli.vip' on 'dp0037alli' succeeded
+CRS-2673: Attempting to stop 'ora.dp0037blli.vip' on 'dp0037alli'
+CRS-2677: Stop of 'ora.OCRDG.dg' on 'dp0037alli' succeeded
+CRS-2673: Attempting to stop 'ora.asm' on 'dp0037alli'
+CRS-2677: Stop of 'ora.LISTENER_SCAN1.lsnr' on 'dp0037alli' succeeded
+CRS-2673: Attempting to stop 'ora.scan1.vip' on 'dp0037alli'
+CRS-2677: Stop of 'ora.LISTENER_SCAN2.lsnr' on 'dp0037alli' succeeded
+CRS-2673: Attempting to stop 'ora.scan2.vip' on 'dp0037alli'
+CRS-2677: Stop of 'ora.LISTENER_SCAN3.lsnr' on 'dp0037alli' succeeded
+CRS-2673: Attempting to stop 'ora.scan3.vip' on 'dp0037alli'
+CRS-2677: Stop of 'ora.dp0037blli.vip' on 'dp0037alli' succeeded
+CRS-2677: Stop of 'ora.asm' on 'dp0037alli' succeeded
+CRS-2673: Attempting to stop 'ora.ASMNET1LSNR_ASM.lsnr' on 'dp0037alli'
+CRS-2677: Stop of 'ora.scan1.vip' on 'dp0037alli' succeeded
+CRS-2677: Stop of 'ora.scan2.vip' on 'dp0037alli' succeeded
+CRS-2677: Stop of 'ora.scan3.vip' on 'dp0037alli' succeeded
+CRS-2677: Stop of 'ora.cvu' on 'dp0037alli' succeeded
+CRS-2677: Stop of 'ora.chad' on 'dp0037alli' succeeded
+CRS-2677: Stop of 'ora.qosmserver' on 'dp0037alli' succeeded
+CRS-2677: Stop of 'ora.ASMNET1LSNR_ASM.lsnr' on 'dp0037alli' succeeded
+CRS-2673: Attempting to stop 'ora.asmnet1.asmnetwork' on 'dp0037alli'
+CRS-2677: Stop of 'ora.asmnet1.asmnetwork' on 'dp0037alli' succeeded
+CRS-33677: Stop of resource group 'ora.asmgroup' on server 'dp0037alli' succeeded.
+CRS-2673: Attempting to stop 'ora.ons' on 'dp0037alli'
+CRS-2677: Stop of 'ora.ons' on 'dp0037alli' succeeded
+CRS-2673: Attempting to stop 'ora.net1.network' on 'dp0037alli'
+CRS-2677: Stop of 'ora.net1.network' on 'dp0037alli' succeeded
+CRS-2792: Shutdown of Cluster Ready Services-managed resources on 'dp0037alli' has completed
+CRS-2677: Stop of 'ora.crsd' on 'dp0037alli' succeeded
+CRS-2673: Attempting to stop 'ora.storage' on 'dp0037alli'
+CRS-2673: Attempting to stop 'ora.crf' on 'dp0037alli'
+CRS-2673: Attempting to stop 'ora.drivers.acfs' on 'dp0037alli'
+CRS-2673: Attempting to stop 'ora.mdnsd' on 'dp0037alli'
+CRS-2677: Stop of 'ora.drivers.acfs' on 'dp0037alli' succeeded
+CRS-2677: Stop of 'ora.storage' on 'dp0037alli' succeeded
+CRS-2673: Attempting to stop 'ora.asm' on 'dp0037alli'
+CRS-2677: Stop of 'ora.mdnsd' on 'dp0037alli' succeeded
+CRS-2677: Stop of 'ora.crf' on 'dp0037alli' succeeded
+CRS-2677: Stop of 'ora.asm' on 'dp0037alli' succeeded
+CRS-2673: Attempting to stop 'ora.cluster_interconnect.haip' on 'dp0037alli'
+CRS-2677: Stop of 'ora.cluster_interconnect.haip' on 'dp0037alli' succeeded
+CRS-2673: Attempting to stop 'ora.ctssd' on 'dp0037alli'
+CRS-2673: Attempting to stop 'ora.evmd' on 'dp0037alli'
+CRS-2677: Stop of 'ora.ctssd' on 'dp0037alli' succeeded
+CRS-2677: Stop of 'ora.evmd' on 'dp0037alli' succeeded
+CRS-2673: Attempting to stop 'ora.cssd' on 'dp0037alli'
+CRS-2677: Stop of 'ora.cssd' on 'dp0037alli' succeeded
+CRS-2673: Attempting to stop 'ora.gipcd' on 'dp0037alli'
+CRS-2673: Attempting to stop 'ora.gpnpd' on 'dp0037alli'
+CRS-2677: Stop of 'ora.gipcd' on 'dp0037alli' succeeded
+CRS-2677: Stop of 'ora.gpnpd' on 'dp0037alli' succeeded
+CRS-2793: Shutdown of Oracle High Availability Services-managed resources on 'dp0037alli' has completed
+CRS-4133: Oracle High Availability Services has been stopped.
+[root@dp0037alli ~]#
+[root@dp0037alli ~]# ps -ef | grep d.bin
+root      90825  61173  0 11:14 pts/18   00:00:00 grep --color=auto d.bin
+[root@dp0037alli ~]#
+[root@dp0037alli ~]# /u01/grid/product/19.3.0/bin/crsctl check crs
+CRS-4639: Could not contact Oracle High Availability Services
+[root@dp0037alli ~]#
+[root@dp0037alli ~]#
+
+
+*********************************************************************************************************************************************************
+
+Once Step 1 & Step 2 is completed on A-Node, will proceed with Step-9 and Step-10 on A- Node:
+*****************************************************************************************************
+
+Proceeding with Step-9 on B Node:
+=====================================
+
+
+[root@dp0037blli ~]# /u01/grid/product/19.3.0/bin/crsctl enable crs
+CRS-4622: Oracle High Availability Services autostart is enabled.
+[root@dp0037blli ~]#
+[root@dp0037blli ~]# /u01/grid/product/19.3.0/bin/crsctl check crs
+CRS-4639: Could not contact Oracle High Availability Services
+[root@dp0037blli ~]#
+[root@dp0037blli ~]# ps -ef | grep d.bin
+root       53654   10422  0 11:16 pts/0    00:00:00 grep --color=auto d.bin
+[root@dp0037blli ~]#
+[root@dp0037blli ~]# ps -ef | grep pmon
+root       53700   10422  0 11:16 pts/0    00:00:00 grep --color=auto pmon
+[root@dp0037blli ~]#
+
+
+Step -9 Completed on B node:
+====================================
+
+
+Proceeding with Step-10 on B node once:
+
+==========================================
+
+10. Reboot OS one time . 
+
+we need to verify all the CRS services comes online including databases. 
+
+
+
+Reboot done on B node and verified all the CRS services came back online:
+===============================================================================
+
+[root@dp0037blli ~]# ps -ef | grep d.bin
+root        6871       1  7 11:21 ?        00:00:02 /u01/grid/product/19.3.0/bin/ohasd.bin reboot
+oracle      9341       1  2 11:21 ?        00:00:00 /u01/grid/product/19.3.0/bin/evmd.bin
+oracle      9342       1  1 11:21 ?        00:00:00 /u01/grid/product/19.3.0/bin/mdnsd.bin
+oracle      9483       1  2 11:21 ?        00:00:00 /u01/grid/product/19.3.0/bin/gpnpd.bin
+oracle      9614       1  4 11:21 ?        00:00:00 /u01/grid/product/19.3.0/bin/gipcd.bin
+root       10706       1 10 11:21 ?        00:00:00 /u01/grid/product/19.3.0/bin/osysmond.bin
+oracle     10818       1  5 11:21 ?        00:00:00 /u01/grid/product/19.3.0/bin/ocssd.bin
+root       10902    9733  0 11:21 pts/0    00:00:00 grep --color=auto d.bin
+[root@dp0037blli ~]#
+[root@dp0037blli ~]# ps -ef | grep d.bin
+root        6871       1  5 11:21 ?        00:00:05 /u01/grid/product/19.3.0/bin/ohasd.bin reboot
+oracle      9341       1  1 11:21 ?        00:00:00 /u01/grid/product/19.3.0/bin/evmd.bin
+oracle      9342       1  0 11:21 ?        00:00:00 /u01/grid/product/19.3.0/bin/mdnsd.bin
+oracle      9483       1  0 11:21 ?        00:00:00 /u01/grid/product/19.3.0/bin/gpnpd.bin
+oracle      9614       1  1 11:21 ?        00:00:01 /u01/grid/product/19.3.0/bin/gipcd.bin
+root       10706       1  2 11:21 ?        00:00:01 /u01/grid/product/19.3.0/bin/osysmond.bin
+oracle     10818       1  1 11:21 ?        00:00:01 /u01/grid/product/19.3.0/bin/ocssd.bin
+root       11330       1  0 11:22 ?        00:00:00 /u01/grid/product/19.3.0/bin/octssd.bin reboot
+root       12110       1 10 11:22 ?        00:00:02 /u01/grid/product/19.3.0/bin/crsd.bin reboot
+root       13927    9733  0 11:23 pts/0    00:00:00 grep --color=auto d.bin
+[root@dp0037blli ~]#
+[root@dp0037blli ~]# . setohome +ASM2
+Set ORACLE_SID=+ASM2, set ORACLE_HOME=/u01/grid/product/19.3.0 using /etc/oratab
+Set ORACLE_SID=+ASM2
+[root@dp0037blli ~]# crsctl check crs
+CRS-4638: Oracle High Availability Services is online
+CRS-4537: Cluster Ready Services is online
+CRS-4529: Cluster Synchronization Services is online
+CRS-4533: Event Manager is online
+[root@dp0037blli ~]#
+[root@dp0037blli ~]# ps -ef | grep pmon
+oracle     11833       1  0 11:22 ?        00:00:00 asm_pmon_+ASM2
+root       22478    9733  0 11:24 pts/0    00:00:00 grep --color=auto pmon
+[root@dp0037blli ~]#
+
+
+
+Now, we should proceed with Step-3 ((Linux team activitity) on A node
+****************************************************************************
+
+Step 3. Upgrade the OS   (Linux team activity).
+
+
+
+[root@dp0037alli etc]# cat yum.conf.rpmsave
+## USLIDC Standard configuration
+##  maintained by Ansible, any changes may be overwritten.
+
+[main]
+cachedir=/var/cache/yum/$basearch/$releasever
+keepcache=0
+debuglevel=2
+logfile=/var/log/yum.log
+exactarch=1
+obsoletes=1
+gpgcheck=1
+plugins=1
+installonly_limit=2
+
+#  This is the default, if you make this bigger yum won't see if the metadata
+# is newer on the remote and so you'll "gain" the bandwidth of not having to
+# download the new metadata and "pay" for it by yum not having correct
+# information.
+#  It is esp. important, to have correct metadata, for distributions like
+# Fedora which don't keep old packages around. If you don't like this checking
+# interupting your command line usage, it's much better to have something
+# manually check the metadata once an hour (yum-updatesd will do this).
+# metadata_expire=90m
+
+# PUT YOUR REPOS HERE OR IN separate files named file.repo
+# in /etc/yum.repos.d
+
+# USLIDC Customization
+exclude=kernel*,java*,mySQL*,mysql*,tomcat*,mariadb*
+[root@dp0037alli etc]#
+
+
+[saconmgt@up0090alli ~]$ cd /home/saconmgt/ansible-playbooks/pw_policy
+[saconmgt@up0090alli pw_policy]$ ls -alrth
+total 12K
+drwxr-xr-x.  2 saconmgt gnwsa   77 Nov 12 09:19 files
+-rw-r--r--.  1 saconmgt gnwsa 1.4K Nov 12 09:25 pw_policy.yml
+drwxr-xr-x. 16 saconmgt gnwsa 4.0K Nov 19 15:16 ..
+-rw-r--r--.  1 saconmgt gnwsa   11 Nov 23 10:45 hosts
+drwxr-xr-x.  3 saconmgt gnwsa   50 Nov 23 10:45 .
+[saconmgt@up0090alli pw_policy]$ vi hosts
+[saconmgt@up0090alli pw_policy]$ ansible-playbook -i hosts pw_policy.yml
+
+PLAY [all] *************************************************************************************************************************************************************
+
+TASK [Gathering Facts] *************************************************************************************************************************************************
+ok: [dp0037alli]
+
+TASK [Create Backups Folder ...] ***************************************************************************************************************************************
+ok: [dp0037alli]
+
+TASK [File To Copy ...] ************************************************************************************************************************************************
+changed: [dp0037alli] => (item=faillock.conf)
+ok: [dp0037alli] => (item=pwquality.conf)
+changed: [dp0037alli] => (item=pwhistory.conf)
+
+TASK [copy PW policy file faillock.conf RHEL ...] **********************************************************************************************************************
+changed: [dp0037alli]
+
+TASK [copy PW policy file pwquality.conf RHEL ...] *********************************************************************************************************************
+changed: [dp0037alli]
+
+TASK [copy PW policy file pwhistory.conf RHEL ...] *********************************************************************************************************************
+changed: [dp0037alli]
+
+TASK [Enable Faillock RHEL ...] ****************************************************************************************************************************************
+changed: [dp0037alli]
+
+PLAY RECAP *************************************************************************************************************************************************************
+dp0037alli                 : ok=7    changed=5    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0
+
+[saconmgt@up0090alli pw_policy]$
+
+
+
+Step:4 Unlock CRS (As root ) --- Completed on A Node --- (Linux Team Activity)
+****************************************************************************************** 
+
+# /u01/grid/product/19.3.0/crs/install/rootcrs.sh -unlock
+
+[root@dp0037alli ~]# /u01/grid/product/19.3.0/crs/install/rootcrs.sh -unlock
+Using configuration parameter file: /u01/grid/product/19.3.0/crs/install/crsconfig_params
+The log of current session can be found at:
+  /u01/grid/admin/crsdata/dp0037alli/crsconfig/crsunlock_dp0037alli_2024-11-23_01-52-01PM.log
+2024/11/23 13:52:04 CLSRSC-4012: Shutting down Oracle Trace File Analyzer (TFA) Collector.
+2024/11/23 13:53:43 CLSRSC-4013: Successfully shut down Oracle Trace File Analyzer (TFA) Collector.
+2024/11/23 13:53:57 CLSRSC-347: Successfully unlock /u01/grid/product/19.3.0
+[root@dp0037alli ~]#
+
+
+
+5. Relink Grid home (As oracle user ) --- (DB Team Activity) ---- A Node (Completed)
+********************************************************************************************
+
+$  /u01/grid/product/19.3.0/bin/relink all
+
+
+[oracle@dp0037alli ~]$ /u01/grid/product/19.3.0/bin/relink all
+writing relink log to: /u01/grid/product/19.3.0/install/relinkActions2024-11-23_01-54-11PM.log
+[oracle@dp0037alli ~]$
+
+
+
+6. Root Add (As root ) --- Linux Team Activity --- A Node Completed
+**************************************************************************************************
+#  /u01/grid/product/19.3.0/rdbms/install/rootadd_rdbms.sh
+
+[root@dp0037alli ~]# /u01/grid/product/19.3.0/rdbms/install/rootadd_rdbms.sh
+[root@dp0037alli ~]#
+
+
+
+7. Lock CRS (As root ) --- Linux Team Activity --- A Node Completed
+****************************************************************************************************
+
+
+#  /u01/grid/product/19.3.0/crs/install/rootcrs.sh -lock
+
+
+[root@dp0037alli ~]# /u01/grid/product/19.3.0/crs/install/rootcrs.sh -lock
+Using configuration parameter file: /u01/grid/product/19.3.0/crs/install/crsconfig_params
+The log of current session can be found at:
+  /u01/grid/admin/crsdata/dp0037alli/crsconfig/crslock_dp0037alli_2024-11-23_01-59-15PM.log
+2024/11/23 13:59:39 CLSRSC-329: Replacing Clusterware entries in file 'oracle-ohasd.service'
+[root@dp0037alli ~]#
+
+
+
+8. Update OS files (As root ) --- Linux Team Activity  --- A Node Completed
+**********************************************************************************************************
+
+
+# /u01/grid/product/19.3.0/crs/install/rootcrs.sh -updateosfiles
+
+
+
+[root@dp0037alli ~]# /u01/grid/product/19.3.0/crs/install/rootcrs.sh -updateosfiles
+Using configuration parameter file: /u01/grid/product/19.3.0/crs/install/crsconfig_params
+The log of current session can be found at:
+  /u01/grid/admin/crsdata/dp0037alli/crsconfig/rootcrs_dp0037alli_2024-11-23_02-00-12PM.log
+2024/11/23 14:00:49 CLSRSC-330: Adding Clusterware entries to file 'oracle-ohasd.service'
+[root@dp0037alli ~]#
+
+
+
+
+9. Enable CRS for autostart  (As root ) --- Linux Team Activity --- A Node Completed
+
+****************************************************************************************************************
+
+# /u01/grid/product/19.3.0/bin/crsctl enable crs
+[root@dp0037alli ~]# /u01/grid/product/19.3.0/bin/crsctl enable crs
+CRS-4622: Oracle High Availability Services autostart is enabled.
+[root@dp0037alli ~]#
+[root@dp0037alli ~]# /u01/grid/product/19.3.0/bin/crsctl check crs
+CRS-4639: Could not contact Oracle High Availability Services
+[root@dp0037alli ~]#
+[root@dp0037alli ~]# ps -ef | grep d.bin
+root       38226   15489  0 14:02 pts/1    00:00:00 grep --color=auto d.bin
+[root@dp0037alli ~]#
+[root@dp0037alli ~]#
+[root@dp0037alli ~]# ps -ef | grep -i pmon
+root       38271   15489  0 14:02 pts/1    00:00:00 grep --color=auto -i pmon
+[root@dp0037alli ~]#
+
+
+
+10. Reboot OS one time .  ---  --- Linux Team Activity --- A Node Completed
+************************************************************************************************************************
+
+we need to verify all the CRS services comes online including databases.
+
+[root@dp0037alli ~]# ps -ef | grep d.bin
+root        5924       1  5 14:08 ?        00:00:05 /u01/grid/product/19.3.0/bin/ohasd.bin reboot
+oracle     11158       1  1 14:09 ?        00:00:00 /u01/grid/product/19.3.0/bin/evmd.bin
+oracle     11160       1  0 14:09 ?        00:00:00 /u01/grid/product/19.3.0/bin/mdnsd.bin
+oracle     11260       1  0 14:09 ?        00:00:00 /u01/grid/product/19.3.0/bin/gpnpd.bin
+oracle     11329       1  1 14:09 ?        00:00:00 /u01/grid/product/19.3.0/bin/gipcd.bin
+root       11716       1  3 14:09 ?        00:00:01 /u01/grid/product/19.3.0/bin/osysmond.bin
+oracle     11764       1  2 14:09 ?        00:00:01 /u01/grid/product/19.3.0/bin/ocssd.bin
+root       12392       1  0 14:09 ?        00:00:00 /u01/grid/product/19.3.0/bin/octssd.bin reboot
+root       12940       1  3 14:09 ?        00:00:01 /u01/grid/product/19.3.0/bin/crsd.bin reboot
+root       17782   11518  0 14:10 pts/0    00:00:00 grep --color=auto d.bin
+[root@dp0037alli ~]#
+[root@dp0037alli ~]# ps -ef | grep -i pmon
+oracle     17446       1  0 14:10 ?        00:00:00 asm_pmon_+ASM1
+root       18996   11518  0 14:10 pts/0    00:00:00 grep --color=auto -i pmon
+[root@dp0037alli ~]#
+[root@dp0037alli ~]# .setohome +ASM1
+-bash: .setohome: command not found
+[root@dp0037alli ~]# . setohome +ASM1
+Set ORACLE_SID=+ASM1, set ORACLE_HOME=/u01/grid/product/19.3.0 using /etc/oratab
+Set ORACLE_SID=+ASM1
+[root@dp0037alli ~]# crsctl check crs
+CRS-4638: Oracle High Availability Services is online
+CRS-4537: Cluster Ready Services is online
+CRS-4529: Cluster Synchronization Services is online
+CRS-4533: Event Manager is online
+[root@dp0037alli ~]#
+[root@dp0037alli ~]# srvctl status listener
+Listener LISTENER is enabled
+Listener LISTENER is running on node(s): dp0037blli,dp0037alli
+[root@dp0037alli ~]#
+[root@dp0037alli ~]#
+[root@dp0037alli ~]# ps -ef | grep -i pmon
+oracle     17446       1  0 14:10 ?        00:00:00 asm_pmon_+ASM1
+root       25349   11518  0 14:12 pts/0    00:00:00 grep --color=auto -i pmon
+[root@dp0037alli ~]#
+
+
+

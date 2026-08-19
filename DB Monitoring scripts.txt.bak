@@ -1,0 +1,40 @@
+
+
+
+df -kh /dboracle*
+cat /etc/*release  
+ps -ef  | grep tns
+ps -ef | grep pmon
+ df -h /dbbkup01*
+ 
+set lines 400
+SELECT DATABASE_ROLE, DB_UNIQUE_NAME INSTANCE, OPEN_MODE, PROTECTION_MODE, PROTECTION_LEVEL, SWITCHOVER_STATUS FROM V$DATABASE;
+
+select TABLESPACE_NAME,AUTOEXTENSIBLE from dba_data_files;
+
+select TABLESPACE_NAME,AUTOEXTENSIBLE from dba_temp_files;
+
+select sum(bytes)/1024/1024/1024 size_in_gb  from dba_data_files;
+select * from v$version;
+
+archive log list;
+
+set pagesize 2000
+set lines 2000
+set long 99999
+col username form a20
+col machine form a37
+col PROGRAM form a30
+col MODULE form a20
+col osuser form a20
+col TERMINAL form a20
+select username,machine,PROGRAM,MODULE, osuser,TERMINAL, status
+from v$session
+where username not in ('SYS')
+group by username,machine,PROGRAM,MODULE, osuser,TERMINAL,status
+order by 1;
+
+
+SQL>
+SQL> !hostname
+dbcrsdlo22mxr02.ilm.dev.mx.corp

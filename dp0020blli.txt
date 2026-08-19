@@ -1,0 +1,27 @@
+#
+#p8proc4:/u01/oracle/app/oracle/product/12.1.0/db_1:N
+#p8route:/u01/oracle/app/oracle/product/12.1.0/db_1:N
+agent13c:/u01/oracle/em13cr3/agent13c/agent_13.3.0.0.0:Y   #Agent12c(Added to exclude from pct report)
+p8route:/u01/oracle/app/oracle/product/18.0.0/db_1:Y
+p8proc4:/u01/oracle/app/oracle/product/18.0.0/db_1:Y
+p8icn:/u01/oracle/app/oracle/product/18.0.0/db_1:Y #Agent12c(Added to exclude from pct report)
+p8proc1:/u01/oracle/app/oracle/product/18.0.0/db_1:Y
+p8proc3:/u01/oracle/app/oracle/product/18.0.0/db_1:Y
+p8proc6:/u01/oracle/app/oracle/product/18.0.0/db_1:Y
+p8contnt:/u01/oracle/app/oracle/product/18.0.0/db_1:Y
++ASM2:/u01/oracle/app/19.0.0/grid:Y
+-MGMTDB:/u01/oracle/app/19.0.0/grid:Y
+agent13c:/u01/oracle/product/agent/agent13c/13.4/agent_13.4.0.0.0/:Y     #Agent12c(Added to exclude from pct report)
+[oracle@dp0020blli ~]$ ps -ef | grep pmon
+oracle     1555   1046  0 23:13 pts/1    00:00:00 grep --color=auto pmon
+oracle    81998      1  0 Oct31 ?        00:01:20 asm_pmon_+ASM2
+oracle    85195      1  0 Oct31 ?        00:01:23 apx_pmon_+APX2
+oracle    86566      1  0 Oct31 ?        00:01:28 mdb_pmon_-MGMTDB
+oracle    90319      1  0 Oct31 ?        00:02:53 ora_pmon_p8icn2
+oracle    90360      1  0 Oct31 ?        00:02:53 ora_pmon_p8proc42
+oracle    90399      1  0 Oct31 ?        00:02:51 ora_pmon_p8proc32
+oracle    90444      1  0 Oct31 ?        00:03:12 ora_pmon_p8proc62
+oracle    90532      1  0 Oct31 ?        00:03:20 ora_pmon_p8proc12
+oracle    91183      1  0 Oct31 ?        00:06:08 ora_pmon_p8contnt2
+oracle    91715      1  0 Oct31 ?        00:04:43 ora_pmon_p8route2
+[oracle@dp0020blli ~]$

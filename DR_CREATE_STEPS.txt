@@ -1,0 +1,330 @@
+🌐 Overview
+Oracle Data Guard provides disaster recovery and high availability for Oracle databases. It maintains one or more standby databases as exact replicas of the primary (production) database. If the primary database becomes unavailable due to a planned or unplanned outage, you can switch to the standby database.
+We’ll set up a Physical Standby—a block-for-block copy that is kept in sync through Redo Apply.
+############################################################################################
+🧰 Pre-requisites
+Component Primary (Prod) Standby (DR)
+Oracle Version 19c 19c
+Hostname prod-db-server dr-db-server
+DB Unique Name PROD PROD_STBY
+DB Name PROD PROD (same as primary)
+Oracle SID PROD PROD_STBY
+Network SSH & listener access SSH & listener access
+Archive Mode Enabled Required
+
+############################################################################################
+📋 Step-by-Step with Explanations
+############################################################################################
+Step 1: Enable ARCHIVELOG and FORCE LOGGING on Primary
+Why?
+Redo must be captured and shipped to standby. This requires the database to be in ARCHIVELOG mode and FORCE LOGGING ensures even direct-path writes are logged.
+sqlplus / as sysdba
+-- Check archive mode
+archive log list;
+-- Enable archive log and force logging if not already
+shutdown immediate;
+startup mount;
+alter database archivelog;
+alter database open;
+alter database force logging;
+✅ Now, all operations are logged and can be shipped to standby.
+############################################################################################
+Step 2: Configure TNS Entries (Networking)
+Why?
+Oracle Data Guard uses Oracle Net Services to send redo logs from primary to standby.
+On both servers, edit tnsnames.ora:
+PROD =
+ (DESCRIPTION =
+   (ADDRESS = (PROTOCOL = TCP)(HOST = prod-db-server)(PORT = 1521))
+   (CONNECT_DATA = (SERVICE_NAME = PROD))
+ )
+PROD_STBY =
+ (DESCRIPTION =
+   (ADDRESS = (PROTOCOL = TCP)(HOST = dr-db-server)(PORT = 1521))
+   (CONNECT_DATA = (SERVICE_NAME = PROD_STBY))
+ )
+🔁 Test connectivity:
+tnsping PROD
+tnsping PROD_STBY
+
+############################################################################################
+Step 3: Prepare Initialization Parameters on Primary
+Why?
+The parameters enable Data Guard features like redo transport, log apply, and file name conversion.
+Run the following as SYSDBA:
+ALTER SYSTEM SET log_archive_config='DG_CONFIG=(PROD,PROD_STBY)';
+ALTER SYSTEM SET log_archive_dest_1='LOCATION=/u01/app/oracle/arch VALID_FOR=(ALL_LOGFILES,ALL_ROLES) DB_UNIQUE_NAME=PROD';
+ALTER SYSTEM SET log_archive_dest_2='SERVICE=PROD_STBY LGWR ASYNC VALID_FOR=(ONLINE_LOGFILES,PRIMARY_ROLE) DB_UNIQUE_NAME=PROD_STBY';
+ALTER SYSTEM SET log_archive_format='%t_%s_%r.arc';
+ALTER SYSTEM SET log_archive_max_processes=4;
+-- Converts primary file paths to standby paths and vice versa
+ALTER SYSTEM SET db_file_name_convert='/u01/app/oracle/oradata/PROD_STBY/','/u01/app/oracle/oradata/PROD/' SCOPE=SPFILE;
+ALTER SYSTEM SET log_file_name_convert='/u01/app/oracle/oradata/PROD_STBY/','/u01/app/oracle/oradata/PROD/' SCOPE=SPFILE;
+ALTER SYSTEM SET standby_file_management=AUTO;
+🔁 Restart to apply spfile changes:
+shutdown immediate;
+startup;
+
+############################################################################################
+Step 4: Create Password File and Copy to Standby
+Why?
+Oracle Data Guard requires a matching password file for SYS user on both servers.
+orapwd file=$ORACLE_HOME/dbs/orapwPROD password=oracle
+-- Copy it to standby server and rename if SID differs
+scp $ORACLE_HOME/dbs/orapwPROD oracle@dr-db-server:$ORACLE_HOME/dbs/orapwPROD_STBY
+
+############################################################################################
+Step 5: Backup the Primary Database Using RMAN
+Why?
+To create a consistent base for the standby.
+rman target /
+RUN {
+ BACKUP DATABASE FORMAT '/u01/backup/db_%U.bkp';
+ BACKUP CURRENT CONTROLFILE FOR STANDBY FORMAT '/u01/backup/ctl_%U.ctl';
+}
+🔁 Transfer backups to standby:
+scp /u01/backup/* oracle@dr-db-server:/u01/backup/
+
+############################################################################################
+Step 6: Prepare the Standby Database
+a. Create required directories:
+mkdir -p /u01/app/oracle/oradata/PROD_STBY
+mkdir -p /u01/app/oracle/arch
+mkdir -p /u01/backup
+b. Create parameter file initPROD_STBY.ora:
+DB_NAME=PROD
+DB_UNIQUE_NAME=PROD_STBY
+CONTROL_FILES=/u01/app/oracle/oradata/PROD_STBY/control01.ctl
+LOG_ARCHIVE_DEST_1='LOCATION=/u01/app/oracle/arch VALID_FOR=(ALL_LOGFILES,ALL_ROLES) DB_UNIQUE_NAME=PROD_STBY'
+LOG_ARCHIVE_DEST_2='SERVICE=PROD LGWR ASYNC VALID_FOR=(ONLINE_LOGFILES,PRIMARY_ROLE) DB_UNIQUE_NAME=PROD'
+LOG_ARCHIVE_FORMAT='%t_%s_%r.arc'
+DB_FILE_NAME_CONVERT='/u01/app/oracle/oradata/PROD/','/u01/app/oracle/oradata/PROD_STBY/'
+LOG_FILE_NAME_CONVERT='/u01/app/oracle/oradata/PROD/','/u01/app/oracle/oradata/PROD_STBY/'
+STANDBY_FILE_MANAGEMENT=AUTO
+c. Start instance in NOMOUNT:
+export ORACLE_SID=PROD_STBY
+sqlplus / as sysdba
+startup nomount pfile='$ORACLE_HOME/dbs/initPROD_STBY.ora'
+
+############################################################################################
+Step 7: Restore the Standby Database
+You can either:
+1. Use RMAN Duplicate from Backup
+2. Use RMAN Duplicate from Active Database (easier, but requires connectivity)
+Here’s the active duplicate method:
+
+rman target sys/oracle@PROD auxiliary sys/oracle@PROD_STBY
+DUPLICATE TARGET DATABASE FOR STANDBY FROM ACTIVE DATABASE
+ DORECOVER
+ SPFILE
+   SET DB_UNIQUE_NAME='PROD_STBY'
+   SET CONTROL_FILES='/u01/app/oracle/oradata/PROD_STBY/control01.ctl'
+   SET LOG_FILE_NAME_CONVERT='/u01/app/oracle/oradata/PROD/','/u01/app/oracle/oradata/PROD_STBY/'
+   SET DB_FILE_NAME_CONVERT='/u01/app/oracle/oradata/PROD/','/u01/app/oracle/oradata/PROD_STBY/'
+   SET STANDBY_FILE_MANAGEMENT='AUTO'
+ NOFILENAMECHECK;
+This will:
+• Copy all files from primary to standby
+• Create standby control file
+• Apply archived redo logs
+• Prepare the standby for redo apply
+############################################################################################
+Step 8: Start Redo Apply on Standby
+Why?
+This keeps the standby in sync by applying redo logs from primary.
+sqlplus / as sysdba
+ALTER DATABASE RECOVER MANAGED STANDBY DATABASE USING CURRENT LOGFILE DISCONNECT FROM SESSION;
+
+############################################################################################
+Step 9: Validate Data Guard
+On Primary:
+SELECT DEST_ID, STATUS, ERROR FROM V$ARCHIVE_DEST;
+SELECT DATABASE_ROLE FROM V$DATABASE;
+On Standby:
+SELECT DATABASE_ROLE, OPEN_MODE FROM V$DATABASE;
+SELECT SEQUENCE#, APPLIED FROM V$ARCHIVED_LOG ORDER BY SEQUENCE#;
+
+############################################################################################
+Step 10: Switchover/Failover (Test Option)
+To test DR:
+-- On Primary (Switchover)
+ALTER DATABASE COMMIT TO SWITCHOVER TO STANDBY;
+-- On Standby
+ALTER DATABASE COMMIT TO SWITCHOVER TO PRIMARY;
+
+############################################################################################
+✅ Summary
+Task Description
+Force logging and archiving Ensures redo data is shipped to standby
+Network (TNS) setup Allows communication between primary and standby
+Init parameter configuration Sets up redo transport and file conversion
+Duplicate with RMAN Builds standby as a copy of the primary
+Redo Apply Keeps standby synced with primary
+
+############################################################################################
+Would you like me to generate a script or playbook with all these steps as shell and SQL commands for easier execution in your environment?Sure! Below is a detailed and fully explained step-by-step guide to set up a Physical Standby Database (Disaster Recovery site) using Oracle 19c and Data Guard.
+############################################################################################
+🌐 Overview
+Oracle Data Guard provides disaster recovery and high availability for Oracle databases. It maintains one or more standby databases as exact replicas of the primary (production) database. If the primary database becomes unavailable due to a planned or unplanned outage, you can switch to the standby database.
+We’ll set up a Physical Standby—a block-for-block copy that is kept in sync through Redo Apply.
+############################################################################################
+🧰 Pre-requisites
+Component Primary (Prod) Standby (DR)
+Oracle Version 19c 19c
+Hostname prod-db-server dr-db-server
+DB Unique Name PROD PROD_STBY
+DB Name PROD PROD (same as primary)
+Oracle SID PROD PROD_STBY
+Network SSH & listener access SSH & listener access
+Archive Mode Enabled Required
+
+############################################################################################
+📋 Step-by-Step with Explanations
+############################################################################################
+Step 1: Enable ARCHIVELOG and FORCE LOGGING on Primary
+Why?
+Redo must be captured and shipped to standby. This requires the database to be in ARCHIVELOG mode and FORCE LOGGING ensures even direct-path writes are logged.
+sqlplus / as sysdba
+-- Check archive mode
+archive log list;
+-- Enable archive log and force logging if not already
+shutdown immediate;
+startup mount;
+alter database archivelog;
+alter database open;
+alter database force logging;
+✅ Now, all operations are logged and can be shipped to standby.
+############################################################################################
+Step 2: Configure TNS Entries (Networking)
+Why?
+Oracle Data Guard uses Oracle Net Services to send redo logs from primary to standby.
+On both servers, edit tnsnames.ora:
+PROD =
+ (DESCRIPTION =
+   (ADDRESS = (PROTOCOL = TCP)(HOST = prod-db-server)(PORT = 1521))
+   (CONNECT_DATA = (SERVICE_NAME = PROD))
+ )
+PROD_STBY =
+ (DESCRIPTION =
+   (ADDRESS = (PROTOCOL = TCP)(HOST = dr-db-server)(PORT = 1521))
+   (CONNECT_DATA = (SERVICE_NAME = PROD_STBY))
+ )
+🔁 Test connectivity:
+tnsping PROD
+tnsping PROD_STBY
+
+############################################################################################
+Step 3: Prepare Initialization Parameters on Primary
+Why?
+The parameters enable Data Guard features like redo transport, log apply, and file name conversion.
+Run the following as SYSDBA:
+ALTER SYSTEM SET log_archive_config='DG_CONFIG=(PROD,PROD_STBY)';
+ALTER SYSTEM SET log_archive_dest_1='LOCATION=/u01/app/oracle/arch VALID_FOR=(ALL_LOGFILES,ALL_ROLES) DB_UNIQUE_NAME=PROD';
+ALTER SYSTEM SET log_archive_dest_2='SERVICE=PROD_STBY LGWR ASYNC VALID_FOR=(ONLINE_LOGFILES,PRIMARY_ROLE) DB_UNIQUE_NAME=PROD_STBY';
+ALTER SYSTEM SET log_archive_format='%t_%s_%r.arc';
+ALTER SYSTEM SET log_archive_max_processes=4;
+-- Converts primary file paths to standby paths and vice versa
+ALTER SYSTEM SET db_file_name_convert='/u01/app/oracle/oradata/PROD_STBY/','/u01/app/oracle/oradata/PROD/' SCOPE=SPFILE;
+ALTER SYSTEM SET log_file_name_convert='/u01/app/oracle/oradata/PROD_STBY/','/u01/app/oracle/oradata/PROD/' SCOPE=SPFILE;
+ALTER SYSTEM SET standby_file_management=AUTO;
+🔁 Restart to apply spfile changes:
+shutdown immediate;
+startup;
+
+############################################################################################
+Step 4: Create Password File and Copy to Standby
+Why?
+Oracle Data Guard requires a matching password file for SYS user on both servers.
+orapwd file=$ORACLE_HOME/dbs/orapwPROD password=oracle
+-- Copy it to standby server and rename if SID differs
+scp $ORACLE_HOME/dbs/orapwPROD oracle@dr-db-server:$ORACLE_HOME/dbs/orapwPROD_STBY
+
+############################################################################################
+Step 5: Backup the Primary Database Using RMAN
+Why?
+To create a consistent base for the standby.
+rman target /
+RUN {
+ BACKUP DATABASE FORMAT '/u01/backup/db_%U.bkp';
+ BACKUP CURRENT CONTROLFILE FOR STANDBY FORMAT '/u01/backup/ctl_%U.ctl';
+}
+🔁 Transfer backups to standby:
+scp /u01/backup/* oracle@dr-db-server:/u01/backup/
+
+############################################################################################
+Step 6: Prepare the Standby Database
+a. Create required directories:
+mkdir -p /u01/app/oracle/oradata/PROD_STBY
+mkdir -p /u01/app/oracle/arch
+mkdir -p /u01/backup
+b. Create parameter file initPROD_STBY.ora:
+DB_NAME=PROD
+DB_UNIQUE_NAME=PROD_STBY
+CONTROL_FILES=/u01/app/oracle/oradata/PROD_STBY/control01.ctl
+LOG_ARCHIVE_DEST_1='LOCATION=/u01/app/oracle/arch VALID_FOR=(ALL_LOGFILES,ALL_ROLES) DB_UNIQUE_NAME=PROD_STBY'
+LOG_ARCHIVE_DEST_2='SERVICE=PROD LGWR ASYNC VALID_FOR=(ONLINE_LOGFILES,PRIMARY_ROLE) DB_UNIQUE_NAME=PROD'
+LOG_ARCHIVE_FORMAT='%t_%s_%r.arc'
+DB_FILE_NAME_CONVERT='/u01/app/oracle/oradata/PROD/','/u01/app/oracle/oradata/PROD_STBY/'
+LOG_FILE_NAME_CONVERT='/u01/app/oracle/oradata/PROD/','/u01/app/oracle/oradata/PROD_STBY/'
+STANDBY_FILE_MANAGEMENT=AUTO
+c. Start instance in NOMOUNT:
+export ORACLE_SID=PROD_STBY
+sqlplus / as sysdba
+startup nomount pfile='$ORACLE_HOME/dbs/initPROD_STBY.ora'
+
+############################################################################################
+Step 7: Restore the Standby Database
+You can either:
+1. Use RMAN Duplicate from Backup
+2. Use RMAN Duplicate from Active Database (easier, but requires connectivity)
+Here’s the active duplicate method:
+rman target sys/oracle@PROD auxiliary sys/oracle@PROD_STBY
+DUPLICATE TARGET DATABASE FOR STANDBY FROM ACTIVE DATABASE
+ DORECOVER
+ SPFILE
+   SET DB_UNIQUE_NAME='PROD_STBY'
+   SET CONTROL_FILES='/u01/app/oracle/oradata/PROD_STBY/control01.ctl'
+   SET LOG_FILE_NAME_CONVERT='/u01/app/oracle/oradata/PROD/','/u01/app/oracle/oradata/PROD_STBY/'
+   SET DB_FILE_NAME_CONVERT='/u01/app/oracle/oradata/PROD/','/u01/app/oracle/oradata/PROD_STBY/'
+   SET STANDBY_FILE_MANAGEMENT='AUTO'
+ NOFILENAMECHECK;
+This will:
+• Copy all files from primary to standby
+• Create standby control file
+• Apply archived redo logs
+• Prepare the standby for redo apply
+############################################################################################
+Step 8: Start Redo Apply on Standby
+Why?
+This keeps the standby in sync by applying redo logs from primary.
+sqlplus / as sysdba
+ALTER DATABASE RECOVER MANAGED STANDBY DATABASE USING CURRENT LOGFILE DISCONNECT FROM SESSION;
+
+############################################################################################
+Step 9: Validate Data Guard
+On Primary:
+SELECT DEST_ID, STATUS, ERROR FROM V$ARCHIVE_DEST;
+SELECT DATABASE_ROLE FROM V$DATABASE;
+On Standby:
+SELECT DATABASE_ROLE, OPEN_MODE FROM V$DATABASE;
+SELECT SEQUENCE#, APPLIED FROM V$ARCHIVED_LOG ORDER BY SEQUENCE#;
+
+############################################################################################
+Step 10: Switchover/Failover (Test Option)
+To test DR:
+-- On Primary (Switchover)
+ALTER DATABASE COMMIT TO SWITCHOVER TO STANDBY;
+-- On Standby
+ALTER DATABASE COMMIT TO SWITCHOVER TO PRIMARY;
+
+############################################################################################
+✅ Summary
+Task Description
+Force logging and archiving Ensures redo data is shipped to standby
+Network (TNS) setup Allows communication between primary and standby
+Init parameter configuration Sets up redo transport and file conversion
+Duplicate with RMAN Builds standby as a copy of the primary
+Redo Apply Keeps standby synced with primary
+
+############################################################################################
+Would you like me to generate a script or playbook with all these steps as shell and SQL commands for easier execution in your environment?

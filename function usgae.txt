@@ -1,0 +1,86 @@
+This PL/SQL function, `VERIFY_FUNCTION_APP_USRS`, is a custom password complexity verification routine for Oracle databases. It enforces specific security policies—likely for service or application accounts—defined by "GNW Security Policy."
+
+Below are the technical and functional notes for this function.
+
+---
+
+## ## Function Overview
+
+* **Purpose:** Validates a new password against defined complexity, length, and prohibited word rules.
+* **Input Parameters:** * `username`: The account name.
+* `password`: The proposed new password.
+* `old_password`: The previous password (currently unused in the active logic).
+
+
+* **Return Type:** `BOOLEAN` (Returns `TRUE` if all checks pass; otherwise, raises an application error).
+
+---
+
+## ## Security Logic & Constraints
+
+### 1. Length Requirement
+
+* **Constraint:** Minimum of **16 characters**.
+* **Error Code:** `-20006`.
+* **Policy:** Specifically targets Application / Service Accounts which require higher entropy.
+
+### 2. Identity Check
+
+* **Constraint:** The password **cannot contain the username**.
+* **Logic:** Performs a case-insensitive check (`NLS_LOWER`). If the username is a substring of the password, it fails.
+
+### 3. Complexity Requirements (The "Big Four")
+
+The function uses `REGEXP_LIKE` to ensure the password contains at least one of each:
+
+* **Uppercase Letters:** `[A-Z]`
+* **Lowercase Letters:** `[a-z]`
+* **Digits:** `[0-9]`
+* **Specific Special Characters:** Must include at least one of: `@`, `#`, `$`, or `!`.
+> **Note:** The validation logic is "all-or-nothing." If the combined check fails, it triggers individual checks to provide a specific error message.
+
+
+
+### 4. Prohibited Dictionary Words
+
+The function maintains a "blacklist" of forbidden strings to prevent social engineering or easily guessed passwords. These include:
+
+* **Seasons:** spring, summer, fall, winter.
+* **Corporate Identity:** genworth, lynchburg, richmond, stamford, blythewood, raleigh.
+* **Office Addresses:** 700MainSt, 6620WBroad, 3001Summer, 3100AlbertLankford, etc.
+* **Common Patterns:** 12345678, 87654321.
+* **Password Variations:** Leetspeak versions of "password" (e.g., `p@ssw0rd`, `pa55word`).
+
+---
+
+## ## Developer Observations
+
+### ⚠️ Active vs. Commented Code
+
+* **Leetspeak Check:** The check for "password" variations and addresses is split across two `IF` blocks using regex.
+* **Difference Logic:** The code block that compares the new password to the `old_password` (requiring a difference of at least 3 characters) is **currently commented out**. It will not execute in its current state.
+
+### ⚠️ Potential Issues
+
+* **Special Character Limitation:** The complexity check explicitly looks for `(@|#|$|!)`. If a user uses a different special character (like `*`, `&`, or `_`), the function will raise an error saying it lacks a special character, even though those are traditionally considered "special."
+* **Hardcoded Values:** The list of prohibited words is hardcoded. Changes to corporate locations or security policies will require a code deployment rather than a table update.
+* **Error Codes:** It uses `-20002`, `-20004`, and `-20006`. Ensure these do not conflict with other custom triggers or functions in the database.
+
+
+---
+
+## ## Usage Example
+
+To use this in a profile or an anonymous block:
+
+```sql
+BEGIN
+   IF VERIFY_FUNCTION_APP_USRS('svc_account', 'My$ecureP@ssword2026', NULL) THEN
+      DBMS_OUTPUT.PUT_LINE('Password is valid.');
+   END IF;
+EXCEPTION
+   WHEN OTHERS THEN
+      DBMS_OUTPUT.PUT_LINE(SQLERRM);
+END;
+
+```

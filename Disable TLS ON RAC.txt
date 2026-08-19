@@ -1,0 +1,12 @@
+# su - root
+# crsctl stop crs
+2)enableTLS on good node:
+# su - root
+# crsctl set cluster security tls ON
+ 
+ 
+
+<wait for 10 minutes>
+# crsctl get cluster security tls
+crsctl start crs
+has context menu

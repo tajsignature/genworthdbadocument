@@ -1,0 +1,164 @@
+1. take the before size of the table_backup
+2. take the number of row in partions in the partion tables
+3. take the complete objects_type count in the schemas
+4. take the invalid count before
+
+1.BOLINF.XBOL_FF_AGED_PIEI_INV_TB
+2.BOLINF.XBOL_FF_AGED_PIEI_PROFIT_TB
+3.BOLINF.XBOL_FF_AGED_PIEI_TB
+4.BOLINF.XBOL_FF_AGED_PIEI_VOL_TB
+5.BOLINF.XBOL_FF_INV_TRX_ALL_TB
+6.BOLINF.XBOL_FF_INV_TRX_TB
+
+7.BOLINF.XBOL_FF_NEW_QTY_ALL_TB
+8.BOLINF.XBOL_FF_NEW_QTY_TB
+9.BOLINF.XBOL_FF_SALES_VOLUME_ALL_TB
+10.BOLINF.XBOL_FF_SALES_VOLUME_QTR_TB
+11.BOLINF.XBOL_OF_DISTRIBUTION_COSTS_TB
+
+12.BOLINF.XBOL_OF_SAL_RECS_TB
+13.BOLINF.XBOL_OF_SALES_VOLUME_TB
+14.BOLINF.XBOL_OF_TRANSACTION_ITEMS_TB
+15.BOLINF.XBOL_OF_TRANSACTIONS_TB
+16.BOLINF.XBOL_SYS_MR_LOG
+
+Individual Backup:
+17.BOLINF.XBOL_SYS_VOLMAP_LOG
+18.BOLINF.XBOL_OF_BLIC_COST_TB
+19.BOLINF.XBOL_OF_INVENTORY_TB
+20.BOLINF.XBOL_OF_RESULTSET_TB
+
+
+EXPORT ACTIVITY:
+****************
+1-6 tables:
+expdp system/welcome1 tables=BOLINF.XBOL_FF_AGED_PIEI_INV_TB,BOLINF.XBOL_FF_AGED_PIEI_PROFIT_TB,BOLINF.XBOL_FF_AGED_PIEI_TB,BOLINF.XBOL_FF_AGED_PIEI_VOL_TB,BOLINF.XBOL_FF_INV_TRX_ALL_TB,BOLINF.XBOL_FF_INV_TRX_TB  directory=table_backup dumpfile=Table_BACKUP_1_to_6.dmp logfile=TABLE_BACKUP_1_to_6.log
+
+7-11 tables:
+expdp system/welcome1 tables=BOLINF.XBOL_FF_NEW_QTY_ALL_TB,BOLINF.XBOL_FF_NEW_QTY_TB,BOLINF.XBOL_FF_SALES_VOLUME_ALL_TB,BOLINF.XBOL_FF_SALES_VOLUME_QTR_TB,BOLINF.XBOL_OF_DISTRIBUTION_COSTS_TB directory=table_backup dumpfile=Table_BACKUP_7_to_11.dmp logfile=TABLE_BACKUP_7_to_11.log
+
+12-16 tables:
+expdp system/welcome1 tables=BOLINF.XBOL_OF_SAL_RECS_TB,BOLINF.XBOL_OF_SALES_VOLUME_TB,BOLINF.XBOL_OF_TRANSACTION_ITEMS_TB,BOLINF.XBOL_OF_TRANSACTIONS_TB,BOLINF.XBOL_SYS_MR_LOG directory=table_backup dumpfile=Table_BACKUP_12_to_16.dmp logfile=TABLE_BACKUP_12_to_16.log
+
+17.
+expdp system/welcome1 tables=BOLINF.XBOL_SYS_VOLMAP_LOG directory=table_backup dumpfile=Table_XBOL_SYS_VOLMAP_LOG_17.dmp logfile=TABLE_XBOL_SYS_VOLMAP_LOG_17.log
+
+18. 
+expdp system/welcome1 tables=BOLINF.XBOL_OF_BLIC_COST_TB directory=table_backup dumpfile=Table_XBOL_OF_BLIC_COST_TB_18.dmp logfile=TABLE_XBOL_OF_BLIC_COST_TB_18.log
+
+19.
+expdp system/welcome1 tables=BOLINF.XBOL_OF_INVENTORY_TB directory=table_backup dumpfile=Table_XBOL_OF_INVENTORY_TB_19.dmp logfile=TABLE_XBOL_OF_INVENTORY_TB_19.log
+
+20.
+expdp system/welcome1 tables=BOLINF.XBOL_OF_RESULTSET_TB directory=table_backup dumpfile=Table_XBOL_OF_RESULTSET_TB_20.dmp logfile=TABLE_XBOL_OF_RESULTSET_TB_20.log
+
+create directory DSTC1_BACKUP as '/production/DSTC1_BACKUP';
+Schema Backup:
+**************
+expdp system/welcome1 schemas=BOLINF directory=DSTC1_BACKUP dumpfile=BOLINF_SCHEMA_DSTC1.dmp logfile=BOLINF_SCHEMA_DSTC1.log
+
+IMPORT ACTIVITY:(In Dev)
+****************
+impdp system/welcome1 tables=BOLINF.XBOL_FF_AGED_PIEI_INV_TB,BOLINF.XBOL_FF_AGED_PIEI_PROFIT_TB,BOLINF.XBOL_FF_AGED_PIEI_TB,BOLINF.XBOL_FF_AGED_PIEI_VOL_TB,BOLINF.XBOL_FF_INV_TRX_ALL_TB,BOLINF.XBOL_FF_INV_TRX_TB directory=table_backup dumpfile=Table_BACKUP_1_to_6.dmp logfile=TABLE_BACKUP_imp_1_to_6.log TABLE_EXISTS_ACTION=REPLACE;
+
+impdp system/welcome1 tables=BOLINF.XBOL_FF_NEW_QTY_ALL_TB,BOLINF.XBOL_FF_NEW_QTY_TB,BOLINF.XBOL_FF_SALES_VOLUME_ALL_TB,BOLINF.XBOL_FF_SALES_VOLUME_QTR_TB,BOLINF.XBOL_OF_DISTRIBUTION_COSTS_TB directory=table_backup dumpfile=Table_BACKUP_7_to_11.dmp logfile=TABLE_BACKUP_imp_7_to_11.log TABLE_EXISTS_ACTION=REPLACE;
+
+impdp system/welcome1 tables=BOLINF.XBOL_OF_SAL_RECS_TB,BOLINF.XBOL_OF_SALES_VOLUME_TB,BOLINF.XBOL_OF_TRANSACTION_ITEMS_TB,BOLINF.XBOL_OF_TRANSACTIONS_TB,BOLINF.XBOL_SYS_MR_LOG directory=table_backup dumpfile=Table_BACKUP_12_to_16.dmp logfile=TABLE_BACKUP_imp_12_to_16.log TABLE_EXISTS_ACTION=REPLACE;
+
+impdp system/welcome1 tables=BOLINF.XBOL_SYS_VOLMAP_LOG directory=table_backup dumpfile=Table_XBOL_SYS_VOLMAP_LOG_17.dmp logfile=TABLE_BACKUP_imp_17.log TABLE_EXISTS_ACTION=REPLACE;
+
+impdp system/welcome1 tables=BOLINF.XBOL_OF_BLIC_COST_TB directory=table_backup dumpfile=Table_XBOL_OF_BLIC_COST_TB_18.dmp logfile=TABLE_BACKUP_imp_18.log TABLE_EXISTS_ACTION=REPLACE;
+
+impdp system/welcome1 tables=BOLINF.XBOL_OF_INVENTORY_TB directory=table_backup dumpfile=Table_XBOL_OF_INVENTORY_TB_19.dmp logfile=TABLE_BACKUP_imp_19.log TABLE_EXISTS_ACTION=REPLACE;
+
+impdp system/welcome1 tables=BOLINF.XBOL_OF_RESULTSET_TB directory=table_backup dumpfile=Table_XBOL_OF_RESULTSET_TB_20.dmp logfile=TABLE_BACKUP_imp_20.log TABLE_EXISTS_ACTION=REPLACE;
+
+Object consistency:
+******************
+SQL> select count(*),object_type from dba_objects where owner='BOLINF' AND object_name in('XBOL_FF_AGED_PIEI_INV_TB','XBOL_FF_AGED_PIEI_PROFIT_TB','XBOL_FF_AGED_PIEI_TB','XBOL_FF_AGED_PIEI_VOL_TB','XBOL_FF_INV_TRX_ALL_TB','XBOL_FF_INV_TRX_TB') group by object_type;
+
+  COUNT(*) OBJECT_TYPE
+---------- -------------------
+         6 TABLE
+
+SQL> select count(*),object_type from dba_objects where owner='BOLINF' AND object_name in('XBOL_FF_NEW_QTY_ALL_TB','XBOL_FF_NEW_QTY_TB','XBOL_FF_SALES_VOLUME_ALL_TB','XBOL_FF_SALES_VOLUME_QTR_TB','XBOL_OF_DISTRIBUTION_COSTS_TB')group by object_type;
+
+  COUNT(*) OBJECT_TYPE
+---------- -------------------
+         5 TABLE
+
+SQL> select count(*),object_type from dba_objects where owner='BOLINF' AND object_name in('XBOL_OF_SAL_RECS_TB','XBOL_OF_SALES_VOLUME_TB','XBOL_OF_TRANSACTION_ITEMS_TB','XBOL_OF_TRANSACTIONS_TB','XBOL_SYS_MR_LOG') group by object_type;
+
+  COUNT(*) OBJECT_TYPE
+---------- -------------------
+         5 TABLE
+
+SQL> select count(*),object_type from dba_objects where owner='BOLINF' AND object_name ='XBOL_SYS_VOLMAP_LOG';
+
+SQL> select count(*),object_type from dba_objects where owner='BOLINF' AND object_name ='XBOL_SYS_VOLMAP_LOG' group by object_type;
+
+  COUNT(*) OBJECT_TYPE
+---------- -------------------
+         1 TABLE
+
+		 SQL> select count(*),object_type from dba_objects where owner='BOLINF' AND object_name='XBOL_OF_BLIC_COST_TB' group by object_type,object_name;
+
+  COUNT(*) OBJECT_TYPE
+---------- -------------------
+         1 TABLE
+      1385 TABLE PARTITION
+
+		 select count(*),object_type from dba_objects where owner='BOLINF' AND object_name='XBOL_OF_RESULTSET_TB' group by object_type,object_name;
+SQL> select count(*),object_type from dba_objects where owner='BOLINF' AND object_name='XBOL_OF_RESULTSET_TB' group by object_type,object_name;
+
+  COUNT(*) OBJECT_TYPE
+---------- -------------------
+         1 TABLE
+      1375 TABLE PARTITION
+
+		 
+  COUNT(*) OBJECT_TYPE
+---------- -------------------
+       141 INDEX
+       150 PROCEDURE
+      2760 TABLE PARTITION
+       212 TABLE
+        18 FUNCTION
+        39 VIEW
+        11 TRIGGER
+         8 MATERIALIZED VIEW
+         3 DATABASE LINK
+        26 SYNONYM
+        20 PACKAGE BODY
+
+  COUNT(*) OBJECT_TYPE
+---------- -------------------
+      4125 INDEX PARTITION
+         5 LOB
+        17 SEQUENCE
+        20 PACKAGE
+
+		
+		  COUNT(*) OBJECT_TYPE
+---------- -------------------
+       144 INDEX
+       150 PROCEDURE
+      2760 TABLE PARTITION
+       212 TABLE
+        18 FUNCTION
+        39 VIEW
+        11 TRIGGER
+         8 MATERIALIZED VIEW
+         3 DATABASE LINK
+        26 SYNONYM
+        20 PACKAGE BODY
+
+  COUNT(*) OBJECT_TYPE
+---------- -------------------
+      8280 INDEX PARTITION
+         5 LOB
+        17 SEQUENCE
+        20 PACKAGE
+
+		 
+select count(*),object_type from dba_objects where owner='BOLINF' group by object_type;  ---   Derive this value in production before you start
