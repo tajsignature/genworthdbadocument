@@ -1,0 +1,61 @@
+1. Request storage team for dropping all the offline flexclones.
+2. Rerun the cronjobs (daily failure) , Manual clone is required if application teams want previous day data.
+ 
+If anyone has any questions, please feel free to ask.
+
+#########################################################################
+
+SELECT 'ROWCOUNT='||count(1)||'=' FROM admsrv_s01.gnwLog WHERE upper(logtype) = 'SCHEDULEDVALUATIONSCN' and logid = (select 'ASIP_'||to_char(sysdate-1,'YYYYMMDD') from dual);
+ 
+'ROWCOUNT='||COUNT(1)||'='
+--------------------------------------------------
+ROWCOUNT=1= ----It means fail we need to run manually if it is 1.
+
+
+SQL> SELECT 'ROWCOUNT='||count(1)||'=' FROM admsrv_s01.gnwLog WHERE upper(logtype) = 'SCHEDULEDVALUATIONSCN' and logid = (select 'ASIP_'||to_char(sysdate-1,'YYYYMMDD') from dual);
+
+'ROWCOUNT='||COUNT(1)||'='
+--------------------------------------------------
+ROWCOUNT=0= --- it means autoclone is success.
+
+ 
+ 
+dp0036alli.genworth.net 
+nohup /u01/oracle/admin/jobs/autoclon > nohup /u01/oracle/admin/jobs/autoclon/autoclon_creation.ksh &
+
+15 01 * * 2,3,4,5,6 nohup /u01/oracle/admin/jobs/autoclon/autoclon_creation.ksh > /u01/oracle/admin/jobs/autoclon/autoclon_creation.log &
+ 
+ 
+wallet not open issues .... created the directory and copiedthe file
+ 
+dp0036alli.genworth.net /u01/oracle/admin/p1admsrv/wallet > scp * oracle@ds0004alli:/u01/oracle/admin/autoclon/wallet/
+oracle@ds0004alli's password:
+
+/var/opt/snapcenter/spl/scripts/post_clone_steps1.sh
+
+
+####################################CLONE FAILS##################################
+
+ PL-SCO-20032: canExecute operation failed with error: PL-SCO-30048: The log archive destination log_archive_dest_1 is not empty.
+ 
+ [oracle@ds0004alli poc]$ pwd
+/exp_backup/poc
+
+remove all archive from this location
+
+# On the SnapCenter Host, NOT dp0036alli.genworth.net
+grep -i 'archive' /var/opt/snapcenter/sco/clone_specs/oracle_clonespec_p1admsrv_autoclon.xml
+
+######################################################################
+
+If we get below error delete clone from snapcenter and re run autoclone.
+
+===============================================================
+ERROR: failed in creation process.Kindly check snapcenter logs.
+ERROR: Check attached Logfile for error.
+===============================================================
+INFO: Setting autoclon as the SID for clone database.
+INFO: Backing up the resource dp0036alli.genworth.net\p1admsrv1
+INFO: Job Completed
+INFO: Using backup 'p1admsrv_09-05-2024_01.15.14.7768_0' to create clone.
+INFO: Clone deletion failed : Invalid Application Object Id Specified.. Continuing with remaining activities.

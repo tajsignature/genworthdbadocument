@@ -1,0 +1,72 @@
+clear;
+echo "";
+echo "Instancias obtenidas desde '/etc/oratab':";
+echo "-----------------------------------------";
+grep -Ev "#|^$" /etc/oratab | awk -F":" '{printf " SID [ %-15s ] HOME [ %-40s ]\n",$1,$2}';
+echo "";
+
+
+
+
+
+read -p "Indica el SID para la configuracion de variables: " osid;
+
+
+
+
+
+export ORAENV_ASK=NO
+export ORACLE_SID=${osid}
+
+
+
+
+
+. oraenv -s ${osid} > /dev/null
+
+
+
+
+
+if [ -f /cloudcontrol/agent/agent_inst/bin/emctl ];
+then
+AGENT_HOME="/cloudcontrol/agent/agent_inst";
+fi
+
+
+
+
+
+short_hostname="$(hostname -s)";
+
+
+
+
+
+if [ -f /cloudcontrol/agent/agent_${short_hostname}/bin/emctl ];
+then
+AGENT_HOME="/cloudcontrol/agent/agent_${short_hostname}";
+fi
+
+
+
+
+
+export OPATCH="${ORACLE_HOME}/OPatch";
+export PATH=${PATH}:${OPATCH}:${AGENT_HOME}/bin;
+export TNS_ADMIN=${ORACLE_BASE}/homes/OraDB19Home1/network/admin;
+export LD_LIBRARY_PATH=${ORACLE_HOME}/lib;
+export NLS_DATE_FORMAT='yyyy-mm-dd hh24:mi:ss';
+
+
+
+
+
+export ORAENV_ASK=YES
+OH="${ORACLE_HOME}";
+
+
+
+
+
+PS1='\nSID [${osid}] OH [${OH}] PWD [$(pwd)]\n\t \u@\h$ ';

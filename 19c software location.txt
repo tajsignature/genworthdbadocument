@@ -1,0 +1,15 @@
+
+
+19.3 base version software location.
+Source Server:dp0016abli
+dp0016abli.genworth.net /u01/oracle/software > ls -ltr
+
+-rw-r--r--. 1 oracle dba 3059705302 Feb  6  2023 LINUX.X64_193000_db_home.zip----19.3 base version .
+
+
+
+Source Server for patch & OPATCH latest version 
+Source Server:ap0284alli
+Copy the 19.19 patch and OPATCH zip files from ap0284alli (/u01/oracle/) to respective DB server (/u01/oracle/software/ or /backup) location.
+p35058163_190000_Linux-x86-64.zip
+p6880880_190000_Linux-x86-64.zip

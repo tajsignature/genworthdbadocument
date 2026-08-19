@@ -1,0 +1,82 @@
+p1lyndba---Connect from cyberark toad.
+
+UPDATE DB_ENV_S01.DBINSTANCE SET DB_VERSION = '19.7.0.0' where  lower(trim(DATABASE_NAME)) ='m1admsrv';
+commit;
+
+
+Select * from DB_ENV_S01.DBINSTANCE where lower(trim(DATABASE_NAME)) ='m1admsrv ';
+
+Select * from DB_ENV_S01.DBINSTANCE where db_id = 1387
+
+Script 1:
+
+UPDATE DB_ENV_S01.DBINSTANCE 
+SET 
+SERVER_NAME = 'dp0028alli',
+INSTANCE_NAME = 'p1tws',
+DB_VERSION = '19.19.0.0.0'' 
+ WHERE
+db_id = 1387;
+
+Script 2:
+
+UPDATE DB_ENV_S01.DBINSTANCE SET DB_VERSION = '19.19.0.0.0' where  lower(trim(DATABASE_NAME)) ='m1ltcent';
+
+	UPDATE DB_ENV_S01.DBINSTANCE SET SERVER_NAME = 'dp0038alli' where  lower(trim(DATABASE_NAME)) ='p2extrem';
+	
+	UPDATE DB_ENV_S01.DBINSTANCE SET SERVER_NAME = 'ds0008abli' where  lower(trim(DATABASE_NAME)) ='d1admsrv';
+	
+	######################################################################################################################
+	
+    [1:33 AM] Parella, Chiranjeevi (Genworth, Contractor)
+ 
+Select * from appl_contact where appl_id = 1196
+ 
+ 
+UPDATE appl_contact 
+SET 
+    CONTACT_EMAIL = 'GNWEDWMRTSTeam@genworth.com; steve.wisner@genworth.com'
+WHERE
+    appl_id = 1196;
+
+	Select * from appl_contact where appl_id = 18011
+ 
+ 
+UPDATE appl_contact 
+SET 
+CONTACT_EMAIL='james.anderson@genworth.com; Alex.Billett@genworth.com; Priyanka.Kudupudi@genworth.com; Kevin.Bowyer@genworth.com; Alex.Bobkov@genworth.com; Jagadeesh.Ramamoorthy@genworth.com; kim.doss@genworth.com',
+WHERE
+appl_id = 18011;
+ 
+[Yesterday 4:58 PM] J.S, Prabu (Genworth, Contractor)
+ 
+select * from db_env_s01.appl_contact where lower(trim(appl_name)) like '%sail%'
+ 
+ 
+[Yesterday 5:03 PM] J.S, Prabu (Genworth, Contractor)
+ 
+select * from db_env_s01.appl_contact where appl_id = 1483
+ 
+[Yesterday 5:06 PM] J.S, Prabu (Genworth, Contractor)
+ 
+select * from db_env_s01.dbinstance where lower(trim(database_name)) = 'p1slpntv'
+ 
+select * from db_env_s01.appl_contact where lower(trim(appl_name)) like '%sailpoint%'
+ 
+select * from db_env_s01.appl_contact where appl_id = 1483
+ 
+update db_env_s01.appl_contact set contact_email='kim.doss@genworth.com;james.anderson@genworth.com;Alex.Billett@genworth.com;Priyanka.Kudupudi@genworth.com;Kevin.Bowyer@genworth.com;Alex.Bobkov@genworth.com;Jagadeesh.Ramamoorthy@genworth.com', manager_email='kim.doss@genworth.com' where appl_id = 1483;
+ 
+commit;
+ 
+------------------- insert Server Details--------------------------------------------------------------------------------------------------
+
+--use query to insert server info in SERVER table
+insert into db_env_s01.server(SERVER_NAME, SERVER_ID, OS_TYPE, OS_VERSION, CLUSTER_IND, OS_VERSION_TYPE, BIT_TYPE, DB_TYPE, T1, T2, T3, RAM, LOCALDISK, RETIRED, COUNT_ONCE, STANDBY, CPU_MODEL, CPU_CORES)
+VALUES ('DP0044ALLI', 111124, 'Windows', '15.0.2000.5', 'N', 'Windows Server 2019 Standard (10.0)', 'x64', 'SQL Server', '', '', '', 512, '', 'N', '', 'N', 'Intel(R) Xeon(R) CPU E5-2667 v3 @ 3.20GHz, 3201 MHz, 8 Core(s)', 8)
+ 
+Insert into DB_ENV_S01.DBINSTANCE(SERVER_NAME, DB_ID, DATABASE_NAME, INSTANCE_NAME, DB_TYPE,
+DB_VERSION, DB_ENV, APPL_NAME, BACKUP_TYPE, STANDBY, SERVER_ID,VIP_NAME ,DB_CRITICALITY, CREATION_DATE,DATABASE_OWNER)
+Values('ds0005alli', 541677, 'm7mob ', 'm7mob ', 'Oracle', '19.7.0.0.0',
+'Stage', 'claims pega mobile application', 'Weekly', 'N', 1111141,'m7mob_VIP.genworth.net' ,'N', '27-04-2023','ric.evans@genworth.com');
+has context menu

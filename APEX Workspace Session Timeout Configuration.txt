@@ -1,0 +1,44 @@
+set lines 200;
+SELECT COMP_ID, COMP_NAME, VERSION, STATUS, SCHEMA FROM DBA_REGISTRY WHERE COMP_ID='APEX';
+
+COMP_ID                        COMP_NAME                      VERSION                        STATUS      SCHEMA
+------------------------------ ------------------------------ ------------------------------ ----------- ------------------------------
+APEX                           Oracle APEX                    24.2.0                         VALID       APEX_240200
+
+SQL>
+
+
+#########################################################
+
+SET NUMFORMAT 99999999999999999999999999999999999999;
+SELECT WORKSPACE_ID, WORKSPACE, WORKSPACE_DISPLAY_NAME FROM APEX_240200.APEX_WORKSPACES WHERE WORKSPACE = 'PHS_AUDIT'; 
+
+                           WORKSPACE_ID WORKSPACE                      WORKSPACE_DISPLAY_NAME
+--------------------------------------- ------------------------------ ------------------------------
+                      10387539406501150 PHS_AUDIT                      PHS_AUDIT
+
+SQL>
+#####################################################
+-- Set Maximum Session Length to 36000 seconds (10 hours)
+EXEC APEX_240200.APEX_INSTANCE_ADMIN.SET_WORKSPACE_PREFERENCE(p_workspace_id => 10387539406501150, p_preference => 'MAX_SESSION_LENGTH', p_value => '36000');
+
+-- Set Maximum Session Idle Time to 36000 seconds (10 hours)
+EXEC APEX_240200.APEX_INSTANCE_ADMIN.SET_WORKSPACE_PREFERENCE(p_workspace_id => 10387539406501150, p_preference => 'MAX_SESSION_IDLE_TIME', p_value => '36000');
+
+-- Set Session Timeout Warning to 600 seconds (10 minutes)
+EXEC APEX_240200.APEX_INSTANCE_ADMIN.SET_WORKSPACE_PREFERENCE(p_workspace_id => 10387539406501150, p_preference => 'SESSION_TIMEOUT_WARNING', p_value => '600');
+
+-- Commit the changes to make them permanent
+COMMIT;
+
+#########################################
+
+SET LINESIZE 300;     
+SET PAGESIZE 50000;  
+SET NUMFORMAT 99999999999999999999999999999999999999;
+SELECT WORKSPACE_ID, WORKSPACE,
+       MAXIMUM_SESSION_LIFE_SECONDS,
+       MAXIMUM_SESSION_IDLE_SECONDS,
+       SESSION_TIMEOUT_WARN_SECONDS
+FROM APEX_240200.APEX_WORKSPACES
+WHERE WORKSPACE_ID = 10387539406501150;

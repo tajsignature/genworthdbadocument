@@ -1,0 +1,18 @@
+ SELECT count(*) FROM DB_ENV_S01.DBINSTANCE WHERE DATABASE_OWNER = 'William.Rainey@genworth.com';
+ 
+UPDATE DB_ENV_S01.DBINSTANCE 
+SET DATABASE_OWNER = 'Delbert.Meadows@genworth.com' 
+WHERE DATABASE_OWNER = 'William.Rainey@genworth.com';
+
+
+UPDATE DB_ENV_S01.DBINSTANCE 
+SET DATABASE_OWNER = 'Delbert.Meadows@genworth.com' 
+WHERE DATABASE_OWNER = 'ssheri@carescout.com';
+
+UPDATE DB_ENV_S01.DBINSTANCE 
+SET DATABASE_OWNER = 'Delbert.Meadows@genworth.com' 
+WHERE SERVER_NAME = 'dd0028alli'
+AND DATABASE_OWNER = 'William.Rainey@genworth.com';
+
+-- Commit the change
+COMMIT;

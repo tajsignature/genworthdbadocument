@@ -1,0 +1,19 @@
+
+
+CREATE TEMPORARY TABLESPACE temp_new  TEMPFILE '/u01/oradata/p8route/data/temp_new001.dbf' SIZE 5g AUTOEXTEND ON;
+
+ALTER DATABASE DEFAULT TEMPORARY TABLESPACE temp_new;
+
+
+
+#########################
+
+Assign user temp tablespace
+
+
+SELECT username, temporary_tablespace FROM dba_users WHERE temporary_tablespace NOT IN ('TEMP_NEW'); -- Replace with the actual names you want to exclude
+
+alter user CHANGE_CONTROL temporary tablespace TEMP_NEW;          
+     
+
+

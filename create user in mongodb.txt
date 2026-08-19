@@ -1,0 +1,146 @@
+####BELOW ARE THE STEPS FOR CREATING A MONGODB USER IN THE MONGODB DATABASE##################
+ 
+###### ./mongo --host dd0174alyn --port 27017 -u "DBAdmin" -p "DB@123adm!n" --authenticationDatabase "admin" ######
+dd0174alyn.genworth.net /u01/oracle > cd mongodb
+dd0174alyn.genworth.net /u01/oracle/mongodb > ls -ltr
+total 103188
+-rw-r--r--. 1 oracle dba       540 Jan 20  2017 1
+-rw-r--r--. 1 oracle dba       576 Apr 26  2019 mongodb.conf.04262019
+-rw-r--r--. 1 oracle dba       580 Apr 26  2019 mongodb.conf
+-rw-r--r--. 1 oracle dba 105650258 Oct  6  2020 mongodb-linux-x86_64-rhel70-4.0.9.tgz
+drwxr-xr-x. 3 oracle dba        95 Oct  6  2020 mongodb-linux-x86_64-rhel70-4.0.9
+-rw-r--r--. 1 oracle dba         0 Feb 18  2024 mongod
+dd0174alyn.genworth.net /u01/oracle/mongodb > cd mongod
+-ksh: cd: mongod: [Not a directory]
+dd0174alyn.genworth.net /u01/oracle/mongodb > pwd
+/u01/oracle/mongodb
+dd0174alyn.genworth.net /u01/oracle/mongodb > cd mongodb-linux-x86_64-rhel70-4.0.9
+dd0174alyn.genworth.net /u01/oracle/mongodb/mongodb-linux-x86_64-rhel70-4.0.9 > ls -ltr
+total 120
+-rw-r--r--. 1 oracle dba 16726 Apr 10  2019 MPL-2
+-rw-r--r--. 1 oracle dba 30608 Apr 10  2019 LICENSE-Community.txt
+-rw-r--r--. 1 oracle dba 60005 Apr 10  2019 THIRD-PARTY-NOTICES
+-rw-r--r--. 1 oracle dba  2601 Apr 10  2019 README
+drwxr-xr-x. 2 oracle dba  4096 Oct  6  2020 bin
+dd0174alyn.genworth.net /u01/oracle/mongodb/mongodb-linux-x86_64-rhel70-4.0.9 > cd bin
+dd0174alyn.genworth.net /u01/oracle/mongodb/mongodb-linux-x86_64-rhel70-4.0.9/bin > pwd
+/u01/oracle/mongodb/mongodb-linux-x86_64-rhel70-4.0.9/bin
+
+
+
+
+dd0174alyn.genworth.net /u01/oracle/mongodb/mongodb-linux-x86_64-rhel70-4.0.9/bin > mongo --host 10.16.142.147 --port 27017
+MongoDB shell version v4.0.9
+connecting to: mongodb://10.16.142.147:27017/?gssapiServiceName=mongodb
+Implicit session: session { "id" : UUID("84a963e7-2ea7-4e04-8dc2-08e5201f8ed4") }
+MongoDB server version: 4.0.9
+> show dbs
+> exit
+bye
+dd0174alyn.genworth.net /u01/oracle/mongodb/mongodb-linux-x86_64-rhel70-4.0.9/bin > DBAdmin" --authenticationDatabase "admin"                                        <
+MongoDB shell version v4.0.9
+Enter password:
+connecting to: mongodb://dd0174alyn:27017/?authSource=admin&gssapiServiceName=mongodb
+Implicit session: session { "id" : UUID("4037a5e4-b4cb-43e1-8cb9-3d81c012aaeb") }
+MongoDB server version: 4.0.9
+Server has startup warnings:
+2024-06-23T17:34:05.306-0400 I CONTROL  [initandlisten]
+2024-06-23T17:34:05.306-0400 I CONTROL  [initandlisten] ** WARNING: You are running on a NUMA machine.
+2024-06-23T17:34:05.306-0400 I CONTROL  [initandlisten] **          We suggest launching mongod like this to avoid performance problems:
+2024-06-23T17:34:05.306-0400 I CONTROL  [initandlisten] **              numactl --interleave=all mongod [other options]
+2024-06-23T17:34:05.307-0400 I CONTROL  [initandlisten]
+---
+Enable MongoDB's free cloud-based monitoring service, which will then receive and display
+metrics about your deployment (disk utilization, CPU, operation statistics, etc).
+ 
+The monitoring data will be available on a MongoDB website with a unique URL accessible to you
+and anyone you share the URL with. MongoDB may use this information to make product
+improvements and to suggest MongoDB products and deployment options to you.
+ 
+To enable free monitoring, run the following command: db.enableFreeMonitoring()
+To permanently disable this reminder, run the following command: db.disableFreeMonitoring()
+---
+ 
+>
+> show dbs
+T1DGMD              0.000GB
+admin               0.102GB
+admmin              0.000GB
+cloas_mongodb_test  0.000GB
+config              0.000GB
+local               0.000GB
+pcat                0.000GB
+test                0.000GB
+> use T1DGMD
+switched to db T1DGMD
+> show users
+{
+        "_id" : "T1DGMD.dgmd_s01",
+        "userId" : UUID("d044b0f0-d7b9-42ab-bfcc-def3234f1093"),
+        "user" : "dgmd_s01",
+        "db" : "T1DGMD",
+        "roles" : [
+                {
+                        "role" : "readWrite",
+                        "db" : "T1DGMD"
+                }
+        ],
+        "mechanisms" : [
+                "SCRAM-SHA-1",
+                "SCRAM-SHA-256"
+        ]
+}
+> db.createUser(
+...    {
+...      user: "502010383",
+...      pwd: "GNw_124men",
+...      roles: [ "read" ]
+...    }
+... )
+Successfully added user: { "user" : "502010383", "roles" : [ "read" ] }
+> show users
+{
+        "_id" : "T1DGMD.502010383",
+        "userId" : UUID("cc84a342-ba82-4805-80c8-40d2637f8cd1"),
+        "user" : "502010383",
+        "db" : "T1DGMD",
+        "roles" : [
+                {
+                        "role" : "read",
+                        "db" : "T1DGMD"
+                }
+        ],
+        "mechanisms" : [
+                "SCRAM-SHA-1",
+                "SCRAM-SHA-256"
+        ]
+}
+{
+        "_id" : "T1DGMD.dgmd_s01",
+        "userId" : UUID("d044b0f0-d7b9-42ab-bfcc-def3234f1093"),
+        "user" : "dgmd_s01",
+        "db" : "T1DGMD",
+        "roles" : [
+                {
+                        "role" : "readWrite",
+                        "db" : "T1DGMD"
+                }
+        ],
+        "mechanisms" : [
+                "SCRAM-SHA-1",
+                "SCRAM-SHA-256"
+        ]
+}
+ 
+ 
+###################################################################
+ 
+db.createUser({
+    user: "502010383",
+    pwd: "GNw_124men", 
+    roles: [
+        { role: "readWrite", db: "tidgmd" }
+    ]
+})
+ 
+Dbm_24ksj^n

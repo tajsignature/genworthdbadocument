@@ -1,0 +1,40 @@
+
+Step 1:
+
+SQL> select * from user_resource_limits a
+where a.resource_name in ('IDLE_TIME','CONNECT_TIME'); 2
+
+RESOURCE_NAME LIMIT
+------------------------- ----------
+IDLE_TIME UNLIMITED---this should be unlimited.
+CONNECT_TIME UNLIMITED
+
+
+Step 2:
+
+Below are the parameter needs to set in defaults.xml file.
+
+[oracle@dp0026alli ords]$ cat /u01/oracle/ords/ords/defaults.xml
+<entry key="jdbc.DriverType">thin</entry>
+<entry key="jdbc.InitialLimit">3</entry>
+<entry key="jdbc.MinLimit">1</entry>
+<entry key="jdbc.MaxLimit">10</entry>
+<entry key="jdbc.InactivityTimeout">1800</entry>
+<entry key="jdbc.AbandonedConnectionTimeout">900</entry>
+<entry key="jdbc.MaxConnectionReuseCount">50000</entry>
+<entry key="security.requestValidationFunction">wwv_flow_epg_include_modules.authorize</entry>
+</properties>
+
+
+3:
+
+Once Parameter is set we need to restart ords.
+
+[oracle@dp0026alli ~]$ ps -ef | grep ords
+oracle   2197986 2192082  0 10:12 pts/0    00:00:00 grep --color=auto ords
+oracle   2462810       1  1 Jan30 ?        00:13:58 java -jar ords.war standalone
+[oracle@dp0026alli ~]$ kill -9 2197986
+
+
+cd /u01/oracle/ords
+nohup java -jar ords.war standalone &

@@ -1,0 +1,8 @@
+p1sptfre----dp0025alli
+
+
+
+UPDATE DB_ENV_S01.DBINSTANCE 
+SET SERVER_NAME = 'dp0025alli' 
+WHERE DATABASE_NAME = 'p1sptfre' 
+AND SERVER_NAME = 'dp0038alli';

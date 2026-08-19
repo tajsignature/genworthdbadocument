@@ -1,0 +1,627 @@
+d1admsrv database restore on ds0008bbli:
+*****************************************
+
+[oracle@ds0008bbli dbs]$ echo $ORACLE_SID
+d1admsrv
+[oracle@ds0008bbli dbs]$ pwd
+/u01/oracle/app/product/12.1.0/db_2/dbs
+[oracle@ds0008bbli dbs]$ sqlplus / as sysdba
+
+SQL*Plus: Release 12.1.0.2.0 Production on Thu Mar 7 00:47:14 2024
+
+Copyright (c) 1982, 2014, Oracle.  All rights reserved.
+
+Connected to an idle instance.
+
+SQL> create spfile from pfile='/u01/oracle/app/product/12.1.0/db_2/dbs/initd1admsrv.ora';
+
+File created.
+
+SQL> startup nomount;
+ORA-32004: obsolete or deprecated parameter(s) specified for RDBMS instance
+ORACLE instance started.
+
+Total System Global Area 2.7917E+10 bytes
+Fixed Size                  5359488 bytes
+Variable Size            5351934080 bytes
+Database Buffers         2.2498E+10 bytes
+Redo Buffers               61747200 bytes
+SQL>
+
+
+controlfile   restoration:
+**************************
+
+[oracle@ds0008bbli backup]$ echo $ORACLE_SID
+d1admsrv
+[oracle@ds0008bbli backup]$ rman target /
+
+Recovery Manager: Release 12.1.0.2.0 - Production on Thu Mar 7 00:59:50 2024
+
+Copyright (c) 1982, 2014, Oracle and/or its affiliates.  All rights reserved.
+
+connected to target database: D1ADMSRV (not mounted)
+
+RMAN> restore controlfile from '/u23/oradata/s1admsrv/d1admsrv/backup/c-1314102421-20240306-02';
+
+Starting restore at 07-MAR-24
+using target database control file instead of recovery catalog
+allocated channel: ORA_DISK_1
+channel ORA_DISK_1: SID=195 device type=DISK
+
+channel ORA_DISK_1: restoring control file
+channel ORA_DISK_1: restore complete, elapsed time: 00:00:01
+output file name=/u23/oradata/s1admsrv/d1admsrv/control01/control01.ctl
+output file name=/u23/oradata/s1admsrv/d1admsrv/control02/control02.ctl
+Finished restore at 07-MAR-24
+
+RMAN> alter database mount;
+
+Statement processed
+released channel: ORA_DISK_1
+
+RMAN>
+
+catalog backup pieces:
+**********************
+
+
+RMAN> catalog start with '/u23/oradata/s1admsrv/d1admsrv/backup/';
+
+searching for all files that match the pattern /u23/oradata/s1admsrv/d1admsrv/backup/
+
+List of Files Unknown to the Database
+=====================================
+File Name: /u23/oradata/s1admsrv/d1admsrv/backup/d1admsrv_db_20240306_192l05ju_1_1.rman
+File Name: /u23/oradata/s1admsrv/d1admsrv/backup/d1admsrv_db_20240306_1d2l05k8_1_1.rman
+File Name: /u23/oradata/s1admsrv/d1admsrv/backup/d1admsrv_db_20240306_1e2l05kb_1_1.rman
+File Name: /u23/oradata/s1admsrv/d1admsrv/backup/d1admsrv_db_20240306_1a2l05k0_1_1.rman
+File Name: /u23/oradata/s1admsrv/d1admsrv/backup/d1admsrv_db_20240306_172l05jq_1_1.rman
+File Name: /u23/oradata/s1admsrv/d1admsrv/backup/d1admsrv_db_20240306_132l05jg_1_1.rman
+File Name: /u23/oradata/s1admsrv/d1admsrv/backup/d1admsrv_db_20240306_152l05jm_1_1.rman
+File Name: /u23/oradata/s1admsrv/d1admsrv/backup/d1admsrv_db_20240306_182l05js_1_1.rman
+File Name: /u23/oradata/s1admsrv/d1admsrv/backup/d1admsrv_db_20240306_162l05jo_1_1.rman
+File Name: /u23/oradata/s1admsrv/d1admsrv/backup/d1admsrv_db_20240306_142l05jj_1_1.rman
+File Name: /u23/oradata/s1admsrv/d1admsrv/backup/d1admsrv_db_20240306_1c2l05k6_1_1.rman
+File Name: /u23/oradata/s1admsrv/d1admsrv/backup/d1admsrv_db_20240306_1b2l05k2_1_1.rman
+File Name: /u23/oradata/s1admsrv/d1admsrv/backup/c-1314102421-20240306-02
+
+Do you really want to catalog the above files (enter YES or NO)? yes
+cataloging files...
+cataloging done
+
+List of Cataloged Files
+=======================
+File Name: /u23/oradata/s1admsrv/d1admsrv/backup/d1admsrv_db_20240306_192l05ju_1_1.rman
+File Name: /u23/oradata/s1admsrv/d1admsrv/backup/d1admsrv_db_20240306_1d2l05k8_1_1.rman
+File Name: /u23/oradata/s1admsrv/d1admsrv/backup/d1admsrv_db_20240306_1e2l05kb_1_1.rman
+File Name: /u23/oradata/s1admsrv/d1admsrv/backup/d1admsrv_db_20240306_1a2l05k0_1_1.rman
+File Name: /u23/oradata/s1admsrv/d1admsrv/backup/d1admsrv_db_20240306_172l05jq_1_1.rman
+File Name: /u23/oradata/s1admsrv/d1admsrv/backup/d1admsrv_db_20240306_132l05jg_1_1.rman
+File Name: /u23/oradata/s1admsrv/d1admsrv/backup/d1admsrv_db_20240306_152l05jm_1_1.rman
+File Name: /u23/oradata/s1admsrv/d1admsrv/backup/d1admsrv_db_20240306_182l05js_1_1.rman
+File Name: /u23/oradata/s1admsrv/d1admsrv/backup/d1admsrv_db_20240306_162l05jo_1_1.rman
+File Name: /u23/oradata/s1admsrv/d1admsrv/backup/d1admsrv_db_20240306_142l05jj_1_1.rman
+File Name: /u23/oradata/s1admsrv/d1admsrv/backup/d1admsrv_db_20240306_1c2l05k6_1_1.rman
+File Name: /u23/oradata/s1admsrv/d1admsrv/backup/d1admsrv_db_20240306_1b2l05k2_1_1.rman
+File Name: /u23/oradata/s1admsrv/d1admsrv/backup/c-1314102421-20240306-02
+
+RMAN>
+
+
+restore script:
+****************
+
+#!/bin/ksh
+. /usr/local/bin/setohome d1admsrv
+Set ORACLE_SID=d1admsrv
+log='/u23/oradata/s1admsrv/d1admsrv/backup/d1admsrv_restore.log'
+export log
+rman target /  msglog ${log} append <<EOF
+run
+{
+allocate channel c1 type disk format '/u23/oradata/s1admsrv/d1admsrv/data/d1admsrv_db_%T_%U.rman';
+allocate channel c2 type disk format '/u23/oradata/s1admsrv/d1admsrv/data/d1admsrv_db_%T_%U.rman';
+allocate channel c3 type disk format '/u23/oradata/s1admsrv/d1admsrv/data/d1admsrv_db_%T_%U.rman';
+allocate channel c4 type disk format '/u23/oradata/s1admsrv/d1admsrv/data/d1admsrv_db_%T_%U.rman';
+allocate channel c5 type disk format '/u23/oradata/s1admsrv/d1admsrv/data/d1admsrv_db_%T_%U.rman';
+allocate channel c6 type disk format '/u23/oradata/s1admsrv/d1admsrv/data/d1admsrv_db_%T_%U.rman';
+allocate channel c7 type disk format '/u23/oradata/s1admsrv/d1admsrv/data/d1admsrv_db_%T_%U.rman';
+allocate channel c8 type disk format '/u23/oradata/s1admsrv/d1admsrv/data/d1admsrv_db_%T_%U.rman';
+allocate channel c9 type disk format '/u23/oradata/s1admsrv/d1admsrv/data/d1admsrv_db_%T_%U.rman';
+allocate channel p1 type disk format '/u23/oradata/s1admsrv/d1admsrv/data/d1admsrv_db_%T_%U.rman';
+allocate channel p2 type disk format '/u23/oradata/s1admsrv/d1admsrv/data/d1admsrv_db_%T_%U.rman';
+allocate channel p3 type disk format '/u23/oradata/s1admsrv/d1admsrv/data/d1admsrv_db_%T_%U.rman';
+SET NEWNAME FOR DATAFILE 1  TO  '/u23/oradata/s1admsrv/d1admsrv/data/system01.dbf';
+SET NEWNAME FOR DATAFILE 2  TO  '/u23/oradata/s1admsrv/d1admsrv/data/undotbs01.dbf';
+SET NEWNAME FOR DATAFILE 3  TO  '/u23/oradata/s1admsrv/d1admsrv/data/sysaux01.dbf';
+SET NEWNAME FOR DATAFILE 4  TO  '/u23/oradata/s1admsrv/d1admsrv/data/users01.dbf';
+SET NEWNAME FOR DATAFILE 5  TO  '/u23/oradata/s1admsrv/d1admsrv/data/undotbs02.dbf';
+SET NEWNAME FOR DATAFILE 6  TO  '/u23/oradata/s1admsrv/d1admsrv/data/admsrv_data_d01.dbf';
+SET NEWNAME FOR DATAFILE 7  TO  '/u23/oradata/s1admsrv/d1admsrv/data/admsrv_index_x01.dbf';
+SET NEWNAME FOR DATAFILE 8  TO  '/u23/oradata/s1admsrv/d1admsrv/data/admsrv_data_d02.dbf';
+SET NEWNAME FOR DATAFILE 9  TO  '/u23/oradata/s1admsrv/d1admsrv/data/admsrv_data_d03.dbf';
+SET NEWNAME FOR DATAFILE 10 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 11 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+set newname for datafile 12 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 13 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 14 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 15 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 16 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 17 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 18 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 19 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 20 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 21 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 22 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 23 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 24 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 25 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 26 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 27 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 28 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 29 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 30 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 31 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 32 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 33 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 34 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 35 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 36 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 37 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 38 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 39 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 40 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 41 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 42 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 43 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 44 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 45 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 46 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 47 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 48 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 49 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 50 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 51 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 52 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 53 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 54 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 55 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 56 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 57 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 58 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 59 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 60 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 61 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 62 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 63 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 64 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 65 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 66 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 67 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 68 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 69 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 70 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 71 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 72 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 73 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 74 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 75 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 76 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 77 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 78 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 79 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 80 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 81 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 82 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 83 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 84 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 85 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 86 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 87 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 88 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 89 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 90 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 91 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 92 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 93 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 94 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 95 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 96 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 97 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 98 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 99 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 100 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 101 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 102 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 103 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 104 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 105 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 106 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 107 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 108 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 109 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 110 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 111 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 112 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 113 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 114 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 115 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 116 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 117 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 118 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 119 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 120 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 121 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 122 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 123 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 124 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 125 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 126 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 127 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 128 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 129 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 130 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 131 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 132 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 133 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 134 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 135 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 136 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 137 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 138 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 139 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 140 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 141 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 142 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 143 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 144 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 145 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 146 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 147 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 148 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 149 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 150 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 151 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 152 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 153 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 154 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 155 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 156 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 157 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 158 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 159 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 160 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 161 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 162 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 163 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 164 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 165 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 166 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 167 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 168 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 169 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 170 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 171 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 172 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 173 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 174 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 175 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 176 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 177 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 178 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 179 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 180 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 181 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 182 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 183 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 184 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 185 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 186 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 187 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 188 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 189 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 190 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 191 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 192 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 193 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 194 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 195 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 196 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 197 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 198 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 199 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 200 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 201 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 202 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 203 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 204 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 205 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 206 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 207 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 208 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 209 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 210 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 211 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 212 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 213 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 214 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 215 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 216 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 217 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 218 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 219 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 220 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 221 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 222 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 223 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 224 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 225 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 226 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 227 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 228 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 229 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 230 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 231 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 232 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 233 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 234 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 235 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 236 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 237 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 238 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 239 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 240 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 241 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 242 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 243 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 244 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 245 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 246 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 247 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 248 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 249 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 250 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 251 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 252 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 253 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 254 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 255 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 256 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 257 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 258 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 259 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 260 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 261 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 262 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 263 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 264 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 265 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 266 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 267 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 268 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 269 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 270 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 271 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 272 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 273 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 274 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 275 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 276 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 277 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 278 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 279 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 280 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 281 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 282 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 283 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 284 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 285 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 286 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 287 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 288 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 289 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 290 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 291 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 292 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 293 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 294 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 295 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 296 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 297 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 298 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 299 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 300 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 301 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 302 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 303 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 304 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 305 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 306 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 307 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 308 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 309 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 310 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 311 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 312 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 313 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 314 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 315 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 316 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 317 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 318 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 319 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 320 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+SET NEWNAME FOR DATAFILE 321 to  '/u23/oradata/s1admsrv/d1admsrv/data/%U';
+restore database;
+switch datafile all;
+recover database noredo;
+alter database open resetlogs;
+}
+EXIT;
+EOD
+EOF
+
+execute restore script:
+
+[oracle@ds0008bbli backup]$
+[oracle@ds0008bbli backup]$ nohup sh restore_d1admsrv.sh &
+[1] 67983
+[oracle@ds0008bbli backup]$ nohup: ignoring input and appending output to ‘nohup.out’
+
+[oracle@ds0008bbli backup]$ jobs
+[1]+  Running                 nohup sh restore_d1admsrv.sh &
+[oracle@ds0008bbli backup]$
+
+
+failed with wallet issues:
+
+RMAN-00571: ===========================================================
+RMAN-00569: =============== ERROR MESSAGE STACK FOLLOWS ===============
+RMAN-00571: ===========================================================
+RMAN-03002: failure of restore command at 03/07/2024 01:13:27
+ORA-19870: error while restoring backup piece /u23/oradata/s1admsrv/d1admsrv/backup/d1admsrv_db_20240306_192l05ju_1_1.rman
+ORA-19913: unable to decrypt backup
+ORA-28365: wallet is not open
+
+RMAN>
+
+Recovery Manager complete.
+
+
+$ scp * oracle@ds0008bbli:/u01/oracle/admin/wallet/d1admsrv/
+oracle@ds0008bbli's password:
+cwallet.sso                                                                                                                           100% 8621   196.6KB/s   00:00
+cwallet.sso_bkp                                                                                                                       100% 7357   775.5KB/s   00:00
+cwallet.sso.bkp.20180730                                                                                                              100% 7357   770.4KB/s   00:00
+cwallet.sso.bkp.20180801                                                                                                              100% 7357   772.4KB/s   00:00
+cwallet.sso.bkp.20181001                                                                                                              100% 8621   894.3KB/s   00:00
+cwallet.sso.bkp.20190101                                                                                                              100% 8621   691.2KB/s   00:00
+cwallet.sso.bkp.20190401                                                                                                              100% 8621   372.9KB/s   00:00
+cwallet.sso.bkp.20190701                                                                                                              100% 8621   611.7KB/s   00:00
+cwallet.sso.bkp.20191001                                                                                                              100% 8621   235.4KB/s   00:00
+cwallet.sso.bkp.20200101                                                                                                              100% 8621   715.5KB/s   00:00
+cwallet.sso.bkp.20200401                                                                                                              100% 8621   616.5KB/s   00:00
+cwallet.sso.bkp.20200701                                                                                                              100% 8621   692.0KB/s   00:00
+cwallet.sso.bkp.20201001                                                                                                              100% 8621   817.4KB/s   00:00
+cwallet.sso.bkp.20210101                                                                                                              100% 8621   828.2KB/s   00:00
+cwallet.sso.bkp.20210701                                                                                                              100% 8621   975.1KB/s   00:00
+cwallet.sso.bkp.20211001                                                                                                              100% 8621   263.6KB/s   00:00
+cwallet.sso.bkp.20220101                                                                                                              100% 8621   430.3KB/s   00:00
+cwallet.sso.bkp.20220401                                                                                                              100% 8621   848.1KB/s   00:00
+cwallet.sso.bkp.20220701                                                                                                              100% 8621   822.7KB/s   00:00
+cwallet.sso.bkp.20221001                                                                                                              100% 8621   903.4KB/s   00:00
+cwallet.sso.bkp.20230101                                                                                                              100% 8621   926.2KB/s   00:00
+cwallet.sso.bkp.20230401                                                                                                              100% 8621   959.0KB/s   00:00
+cwallet.sso.bkp.20230701                                                                                                              100% 8621   969.0KB/s   00:00
+cwallet.sso.bkp.20231001                                                                                                              100% 8621   957.2KB/s   00:00
+cwallet.sso.bkp.20240101                                                                                                              100% 8621   911.2KB/s   00:00
+cwallet.sso_sm                                                                                                                        100% 7357   746.3KB/s   00:00
+ewallet_2018072814105843.p12                                                                                                          100% 2400   255.9KB/s   00:00
+ewallet_2018072817380596.p12                                                                                                          100% 3848   430.3KB/s   00:00
+ewallet_2018073018421581.p12                                                                                                          100% 6048   676.1KB/s   00:00
+ewallet_2018080105110312.p12                                                                                                          100% 7312   235.3KB/s   00:00
+ewallet_2018080105122651_Usli007_enc.p12                                                                                              100% 8576   912.5KB/s   00:00
+ewallet_2018100104050626_Usli007_enc.p12                                                                                              100% 8576   897.4KB/s   00:00
+ewallet_2018100104052989_Usli007_enc.p12                                                                                              100% 8576   870.9KB/s   00:00
+ewallet.p12                                                                                                                           100% 8576   893.6KB/s   00:00
+$
+$
+$
+
+
+
+rerun the script after resolving wallet issues. 
+
+
+[oracle@ds0008bbli backup]$ nohup sh restore_d1admsrv.sh &
+[1] 75637
+[oracle@ds0008bbli backup]$ nohup: ignoring input and appending output to ‘nohup.out’
+
+[oracle@ds0008bbli backup]$ jobs
+[1]+  Running                 nohup sh restore_d1admsrv.sh &
+[oracle@ds0008bbli backup]$
+[oracle@ds0008bbli backup]$ tail -f d1admsrv_restore.log
+
+
+[oracle@ds0008bbli backup]$ tail -f d1admsrv_restore.log
+RMAN-00571: ===========================================================
+RMAN-03002: failure of sql statement command at 03/07/2024 07:20:41
+ORA-00344: unable to re-create online log '/arch/t6phs/backup/redo1/redo01_01.log'
+ORA-27040: file create error, unable to create file
+Linux-x86_64 Error: 2: No such file or directory
+Additional information: 1
+
+RMAN>
+
+Recovery Manager complete.
+^C
+
+
+renaming redo log files:
+
+
+SQL> alter database rename file '/arch/t6phs/backup/redo1/redo03_01.log' to /u23/oradata/s1admsrv/d1admsrv/redo1/redo03_01.log';
+alter database rename file '/arch/t6phs/backup/redo1/redo03_01.log' to /u23/oradata/s1admsrv/d1admsrv/redo1/redo03_01.log'
+                                                                       *
+ERROR at line 1:
+ORA-02236: invalid file name
+
+
+SQL> alter database rename file '/arch/t6phs/backup/redo1/redo03_01.log' to '/u23/oradata/s1admsrv/d1admsrv/redo1/redo03_01.log';
+
+Database altered.
+
+SQL> alter database rename file '/arch/t6phs/backup/redo2/redo03_02.log' to '/u23/oradata/s1admsrv/d1admsrv/redo2/redo03_02.log';
+
+Database altered.
+
+SQL>  alter database rename file '/arch/t6phs/backup/redo1/redo04_01.log' to '/u23/oradata/s1admsrv/d1admsrv/redo1/redo04_01.log';
+
+Database altered.
+
+SQL> alter database rename file '/arch/t6phs/backup/redo2/redo04_02.log' to '/u23/oradata/s1admsrv/d1admsrv/redo2/redo04_02.log';
+
+Database altered.
+
+SQL> alter database rename file '/arch/t6phs/backup/redo1/redo01_01.log' to '/u23/oradata/s1admsrv/d1admsrv/redo1/redo01_01.log';
+
+Database altered.
+
+SQL>  alter database rename file '/arch/t6phs/backup/redo1/redo01_02.log' to '/u23/oradata/s1admsrv/d1admsrv/redo2/redo01_02.log'';
+ alter database rename file '/arch/t6phs/backup/redo1/redo01_02.log' to '/u23/oradata/s1admsrv/d1admsrv/redo2/redo01_02.log''
+                                                                        *
+ERROR at line 1:
+ORA-01756: quoted string not properly terminated
+
+
+SQL> alter database rename file '/arch/t6phs/backup/redo1/redo01_02.log' to '/u23/oradata/s1admsrv/d1admsrv/redo2/redo01_02.log';
+
+Database altered.
+
+SQL>
+
+
+open the database :
+*******************
+
+SQL> alter database open resetlogs;
+
+Database altered.
+
+SQL> select name ,open_mode from gv$database;
+
+NAME      OPEN_MODE
+--------- --------------------
+D1ADMSRV  READ WRITE
+
+SQL>
+
+
+TNS name creation : 
+
+
+[oracle@ds0008bbli redo2]$ lsnrctl status | grep -i d1admsrv
+Service "d1admsrv" has 1 instance(s).
+  Instance "d1admsrv", status READY, has 1 handler(s) for this service...
+[oracle@ds0008bbli redo2]$

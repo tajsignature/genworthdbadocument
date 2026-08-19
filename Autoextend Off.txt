@@ -1,0 +1,6 @@
+SET PAGESIZE 0
+SET FEEDBACK OFF
+SELECT 'ALTER DATABASE DATAFILE ''' || file_name || ''' AUTOEXTEND OFF;'
+FROM dba_data_files
+WHERE tablespace_name = 'CALYPSO_ODS_AUTOALLOC_D'
+  AND autoextensible = 'YES';

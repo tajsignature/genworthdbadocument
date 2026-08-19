@@ -1,0 +1,394 @@
+Upgrading Oracle APEX (Application Express) from version 21.x to 24.x involves several critical steps. Below is a comprehensive step-by-step guide, including required commands and explanations. This guide assumes:
+• You are upgrading to Oracle APEX 24.1 (latest as of mid-2025).
+• Your current version is APEX 21.x.
+• Your Oracle database version is supported by APEX 24.1 (Oracle 12.2 or higher).
+• You have sufficient privileges (SYSDBA or DBA role).
+
+################################################################################
+
+/backup/work/ords/params
+/u01/oracle/product/12.1.0/db_1/ords/standalone/standalone.properties
+######################################
+...(03:14:53) Starting validate_apex for APEX_210200
+...(03:14:55) Checking missing sys privileges
+...(03:14:55) Re-generating APEX_210200.wwv_flow_db_version
+... wwv_flow_db_version is up to date
+...(03:14:55) Checking invalid public synonyms
+...(03:14:55) Key object existence check
+...(03:14:55) Setting DBMS Registry for APEX to valid
+...(03:14:55) Exiting validate_apex
+Warning: XDB now invalid
+
+PL/SQL procedure successfully completed.
+
+#########################################################################
+1. Pre-Upgrade Preparation
+
+a. Download APEX 24.x
+
+Download the latest APEX 24.x release from Oracle:
+• https://apex.oracle.com/download/
+
+Unzip the archive:
+
+unzip apex_24.1.zip
+cd apex
+
+
+################################################################################
+
+b. Verify Current Version
+
+Login to SQL*Plus as a DBA user and run:
+
+SELECT version_no FROM apex_release;
+SELECT version FROM apex_release;
+
+Or:
+
+SELECT * FROM dba_registry WHERE comp_id = 'APEX';
+set lines 300;
+col COMP_ID for a30;
+col VERSION for a30;
+col COMP_NAME for a30;
+col STATUS for a30;
+col schema for a30;
+select COMP_ID , COMP_NAME , VERSION , STATUS , SCHEMA from dba_registry where COMP_ID ='APEX';
+
+################################################################################
+
+c. Backup Your Data
+
+Always back up your database and APEX images:
+
+-- On the database server
+expdp system/password@DB schemas=APEX_210100 directory=DATA_PUMP_DIR dumpfile=apex21_backup.dmp logfile=apex21_backup.log
+
+Also, export applications from APEX Admin or via command line if needed.
+
+################################################################################
+
+2. Stop Web Server
+
+If using Oracle REST Data Services (ORDS), stop it:
+
+# Example if using Tomcat
+systemctl stop tomcat
+# Or if using standalone ORDS
+ctrl+C or kill the process
+
+
+################################################################################
+
+3. Install APEX 24.1
+
+Login to SQL*Plus as SYS with SYSDBA:
+
+sqlplus sys@DB as sysdba
+
+a. Change to APEX Directory
+
+Navigate to where you unzipped APEX 24.1:
+
+cd /path/to/apex
+
+b. Run the Installer
+
+If you’re upgrading an existing APEX install:
+
+ CREATE TABLESPACE APEX24 DATAFILE '/u03/oradata/smrm/data/APEX24_01.dbf'  SIZE 30G;
+ /u01/oracle/apex_24.2/apex
+
+@apexins.sql APEX24 APEX24 TEMP /i/
+
+Explanation:
+• APEX24: Tablespace for APEX schema
+• APEX24: Tablespace for FLOWS_FILES
+• TEMP: Temporary tablespace
+• /i/: Virtual image directory path used by ORDS or HTTP server
+
+This script takes 15–30 minutes depending on the system.
+
+################################################################################
+
+4. Post-Installation Configuration
+
+a. Change Admin Password
+
+Run the following:
+
+@apxchpwd.sql
+
+You’ll be prompted to enter a new password for the APEX admin account (ADMIN).
+
+################################################################################
+
+b. Set Embedded PL/SQL Gateway (if used)
+
+@apex_epg_config.sql /path/to/apex
+
+Then unlock the APEX_PUBLIC_USER:
+
+ALTER USER APEX_PUBLIC_USER ACCOUNT UNLOCK;
+ALTER USER APEX_PUBLIC_USER IDENTIFIED BY new_password;
+
+If you’re using ORDS, skip this EPG step and move to ORDS configuration.
+
+################################################################################
+
+5. Configure ORDS (if applicable)
+
+a. Reconfigure ORDS for New APEX
+
+ORDS must be re-run to recognize the new APEX version.
+
+cd /path/to/ords
+ords install
+
+Or, if already configured:
+
+ords --config /path/to/ords/config/ install
+
+Follow prompts to connect to the database and APEX_PUBLIC_USER.
+
+################################################################################
+
+6. Configure Static Images
+
+If using ORDS, copy images:
+
+cp -r /path/to/apex/images/* /path/to/ords/images/
+
+Or with Tomcat:
+
+cp -r /path/to/apex/images /path/to/tomcat/webapps/i
+
+
+################################################################################
+
+7. Verify the Installation
+
+Run the following:
+
+SELECT version FROM apex_release;
+
+Also, access APEX in the browser:
+
+http://<hostname>:<port>/ords/
+
+Login with ADMIN and the password you set.
+
+################################################################################
+
+8. Clean Up (Optional)
+
+If desired, remove the old APEX schema:
+
+DROP USER APEX_210100 CASCADE;
+
+⚠️ Caution: Only do this after thoroughly validating the new installation.
+
+################################################################################
+
+9. Upgrade Applications (Optional)
+
+Open APEX, navigate to each application, and check if any components need updating.
+
+################################################################################
+
+Summary Table of Key Scripts
+
+Script Purpose
+apexins.sql Main installation/upgrade script
+apxchpwd.sql Change APEX Admin password
+apex_epg_config.sql Configure EPG (if used)
+apex_rest_config.sql Enable REST services (optional)
+
+
+################################################################################
+
+Would you like a sample script file (apex_upgrade.sh) or SQL wrapper to automate these steps?Upgrading Oracle APEX (Application Express) from version 21.x to 24.x involves several critical steps. Below is a comprehensive step-by-step guide, including required commands and explanations. This guide assumes:
+• You are upgrading to Oracle APEX 24.1 (latest as of mid-2025).
+• Your current version is APEX 21.x.
+• Your Oracle database version is supported by APEX 24.1 (Oracle 12.2 or higher).
+• You have sufficient privileges (SYSDBA or DBA role).
+
+################################################################################
+
+1. Pre-Upgrade Preparation
+
+a. Download APEX 24.x
+
+Download the latest APEX 24.x release from Oracle:
+• https://apex.oracle.com/download/
+
+Unzip the archive:
+
+unzip apex_24.1.zip
+cd apex
+
+
+################################################################################
+
+b. Verify Current Version
+
+Login to SQL*Plus as a DBA user and run:
+
+SELECT version FROM apex_release;
+
+Or:
+
+SELECT * FROM dba_registry WHERE comp_id = 'APEX';
+
+
+################################################################################
+
+c. Backup Your Data
+
+Always back up your database and APEX images:
+
+-- On the database server
+expdp system/password@DB schemas=APEX_210100 directory=DATA_PUMP_DIR dumpfile=apex21_backup.dmp logfile=apex21_backup.log
+
+Also, export applications from APEX Admin or via command line if needed.
+
+################################################################################
+
+2. Stop Web Server
+
+If using Oracle REST Data Services (ORDS), stop it:
+
+# Example if using Tomcat
+systemctl stop tomcat
+# Or if using standalone ORDS
+ctrl+C or kill the process
+
+
+################################################################################
+
+3. Install APEX 24.1
+
+Login to SQL*Plus as SYS with SYSDBA:
+
+sqlplus sys@DB as sysdba
+
+a. Change to APEX Directory
+
+Navigate to where you unzipped APEX 24.1:
+
+cd /path/to/apex
+
+b. Run the Installer
+
+If you’re upgrading an existing APEX install:
+
+@apexins.sql APEX24 APEX24 TEMP /i/
+
+Explanation:
+• APEX24: Tablespace for APEX schema
+• APEX24: Tablespace for FLOWS_FILES
+• TEMP: Temporary tablespace
+• /i/: Virtual image directory path used by ORDS or HTTP server
+
+This script takes 15–30 minutes depending on the system.
+
+################################################################################
+
+4. Post-Installation Configuration
+
+a. Change Admin Password
+
+Run the following:
+
+@apxchpwd.sql
+
+You’ll be prompted to enter a new password for the APEX admin account (ADMIN).
+
+################################################################################
+
+b. Set Embedded PL/SQL Gateway (if used)
+
+@apex_epg_config.sql /path/to/apex
+
+Then unlock the APEX_PUBLIC_USER:
+
+ALTER USER APEX_PUBLIC_USER ACCOUNT UNLOCK;
+ALTER USER APEX_PUBLIC_USER IDENTIFIED BY new_password;
+
+If you’re using ORDS, skip this EPG step and move to ORDS configuration.
+
+################################################################################
+
+5. Configure ORDS (if applicable)
+
+a. Reconfigure ORDS for New APEX
+
+ORDS must be re-run to recognize the new APEX version.
+
+cd /path/to/ords
+ords install
+
+Or, if already configured:
+
+ords --config /path/to/ords/config/ install
+
+Follow prompts to connect to the database and APEX_PUBLIC_USER.
+
+################################################################################
+
+6. Configure Static Images
+
+If using ORDS, copy images:
+
+cp -r /path/to/apex/images/* /path/to/ords/images/
+
+Or with Tomcat:
+
+cp -r /path/to/apex/images /path/to/tomcat/webapps/i
+
+
+################################################################################
+
+7. Verify the Installation
+
+Run the following:
+
+SELECT version FROM apex_release;
+
+Also, access APEX in the browser:
+
+http://<hostname>:<port>/ords/
+
+Login with ADMIN and the password you set.
+
+################################################################################
+
+8. Clean Up (Optional)
+
+If desired, remove the old APEX schema:
+
+DROP USER APEX_210100 CASCADE;
+
+⚠️ Caution: Only do this after thoroughly validating the new installation.
+
+################################################################################
+
+9. Upgrade Applications (Optional)
+
+Open APEX, navigate to each application, and check if any components need updating.
+
+################################################################################
+
+Summary Table of Key Scripts
+
+Script Purpose
+apexins.sql Main installation/upgrade script
+apxchpwd.sql Change APEX Admin password
+apex_epg_config.sql Configure EPG (if used)
+apex_rest_config.sql Enable REST services (optional)
+
+
+################################################################################
+
+Would you like a sample script file (apex_upgrade.sh) or SQL wrapper to automate these steps?
+ 

@@ -1,0 +1,5 @@
+Command to check Server rebooted timeings.
+
+Run from powershell:
+
+Get-CimInstance -ClassName Win32_OperatingSystem | Select-Object LastBootUpTime

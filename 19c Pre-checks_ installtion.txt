@@ -1,0 +1,92 @@
+    
+----------------- Create new directories
+
+
+mkdir -pv /dboracle-suc/19.0.0.0
+mkdir -pv /dboracle-suc/oraInventory19.0.0.0
+mkdir -pv /respaldo/suc_18c_rman_backup
+mkdir -pv /respaldo/upgrade
+mkdir -pv /respaldo/temp
+
+
+---------------  Unzip/Untar the Oracle Software
+
+
+unzip -o /respaldo/update19/goldenimage_19dot11/db_home_2021-07-14_04-59-42PM.zip -d /dboracle-suc/19.0.0.0/ 
+
+(19.12)
+unzip -o /respaldo/update19/db_home_2021-08-31_11-40-37PM.zip -d /dboracle-suc/19.0.0.0/
+
+cd /dboracle-suc/19.0.0.0/install/response
+vi db_install.rsp
+INVENTORY_LOCATION=/dboracle-suc/oraInventory19.0.0.0
+ORACLE_HOME=/dboracle-suc/19.0.0.0
+ORACLE_BASE=/dboracle-suc
+
+
+---------------- Create oraInst.loc file
+cat 1>/dboracle-suc/19.0.0.0/oraInst.loc <<EOF
+inventory_loc=/dboracle-suc/oraInventory19.0.0.0
+inst_group=dba
+EOF
+
+
+    
+cd /respaldo/update19
+cp autoupgrade.jar /respaldo/upgrade
+
+
+cd /respaldo/upgrade
+
+
+vi suc.cfg
+
+
+global.autoupg_log_dir=/respaldo/upgrade/logs
+sbmx1.dbname= suc
+sbmx1.sid=suc
+sbmx1.start_time=NOW
+sbmx1.source_home=/dboracle-suc/18.0.0.0
+sbmx1.target_home=/dboracle-suc/19.0.0.0
+sbmx1.log_dir=/respaldo/upgrade/logs
+sbmx1.upgrade_node=localhost
+sbmx1.target_version=19
+sbmx1.restoration=no
+sbmx1.timezone_upg=yes
+sbmx1.remove_underscore_parameters=
+
+
+
+*********************************************************************************************
+
+Último inicio de sesión:lun sep 20 06:08:43 CDT 2021en pts/1
+[prhtorac@001608srv1 ~]$ ls -ld /dboracle-suc/19.0.0.0
+drwxr-x--- 74 prhtorac dba 4096 sep 20 06:19 /dboracle-suc/19.0.0.0
+[prhtorac@001608srv1 ~]$ ls -ld /dboracle-suc/oraInventory19.0.0.0
+drwxr-x--- 2 prhtorac dba 6 sep 20 06:10 /dboracle-suc/oraInventory19.0.0.0
+[prhtorac@001608srv1 ~]$ ls -ld /respaldo/upgrade
+drwxrwxr-x 2 prhtorac dba 6 sep 20 07:10 /respaldo/upgrade
+[prhtorac@001608srv1 ~]$ ls -ld /respaldo/temp
+drwxrwxr-x 2 prhtorac dba 6 sep 20 07:10 /respaldo/temp
+[prhtorac@001608srv1 ~]$ ls -ld /respaldo/suc_18c_rman_backup
+drwxrwxr-x 2 prhtorac dba 6 sep 20 07:10 /respaldo/suc_18c_rman_backup
+[prhtorac@001608srv1 ~]$
+
+    **********************Commands to create directory as root
+mkdir -pv /dboracle-suc/19.0.0.0
+mkdir -pv /dboracle-suc/oraInventory19.0.0.0
+mkdir -pv /respaldo/upgrade
+mkdir -pv /respaldo/temp
+mkdir -pv /respaldo/suc_18c_rman_backup
+
+chown -R prhtorac:dba /respaldo/upgrade
+chmod -R 775 /respaldo/upgrade
+chown -R prhtorac:dba /respaldo/temp
+chmod -R 775 /respaldo/temp
+chown -R prhtorac:dba /respaldo/suc_18c_rman_backup
+chmod -R 775 /respaldo/suc_18c_rman_backup
+(1 liked)
+
+
+
+

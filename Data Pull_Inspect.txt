@@ -1,0 +1,141 @@
+(function() {
+    let rows = document.querySelectorAll('.x-grid3-row');
+    let cleanData = [];
+
+    rows.forEach(row => {
+        let dbCell = row.querySelector('.x-grid3-col-0');
+        let granteeCell = row.querySelector('.x-grid3-col-1');
+        
+        if (dbCell && granteeCell) {
+            let db = dbCell.innerText.trim();
+            let grantee = granteeCell.innerText.trim();
+            
+            if (db && db !== "database_name") {
+                cleanData.push({
+                    "Database Name": db,
+                    "Grantee": grantee
+                });
+            }
+        }
+    });
+
+    console.clear();
+    console.table(cleanData);
+})();
+
+
+#################################################################
+
+(function() {
+    // 1. Automatically find all column headers currently on the screen
+    let headerElements = document.querySelectorAll('.x-grid3-hd-inner');
+    if (headerElements.length === 0) {
+        console.error("No active data table found on the screen. Make sure the grid is visible.");
+        return;
+    }
+
+    // Get the clean text names of the first two columns dynamically
+    let headers = Array.from(headerElements)
+        .map(h => h.innerText.trim())
+        .filter(text => text !== ""); // Remove empty/spacer columns
+
+    let col1Name = headers[0] || "Column 1";
+    let col2Name = headers[1] || "Column 2";
+
+    // 2. Locate the active grid rows
+    let rows = document.querySelectorAll('.x-grid3-row');
+    let cleanData = [];
+
+    rows.forEach(row => {
+        let cells = row.querySelectorAll('.x-grid3-cell-inner');
+        
+        // Ensure the row has at least 2 columns of data
+        if (cells.length >= 2) {
+            let val1 = cells[0].innerText.trim();
+            let val2 = cells[1].innerText.trim();
+            
+            // Filter out any accidental header rows repeating in the DOM
+            if (val1 && val1 !== col1Name) {
+                let rowData = {};
+                rowData[col1Name] = val1;
+                rowData[col2Name] = val2;
+                cleanData.push(rowData);
+            }
+        }
+    });
+
+    // 3. Clear clutter and output the results beautifully
+    console.clear();
+    console.log(`%c automatically exported: ${col1Name} & ${col2Name}`, "color: #00fa9a; font-weight: bold;");
+    console.table(cleanData);
+})();
+
+
+#############################################################################
+
+(function() {
+    // 1. Locate the active rows on your screen
+    let gridRows = document.querySelectorAll('.x-grid3-row');
+    if (!gridRows.length) {
+        console.error("Extraction Status: Could not find any active table rows. Make sure the tab data is fully loaded.");
+        return;
+    }
+
+    // 2. Find the EXACT parent grid structure for these specific rows
+    // This stops the script from pulling headers from hidden/inactive tabs
+    let activeGridMain = gridRows[0].closest('.x-grid3');
+    let title1 = "Column 1";
+    let title2 = "Column 2";
+    let class1 = "";
+    let class2 = "";
+
+    if (activeGridMain) {
+        let gridHead = activeGridMain.querySelector('.x-grid3-header');
+        if (gridHead) {
+            let headers = gridHead.querySelectorAll('td[class*="x-grid3-hd"]');
+            let foundPairs = [];
+            
+            headers.forEach(hd => {
+                let text = hd.innerText.trim();
+                let match = hd.className.match(/x-grid3-hd(-|_)([^ \t\r\n\v\f]+)/);
+                if (match && text && !hd.className.includes('checker')) {
+                    foundPairs.push({
+                        className: 'x-grid3-td-' + match[2],
+                        title: text
+                    });
+                }
+            });
+
+            // Bind explicitly to the first two valid data columns discovered in this exact grid
+            if (foundPairs.length >= 1) { class1 = foundPairs[0].className; title1 = foundPairs[0].title; }
+            if (foundPairs.length >= 2) { class2 = foundPairs[1].className; title2 = foundPairs[1].title; }
+        }
+    }
+
+    // Fallback selectors if the header wrapper is completely obscured
+    if (!class1) class1 = 'x-grid3-col-0';
+    if (!class2) class2 = 'x-grid3-col-1';
+
+    let csvOutput = [`"${title1}","${title2}"`];
+
+    // 3. Extract the data using the locked-in structural alignments
+    gridRows.forEach(row => {
+        let cell1 = row.querySelector('.' + class1);
+        let cell2 = row.querySelector('.' + class2);
+        
+        let val1 = cell1 ? cell1.innerText.trim() : "";
+        let val2 = cell2 ? cell2.innerText.trim() : "";
+
+        if (val1 || val2) {
+            // Clean up text properties so nested quotes don't split your columns in Excel
+            csvOutput.push(`"${val1.replace(/"/g, '""')}"` + "," + `"${val2.replace(/"/g, '""')}"`);
+        }
+    });
+
+    // 4. Output a clean, continuous copyable text block
+    console.clear();
+    console.log(`%c Strict Tab Isolation Completed: Bound to [${title1}] & [${title2}] (${gridRows.length} rows verified)`, "color: #00fa9a; font-weight: bold;");
+    console.log("--- START OF CLEAN DATA EXPORT ---");
+    console.log(csvOutput.join('\n'));
+    console.log("--- END OF CLEAN DATA EXPORT ---");
+})();

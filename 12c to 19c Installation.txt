@@ -1,0 +1,139 @@
+
+
+1.Check the path of the software location.
+
+2.df -h /dboracle-****---check space minimum 20 GB 
+
+3.Make necessary directory.
+
+ls -ld /dboracle-ocmxcfrp/19.0.0.0
+ls -ld /dboracle-ocmxcfrp/oraInventory19.0.0.0
+
+
+
+mkdir -pv /dboracle-ocmxcfrp/19.0.0.0
+mkdir -pv /dboracle-ocmxcfrp/oraInventory19.0.0.0
+mkdir -pv /dbbkup01-ocmxcfrp/ocmxcfrp_18c_rman_backup
+mkdir -pv /dbbkup01-ocmxcfrp/upgrade
+mkdir -pv /dbbkup01-ocmxcfrp/temp
+
+
+4.unzip the softwareto oracle directory (19.11)
+unzip -o /dbbkup01-ocmxcfrp/update19/goldenimage_19dot11/db_home_2021-07-14_04-59-42PM.zip -d /dboracle-ocmxcfrp/19.0.0.0/
+
+(19.12)
+unzip -o /dbbkup01-ocmxcfrp/update19/db_home_2021-08-31_11-40-37PM.zip -d /dboracle-ocmxcfrp/19.0.0.0/
+
+5.Edit response file.
+cd /dboracle-ocmxcfrp/19.0.0.0/install/response
+vi db_install.rsp
+INVENTORY_LOCATION=/dboracle-ocmxcfrp/oraInventory19.0.0.0
+ORACLE_HOME=/dboracle-ocmxcfrp/19.0.0.0
+ORACLE_BASE=/dboracle-ocmxcfrp
+
+6. Create oraInst.loc file
+cat 1>/dboracle-ocmxcfrp/19.0.0.0/oraInst.loc <<EOF
+inventory_loc=/dboracle-ocmxcfrp/oraInventory19.0.0.0
+inst_group=dba
+EOF
+
+7.Set the environment with below commands replace SID names
+
+export TMP=/dbbkup01-ocmxcfrp/temp
+export TMPDIR=/dbbkup01-ocmxcfrp/temp
+export ORA_INVENTORY=/dboracle-ocmxcfrp/oraInventory19.0.0.0
+export ORACLE_UNQNAME=
+export ORACLE_BASE=/dboracle-ocmxcfrp
+export ORACLE_HOME=/dboracle-ocmxcfrp/19.0.0.0
+export ORACLE_SID=
+export TNS_ADMIN=/dboracle-ocmxcfrp/19.0.0.0/network/admin
+export LD_LIBRARY_PATH=/dboracle-ocmxcfrp/19.0.0.0/lib
+export PATH=/usr/local/bin:/bin:/usr/bin:/usr/local/sbin:/usr/sbin:/dboracle-ocmxcfrp/19.0.0.0/bin:/dboracle-ocmxcfrp/19.0.0.0/OPatch:/bin
+
+
+
+8.Validate the environment variables
+env | grep ORA
+env | grep TMP
+
+9.Binary installation. ( Take screenshot)
+cd /dboracle-ocmxcfrp/19.0.0.0/
+
+nohup ./runInstaller  -silent -responseFile /dboracle-ocmxcfrp/19.0.0.0/install/response/db_install.rsp &
+
+
+ execute root scripts as root user after the completion of above command execution, make sure the above command is ocmxcfrpcessfull by checking installation logs.
+ 
+/dboracle-ocmxcfrp/oraInventory19.0.0.0/orainstRoot.sh
+/dboracle-ocmxcfrp/19.0.0.0/root.sh
+
+ 
+10.Check the installation logs ( Take screenshot)
+
+11. Set the environment
+
+
+export TMP=/dbbkup01-ocmxcfrp/temp
+export TMPDIR=/dbbkup01-ocmxcfrp/temp
+export ORA_INVENTORY=/dboracle-ocmxcfrp/oraInventory19.0.0.0
+export ORACLE_UNQNAME=
+export ORACLE_BASE=/dboracle-ocmxcfrp/
+export ORACLE_HOME=/dboracle-ocmxcfrp/19.0.0.0
+export ORACLE_SID=ocmxcfrp
+export TNS_ADMIN=/dboracle-ocmxcfrp/19.0.0.0/network/admin
+export LD_LIBRARY_PATH=/dboracle-ocmxcfrp/19.0.0.0/lib
+export PATH=/usr/local/bin:/bin:/usr/bin:/usr/local/sbin:/usr/sbin:/dboracle-ocmxcfrp/19.0.0.0/bin:/dboracle-ocmxcfrp/19.0.0.0/OPatch:/bin
+
+hostname
+date
+which opatch
+opatch version
+opatch lspatches
+echo $ORACLE_HOME
+$ORACLE_HOME/jdk/bin/java -version
+$ORACLE_HOME/OPatch/jre/bin/java -version
+which sqlplus
+sqlplus /nolog
+
+12.Check patch , jre and jdk details ( Take screenshot evidence)
+
+13. Create config file .cfg for autoupgrade.
+
+exit
+
+
+vi ocmxcfrp.cfg
+
+global.autoupg_log_dir=/dbbkup01-ocmxcfrp/upgrade/logs
+sbmx1.dbname=ocmxcfrp
+sbmx1.sid=ocmxcfrp
+sbmx1.start_time=NOW
+sbmx1.source_home=/dboracle-ocmxcfrp/18.0.0.0
+sbmx1.target_home=/dboracle-ocmxcfrp/19.0.0.0
+sbmx1.log_dir=/dbbkup01-ocmxcfrp/upgrade/logs
+sbmx1.upgrade_node=localhost
+sbmx1.target_version=19
+sbmx1.restoration=no
+sbmx1.timezone_upg=yes
+sbmx1.remove_underscore_parameters=
+
+14.Relogin to prhtorac user to set the 18c environment and run Analyze autoupgrade with below command.
+
+cd /dbbkup01-ocmxcfrp/upgrade
+/dboracle-ocmxcfrp/12.1.0.2/jdk/jre/bin/java -jar autoupgrade.jar -config ocmxcfrp.cfg -mode analyze
+
+
+$ORACLE_HOME/jdk/bin/java -jar autoupgrade.jar -config ocmxcfrp.cfg -mode analyze
+
+
+
+**********************************************************************************************
+**********************************************************************************************
+**********************************************************************************************
+**********************************************************************************************
+**********************************************************************************************
+**********************************************************************************************
+**********************************************************************************************
+
+set lines 400
+SELECT DATABASE_ROLE, DB_UNIQUE_NAME INSTANCE, OPEN_MODE, PROTECTION_MODE, PROTECTION_LEVEL, SWITCHOVER_STATUS FROM V$DATABASE;

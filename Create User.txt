@@ -1,0 +1,41 @@
+ap0284alli----Universal server.
+
+create user "creditrisk_rw" with encrypted password 'dKh_99mkHaa';
+grant all privileges on database invappsprod to "creditrisk_rw";----this should be given on requirement.
+
+#############################################################################################################
+
+Granting CONNECT privilege:
+This allows the user to connect to the database.
+
+GRANT CONNECT ON DATABASE invappsprod TO "creditrisk_rw";
+
+#############################################################################################################
+Metadata access:
+
+GRANT USAGE, SELECT ON ALL TABLES IN SCHEMA public TO "creditrisk_rw";
+
+#############################################################################################################
+to check roles:
+
+SELECT rolname FROM pg_roles;
+
+###########################################################################################
+
+Drop User:
+
+REVOKE ALL PRIVILEGES ON DATABASE invappsprod FROM creditrisk_rw;
+
+SELECT 
+  table_schema,
+  table_name,
+  table_owner
+FROM 
+  information_schema.tables
+WHERE 
+  table_owner = 'creditrisk_rw';
+  
+  DROP ROLE creditrisk_rw;
+  
+  #########################################################################################
+  

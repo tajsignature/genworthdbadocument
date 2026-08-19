@@ -1,0 +1,25 @@
+[/dbbkup01-otmxgcu1/19c_golden_image]
+13:40:48 prhtorac@dbgcuilo21mxr01$ /dboracle-otmxgcu1/19.0.0.0/runInstaller -createGoldImage -destinationLocation /dbbkup01-otmxgcu1/19c_golden_image -silent
+Launching Oracle Database Setup Wizard...
+
+ 
+
+
+Successfully Setup Software.
+Gold Image location: /dbbkup01-otmxgcu1/19c_golden_image/db_home_2021-06-29_01-42-34PM.zip
+
+***********************************
+
+Golden Image creation
+1.	Create the directory for building the golden image
+su - <oracle user>
+cd /dbbkup01- otmxgcu1
+mkdir 19c_golden_image
+2.	Run the golden image creation command (This will take 5-10 minutes time).
+
+/dboracle- otmxgcu1/19.0.0.0/runInstaller -createGoldImage -destinationLocation /dbbkup01- otmxgcu1/19c_golden_image -silent
+
+
+ 
+
+ 

@@ -1,0 +1,93 @@
+SQL> set lines 499
+SELECT DATABASE_ROLE, DB_UNIQUE_NAME INSTANCE, OPEN_MODE, PROTECTION_MODE, PROTECTION_LEVEL, SWITCHOVER_STATUS FROM V$DATABASE;SQL>
+
+DATABASE_ROLE    INSTANCE                       OPEN_MODE            PROTECTION_MODE      PROTECTION_LEVEL     SWITCHOVER_STATUS
+---------------- ------------------------------ -------------------- -------------------- -------------------- --------------------
+PRIMARY          t7bpm                          READ WRITE           MAXIMUM PERFORMANCE  MAXIMUM PERFORMANCE  NOT ALLOWED
+
+
+SQL>  archive log list
+Database log mode              Archive Mode
+Automatic archival             Enabled
+Archive destination            /arch/t7bpm
+Oldest online log sequence     173300
+Next log sequence to archive   173302
+Current log sequence           173302
+
+
+SQL> show parameter log_archive_dest_1
+
+NAME                                 TYPE        VALUE
+------------------------------------ ----------- ------------------------------
+log_archive_dest_1                   string      LOCATION=/arch/t7bpm
+
+
+SQL> ALTER SYSTEM SET log_archive_dest_1='location=/arch/t5bpm/t7bpm' scope=both;
+
+System altered.
+
+SQL> show parameter log_archive_dest_1
+
+NAME                                 TYPE        VALUE
+------------------------------------ ----------- ------------------------------
+log_archive_dest_1                   string      location=/arch/t5bpm/t7bpm
+log_archive_dest_10                  string
+
+
+SQL>
+SQL> archive log list;
+Database log mode              Archive Mode
+Automatic archival             Enabled
+Archive destination            /arch/t5bpm/t7bpm
+Oldest online log sequence     173310
+Next log sequence to archive   173312
+Current log sequence           173312
+SQL> alter system switch logfile;
+
+System altered.
+
+SQL> /
+
+[oracle@dd0016alli t7bpm]$ ls -ltr
+total 3326892
+drwxr-xr-x. 2 oracle dba      4096 Oct 31 06:42 FRA
+-rw-r-----. 1 oracle dba 448228352 Oct 31 06:45 t7bpm_1_173311_1143312613.arc
+-rw-r-----. 1 oracle dba 474705408 Oct 31 06:46 t7bpm_1_173312_1143312613.arc
+-rw-r-----. 1 oracle dba 444919808 Oct 31 06:47 t7bpm_1_173313_1143312613.arc
+-rw-r-----. 1 oracle dba 473480704 Oct 31 06:48 t7bpm_1_173314_1143312613.arc
+-rw-r-----. 1 oracle dba 447780352 Oct 31 06:49 t7bpm_1_173315_1143312613.arc
+-rw-r-----. 1 oracle dba 445975040 Oct 31 06:50 t7bpm_1_173316_1143312613.arc
+-rw-r-----. 1 oracle dba 184825856 Oct 31 06:50 t7bpm_1_173317_1143312613.arc
+-rw-r-----. 1 oracle dba  26868736 Oct 31 06:50 t7bpm_1_173318_1143312613.arc
+-rw-r-----. 1 oracle dba 446552064 Oct 31 06:51 t7bpm_1_173319_1143312613.arc
+[oracle@dd0016alli t7bpm]$
+
+
+
+####################################################################################
+
+SQL> show parameter db_recovery_file_dest
+
+NAME                                 TYPE        VALUE
+------------------------------------ ----------- ------------------------------
+db_recovery_file_dest                string      /arch/t7bpm
+db_recovery_file_dest_size           big integer 800G
+SQL> alter system set db_recovery_file_dest_size=1500g scope=both;
+
+
+
+
+SQL> !mkdir -pv /arch/t5bpm/t7bpm/FRA
+mkdir: created directory '/arch/t5bpm/t7bpm/FRA'
+
+SQL> alter system set db_recovery_file_dest='/arch/t5bpm/t7bpm/FRA' scope=both;
+
+
+
+SQL>  show parameter db_recovery_file_dest
+
+NAME                                 TYPE        VALUE
+------------------------------------ ----------- ------------------------------
+db_recovery_file_dest                string      /arch/t5bpm/t7bpm/FRA
+db_recovery_file_dest_size           big integer 1500G
+SQL>

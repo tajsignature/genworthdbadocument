@@ -1,0 +1,163 @@
+
+Step 1:Source Backup
+
+backup as compressed backup set database format '/backup/smrt_backup9aug25/database_%d_%u_%s';
+backup as compressed backup set archivelog all format '/backup/smrt_backup9aug25/arch_%d_%u_%s';
+backup as compressed backup set current controlfile format '/backup/smrt_backup9aug25/Control_%d_%u_%s';
+
+cat rmanbackup.sh
+
+ORACLE_BASE=/u01/oracle
+ORACLE_HOME=/u01/oracle/product/19.3.0/db_1
+BACKUP_LOG_PATH=/backup/smrt_backup9aug25
+export ORACLE_BASE
+export ORACLE_HOME
+export ORACLE_SID=smrt
+export BACKUP_LOG_PATH
+LOG_FILE=${BACKUP_LOG_PATH}/BACKUP_db.log
+$ORACLE_HOME/bin/rman msglog=${LOG_FILE} <<EOF
+connect target /
+run {
+allocate channel a1 type disk;
+allocate channel a2 type disk;
+allocate channel a3 type disk;
+allocate channel a4 type disk;
+allocate channel a5 type disk;
+allocate channel a6 type disk;
+allocate channel a7 type disk;
+allocate channel a8 type disk;
+allocate channel a9 type disk;
+backup database format '/backup/smrt_backup9aug25/database_%d_%u_%s';
+release channel a1;
+release channel a2;
+release channel a3;
+release channel a4;
+release channel a5;
+release channel a6;
+release channel a7;
+release channel a8;
+release channel a9;
+}
+sql 'alter system archive log current';
+run {
+allocate channel a1 type disk;
+allocate channel a2 type disk;
+allocate channel a3 type disk;
+allocate channel a4 type disk;
+allocate channel a5 type disk;
+allocate channel a6 type disk;
+allocate channel a7 type disk;
+allocate channel a8 type disk;
+allocate channel a9 type disk;
+backup archivelog all format '/backup/smrt_backup9aug25/arch_%d_%u_%s';
+release channel a1;
+release channel a2;
+release channel a3;
+release channel a4;
+release channel a5;
+release channel a6;
+release channel a7;
+release channel a8;
+release channel a9;
+}
+run {
+allocate channel c1 type disk;
+backup current controlfile format '/backup/smrt_backup9aug25/Control_%d_%u_%s';
+release channel c1;
+}
+exit;
+EOF
+
+
+nohup ./rmanbackup.sh &
+
+SET LINESIZE 200
+COL STATUS FOR A10
+COL PROGRESS FOR 999.99
+SELECT
+   ROUND(SUM(SOFAR) / SUM(TOTALWORK) * 100, 2) AS progress
+FROM
+   V$SESSION_LONGOPS
+WHERE
+   OPNAME LIKE 'RMAN%'
+   AND TOTALWORK > 0
+   AND SOFAR <= TOTALWORK;
+
+######################################################################################################
+
+Step 2 :Create required Directories (example)
+
+mkdir -p /backup/smrt_backup9aug25/p1xpcln_clone/adump
+mkdir -p /backup/smrt_backup9aug25/p1xpcln_clone/data
+mkdir -p /backup/smrt_backup9aug25/p1xpcln_clone/temp
+mkdir -p /backup/smrt_backup9aug25/p1xpcln_clone/FRA
+mkdir -p /backup/smrt_backup9aug25/p1xpcln_clone/archive
+mkdir -p /backup/smrt_backup9aug25/p1xpcln_clone/redo
+###########################################################################################################################
+Step 3:Add below 2 parameters.Copy source pfile & add clone db details in pfile.
+
+select name from v$datafile;
+replace all source name with clone db name.
+
+SELECT member
+FROM v$logfile
+ORDER BY group#, member;
+
+*.db_file_name_convert='/u09/oradata/p1xprawx/data','/backup/RITM0684506/p1xpcln/data','/u09/oradata/p1xprawx/temp','/backup/RITM0684506/p1xpcln/data'
+*.log_file_name_convert='/u15/oradata/redo1/p1xprawx','/backup/RITM0684506/p1xpcln/redo','/u16/oradata/redo2/p1xprawx','/backup/RITM0684506/p1xpcln/redo'
+
+col member format a50
+select GROUP#,TYPE,MEMBER from v$logfile;
+
+/kdump/p1cmdb_restore/p1cmdb_database/data
+/kdump/p1cmdb_restore/p1cmdb_database/control
+/kdump/p1cmdb_restore/p1cmdb_database/arch
+/kdump/p1cmdb_restore/p1cmdb_database/redo
+/kdump/p1cmdb_restore/p1cmdb_database/dest
+
+###########################################################################################################################
+
+Step 4:Startup nomount;
+
+SQL> startup nomount pfile='/backup/smrt_backup9aug25/initp1xpcln.ora';
+ORACLE instance started.
+
+Total System Global Area 1235959808 bytes
+Fixed Size                  2252784 bytes
+Variable Size             872415248 bytes
+Database Buffers          352321536 bytes
+Redo Buffers                8970240 bytes
+SQL>
+SQL> create spfile from pfile='/backup/smrt_backup9aug25/initp1xpcln.ora';
+
+shut immediate;
+startup nomount;
+###########################################################################################################################
+Step 5 :run dplicate
+
+ cat clone_p1xpcln_db.sh
+ORACLE_BASE=/u01/oracle
+ORACLE_HOME=/u01/oracle/product/19.3.0/db_1
+BACKUP_LOG_PATH=/backup/smrt_backup9aug25/rman_source_backup
+export ORACLE_BASE
+export ORACLE_HOME
+export ORACLE_SID=p1xpcln
+export BACKUP_LOG_PATH
+LOG_FILE=${BACKUP_LOG_PATH}/clone_p1xpcln_db.log
+/u01/oracle/product/19.3.0/db_1/bin/rman msglog=${LOG_FILE} <<EOF
+connect auxiliary /
+run {
+allocate auxiliary channel t1 type disk;
+allocate auxiliary channel t2 type disk;
+allocate auxiliary channel t3 type disk;
+allocate auxiliary channel t4 type disk;
+allocate auxiliary channel t5 type disk;
+allocate auxiliary channel t6 type disk;
+allocate auxiliary channel t7 type disk;
+allocate auxiliary channel t8 type disk;
+allocate auxiliary channel t9 type disk;
+
+duplicate target database to p1xpcln backup location '/backup/smrt_backup9aug25/rman_source_backup';
+}
+exit
+EOF

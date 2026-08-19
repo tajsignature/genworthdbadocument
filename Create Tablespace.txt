@@ -1,0 +1,1 @@
+CREATE TABLESPACE users_tbs DATAFILE '/u01/app/oracle/oradata/mydb/users01.dbf' SIZE 100M

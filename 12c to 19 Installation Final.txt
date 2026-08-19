@@ -1,0 +1,149 @@
+------------ Required directory verification and creation ------------------
+
+
+
+mkdir -pv /dboracle-oemxgts1/19.0.0.0
+mkdir -pv /dboracle-oemxgts1/oraInventory19.0.0.0
+mkdir -pv /dbbkup01-oemxgts1/software_19c/upgrade
+mkdir -pv /dbbkup01-oemxgts1/software_19c/temp
+mkdir -pv /dbbkup01-oemxgts1/oemxgts1_12c_rman_backup
+
+
+ls -ld /dboracle-oemxgts1/19.0.0.0
+ls -ld /dboracle-oemxgts1/oraInventory19.0.0.0
+ls -ld /dbbkup01-oemxgts1/software_19c/upgrade
+ls -ld /dbbkup01-oemxgts1/software_19c/temp
+ls -ld /dbbkup01-oemxgts1/oemxgts1_12c_rman_backup
+
+---------------  Unzip/Untar the Oracle Software  --------------------------
+
+nohup unzip -o /dbdata01-oemxgts1/db_home_2021-08-31_11-40-37PM.zip -d /dboracle-oemxgts1/19.0.0.0/  &
+
+vi /dboracle-oemxgts1/19.0.0.0/install/response/db_install.rsp
+
+INVENTORY_LOCATION=/dboracle-oemxgts1/oraInventory19.0.0.0
+ORACLE_HOME=/dboracle-oemxgts1/19.0.0.0
+ORACLE_BASE=/dboracle-oemxgts1
+
+---------------- Create oraInst.loc file   --------------------------
+cat 1>/dboracle-oemxgts1/19.0.0.0/oraInst.loc <<EOF
+inventory_loc=/dboracle-oemxgts1/oraInventory19.0.0.0
+inst_group=dba
+EOF
+
+
+
+-----------------Set Enviornment for 19c and run installer------------
+export ORA_INVENTORY=/dboracle-oemxgts1/oraInventory19.0.0.0
+export ORACLE_UNQNAME=
+export ORACLE_BASE=/dboracle-oemxgts1
+export ORACLE_HOME=/dboracle-oemxgts1/19.0.0.0
+export ORACLE_SID=
+export TNS_ADMIN=/dboracle-oemxgts1/19.0.0.0/network/admin
+export LD_LIBRARY_PATH=/dboracle-oemxgts1/19.0.0.0/lib
+export PATH=/usr/local/bin:/bin:/usr/bin:/usr/local/sbin:/usr/sbin:/dboracle-oemxgts1/19.0.0.0/bin:/dboracle-oemxgts1/19.0.0.0/OPatch:/bin
+export TMP=/dbbkup01-oemxgts1/software_19c/temp
+export TMPDIR=/dbbkup01-oemxgts1/software_19c/temp
+
+cd /dboracle-oemxgts1/19.0.0.0/
+nohup ./runInstaller  -silent -responseFile /dboracle-oemxgts1/19.0.0.0/install/response/db_install.rsp &
+
+----------- Execute root scripts   --------------------------
+
+# /dboracle-oemxgts1/oraInventory19.0.0.0/orainstRoot.sh
+# /dboracle-oemxgts1/19.0.0.0/root.sh
+
+
+
+  -------------------------- JDK Update   --------------------------
+
+tar -zxvf /dbbkup01-oemxgts1/software_19c/jdk-8u301-linux-x64.tar.gz -C /dboracle-oemxgts1/19.0.0.0/;
+cd /dboracle-oemxgts1/19.0.0.0
+mv jdk jdk_bkp
+mv jdk1.8.0_301 jdk
+
+  --------------------------Opatch Update ( This step required if we are using the base binary)   --------------------------
+
+mv /dboracle-oemxgts1/19.0.0.0/OPatch /dboracle-oemxgts1/19.0.0.0/OPatch_BKP
+unzip -o /dbbkup01-oemxgts1/software_19c/p6880880_210000_Linux-x86-64.zip -d /dboracle-oemxgts1/19.0.0.0/
+
+--------------------------jre update for Opatch   --------------------------
+
+mv /dboracle-oemxgts1/19.0.0.0/OPatch/jre /dboracle-oemxgts1/19.0.0.0/OPatch/jre_bkp
+cp -R /dboracle-oemxgts1/19.0.0.0/jdk/jre /dboracle-oemxgts1/19.0.0.0/OPatch
+
+-------------------------- 19.12 Patch Apply:   --------------------------
+
+cd /dbbkup01-oemxgts1/software_19c/
+unzip p32904851_190000_Linux-x86-64.zip
+
+export ORA_INVENTORY=/dboracle-oemxgts1/oraInventory19.0.0.0
+export ORACLE_UNQNAME=
+export ORACLE_BASE=/dboracle-oemxgts1
+export ORACLE_HOME=/dboracle-oemxgts1/19.0.0.0
+export ORACLE_SID=
+export TNS_ADMIN=/dboracle-oemxgts1/19.0.0.0/network/admin
+export LD_LIBRARY_PATH=/dboracle-oemxgts1/19.0.0.0/lib
+export PATH=/usr/local/bin:/bin:/usr/bin:/usr/local/sbin:/usr/sbin:/dboracle-oemxgts1/19.0.0.0/bin:/dboracle-oemxgts1/19.0.0.0/OPatch:/bin
+export TMP=/dbbkup01-oemxgts1/software_19c/temp
+export TMPDIR=/dbbkup01-oemxgts1/software_19c/temp
+
+env | grep ORA
+env | grep TMP
+
+$ORACLE_HOME/OPatch/opatch prereq CheckConflictAgainstOHWithDetail -phBaseDir /dbbkup01-oemxgts1/software_19c/32904851
+cd /dbbkup01-oemxgts1/software_19c/32904851
+$ORACLE_HOME/OPatch/opatch apply
+
+exit
+
+-------------------------- Evidences:   --------------------------
+
+su - prhtorac
+
+export ORA_INVENTORY=/dboracle-oemxgts1/oraInventory19.0.0.0
+export ORACLE_UNQNAME=
+export ORACLE_BASE=/dboracle-oemxgts1
+export ORACLE_HOME=/dboracle-oemxgts1/19.0.0.0
+export ORACLE_SID=
+export TNS_ADMIN=/dboracle-oemxgts1/19.0.0.0/network/admin
+export LD_LIBRARY_PATH=/dboracle-oemxgts1/19.0.0.0/lib
+export PATH=/usr/local/bin:/bin:/usr/bin:/usr/local/sbin:/usr/sbin:/dboracle-oemxgts1/19.0.0.0/bin:/dboracle-oemxgts1/19.0.0.0/OPatch:/bin
+export TMP=/dbbkup01-oemxgts1/software_19c/temp
+export TMPDIR=/dbbkup01-oemxgts1/software_19c/temp
+
+date
+hostname
+$ORACLE_HOME/jdk/bin/java -version
+$ORACLE_HOME/OPatch/jre/bin/java -version
+which opatch
+opatch version
+opatch lspatches
+which sqlplus 
+sqlplus /nolog
+
+-------------------------------------------------------------
+
+vi oemxgts1.cfg
+
+global.autoupg_log_dir=/dbbkup01-oemxgts1/software_19c/upgrade/logs
+sbmx1.dbname=oemxgts1
+sbmx1.sid=oemxgts1
+sbmx1.start_time=NOW
+sbmx1.source_home=/dboracle-oemxgts1/12.1.0.2
+sbmx1.target_home=/dboracle-oemxgts1/19.0.0.0
+sbmx1.log_dir=/dbbkup01-oemxgts1/software_19c/upgrade/logs
+sbmx1.upgrade_node=localhost
+sbmx1.target_version=19
+sbmx1.restoration=no
+sbmx1.timezone_upg=yes
+sbmx1.remove_underscore_parameters=
+
+env | grep ORA
+env | grep TMP
+
+/dboracle-oemxgts1/12.2.0.1/jdk/jre/bin/java -jar autoupgrade.jar -config oemxgts1.cfg -mode analyze
+
+------------------------------Create Golden Copy--------------
+
+/dboracle-oemxgts1/12.2.0.1/runInstaller -createGoldImage -destinationLocation /dbbkup01-oemxgts1/software_19c/ -silent

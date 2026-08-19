@@ -1,0 +1,30 @@
+
+SQL> select username from dba_users where username like '%APEX%';
+
+USERNAME
+--------------------------------------------------------------------------------
+APEX_PUBLIC_USER
+APEX_030200
+APEX_040200
+
+SQL>
+select count(*) from APEX_040200.WWV_FLOWS where id = 4000;
+
+
+SQL> select count(*) from APEX_040200.WWV_FLOWS where id = 4000;
+
+  COUNT(*)
+----------
+         1
+
+SQL>
+
+
+
+@apexins.sql SYSAUX SYSAUX TEMP /i/
+
+
+
+SQL> @apxremov.sql
+SQL> drop PUBLIC SYNONYM APEX_SPATIAL;
+SQL> drop PUBLIC SYNONYM APEX_PKG_APP_INSTALL_LOG;

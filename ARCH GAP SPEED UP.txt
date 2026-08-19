@@ -1,0 +1,18 @@
+
+SQL> ALTER SYSTEM SET RECOVERY_PARALLELISM=16 SCOPE=BOTH;
+
+System altered.
+
+SQL> show parameter RECOVERY_PARALLELISM
+
+NAME                                 TYPE        VALUE
+------------------------------------ ----------- ------------------------------
+recovery_parallelism                 integer     16
+SQL>
+
+
+SELECT sid, event, wait_class, seconds_in_wait 
+FROM v$session_wait 
+WHERE sid IN (SELECT sid FROM v$session WHERE program LIKE '%(PR%')
+AND wait_class <> 'Idle'
+ORDER BY seconds_in_wait DESC;

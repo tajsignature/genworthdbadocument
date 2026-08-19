@@ -1,0 +1,19 @@
+T1CLFDW:
+
+export PATH="$PATH:/u01/oracle/ords25/bin"
+export JAVA_HOME="/usr/lib/jvm/jre-17-openjdk-17.0.16.0.8-2.el8.x86_64"
+export PATH="$JAVA_HOME/bin:$PATH"
+
+ nohup /u01/oracle/ords25/bin/ords --config /u01/oracle/ords25/config serve --port 8081 > ords_standalone.log 2>&1 &
+
+
+M1CLFDW:
+
+
+export PATH="$PATH:/u01/oracle/ords25/bin"
+export JAVA_HOME="/usr/lib/jvm/jre-17-openjdk-17.0.16.0.8-2.el8.x86_64"
+export PATH="$JAVA_HOME/bin:$PATH"
+
+ nohup /u01/oracle/ords25/bin/ords --config /u01/oracle/ords25/config serve --port 8081 > ords_standalone.log 2>&1 &
+
+http://ds0141alyn.genworth.net:8081/ords/f?p=4550

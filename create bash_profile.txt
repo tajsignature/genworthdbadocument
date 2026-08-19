@@ -1,0 +1,21 @@
+cat << 'EOF' >> ~/.bash_profile
+
+# Complete Oracle Client Environment Setup
+export ORACLE_HOME=/apps/oracle/product/19.0.0/client_1/product/19.0.0/client_1
+export TNS_ADMIN=$ORACLE_HOME/network/admin
+export LD_LIBRARY_PATH=$ORACLE_HOME/lib:/usr/lib
+export PATH=$ORACLE_HOME/bin:$PATH
+export ORACLE_SID=p1filshr
+EOF
+
+
+
+
+Step 2:
+
+source ~/.bash_profile
+
+
+
+
+echo $ORACLE_HOME

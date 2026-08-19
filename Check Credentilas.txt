@@ -1,0 +1,11 @@
+OGG (http://dp0016abli.genworth.net:9001 GNW_Deployment) 7> INFO CREDENTIALSTORE DOMAIN OracleGoldenGate
+
+Default domain: OracleGoldenGate
+
+  Alias: ogg_dr
+  Userid: gnw_oggadmin@DP0016ABLI.GENWORTH.NET:1521/P1FDS_STDBY
+
+  Alias: P1FDS_DR
+  Userid: gnw_soul_stg@10.29.100.60:1521/P1FDS
+
+OGG (http://dp0016abli.genworth.net:9001 GNW_Deployment) 8>

@@ -1,0 +1,55 @@
+
+***********  Database Exports/Imports *********** 
+
+
+Full Database Export :
+
+expdp system/manager full=Y directory=exp_dir dumpfile=expdp_full.dmp logfile=expdp_full.log COMPRESSION=METADATA_ONLY
+
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+1) Import by combining multiple schemas to one Schema :
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Below command won't work when importing subset of schemas from FULL DUMP.
+
+impdp system/manager DIRECTORY=exp_dir DUMPFILE=expdp_full.dmp REMAP_SCHEMA=(SCOTT:MALU,HR:MALU,OE:MALU)  \
+logfile=impdp_allschemas_atonce.log TRANSFORM=OID:n
+
+
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Corrected one is as below
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+impdp system/manager DIRECTORY=exp_dir DUMPFILE=expdp_full.dmp SCHEMAS=(SCOTT,HR,OE) REMAP_SCHEMA=(SCOTT:MALU,HR:MALU,OE:MALU)  \
+logfile=impdp_allschemas_atonce.log TRANSFORM=OID:n
+
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+2) Import Only particular schema table to another schema from full dump.
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+
+impdp system/manager DIRECTORY=exp_dir REMAP_SCHEMA=(SCOTT:MALU) tables=scott.EMP,scott.DEPT DUMPFILE=expdp_full.dmp logfile=impdpEMP_DEPT.log
+
+Connected to: Oracle Database 10g Enterprise Edition Release 10.2.0.1.0 - Production
+With the Partitioning, OLAP and Data Mining options
+Master table "SYSTEM"."SYS_IMPORT_TABLE_01" successfully loaded/unloaded
+Starting "SYSTEM"."SYS_IMPORT_TABLE_01":  system/******** DIRECTORY=exp_dir REMAP_SCHEMA=(SCOTT:MALU) tables=scott.EMP,scott.DEPT DUMPFILE=expdp_full.dmp logfile=impdpEMP_DEPT.log
+Processing object type DATABASE_EXPORT/SCHEMA/TABLE/TABLE
+Processing object type DATABASE_EXPORT/SCHEMA/TABLE/TABLE_DATA
+. . imported "MALU"."DEPT"                               5.656 KB       4 rows
+. . imported "MALU"."EMP"                                7.820 KB      14 rows
+Processing object type DATABASE_EXPORT/SCHEMA/TABLE/INDEX/INDEX
+Processing object type DATABASE_EXPORT/SCHEMA/TABLE/CONSTRAINT/CONSTRAINT
+Processing object type DATABASE_EXPORT/SCHEMA/TABLE/INDEX/STATISTICS/INDEX_STATISTICS
+Processing object type DATABASE_EXPORT/SCHEMA/TABLE/CONSTRAINT/REF_CONSTRAINT
+Processing object type DATABASE_EXPORT/SCHEMA/TABLE/STATISTICS/TABLE_STATISTICS
+Job "SYSTEM"."SYS_IMPORT_TABLE_01" successfully completed at 12:13:59
+
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+3) Import Only particular schema table from full dump
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+impdp system/manager DIRECTORY=exp_dir SCHEMAS=SCOTT DUMPFILE=expdp_full.dmp logfile=impdpscott.log
+
+ 
+

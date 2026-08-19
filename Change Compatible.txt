@@ -1,0 +1,6 @@
+col name for a30;
+col value for a30;
+SELECT name, value FROM v$parameter WHERE name = 'compatible';
+
+
+alter system set compatible='12.2.0.0.0' scope=spfile;

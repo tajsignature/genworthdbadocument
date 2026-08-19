@@ -1,0 +1,58 @@
+CHG0092291
+
+Red Hat Enterprise Linux Server release 7.9 (Maipo)
+dp0036alli.genworth.net /u01/oracle/admin > crsctl check crs
+-bash: crsctl: command not found
+dp0036alli.genworth.net /u01/oracle/admin > . setohome +asm1
+Set ORACLE_SID=+ASM1, set ORACLE_HOME=/u01/grid/product/12.1.0.2/gi_1 using /etc/oratab
+Set ORACLE_SID=+ASM1
+dp0036alli.genworth.net /u01/oracle/admin > crsctl check crs
+CRS-4638: Oracle High Availability Services is online
+CRS-4537: Cluster Ready Services is online
+CRS-4529: Cluster Synchronization Services is online
+CRS-4533: Event Manager is online
+dp0036alli.genworth.net /u01/oracle/admin > crsctl stat res -t -init
+--------------------------------------------------------------------------------
+Name           Target  State        Server                   State details
+--------------------------------------------------------------------------------
+Cluster Resources
+--------------------------------------------------------------------------------
+ora.asm
+      1        ONLINE  ONLINE       dp0036alli               Started,STABLE
+ora.cluster_interconnect.haip
+      1        ONLINE  ONLINE       dp0036alli               STABLE
+ora.crf
+      1        ONLINE  ONLINE       dp0036alli               STABLE
+ora.crsd
+      1        ONLINE  ONLINE       dp0036alli               STABLE
+ora.cssd
+      1        ONLINE  ONLINE       dp0036alli               STABLE
+ora.cssdmonitor
+      1        ONLINE  ONLINE       dp0036alli               STABLE
+ora.ctssd
+      1        ONLINE  ONLINE       dp0036alli               OBSERVER,STABLE
+ora.diskmon
+      1        OFFLINE OFFLINE                               STABLE
+ora.evmd
+      1        ONLINE  ONLINE       dp0036alli               STABLE
+ora.gipcd
+      1        ONLINE  ONLINE       dp0036alli               STABLE
+ora.gpnpd
+      1        ONLINE  ONLINE       dp0036alli               STABLE
+ora.mdnsd
+      1        ONLINE  ONLINE       dp0036alli               STABLE
+ora.storage
+      1        ONLINE  ONLINE       dp0036alli               STABLE
+--------------------------------------------------------------------------------
+dp0036alli.genworth.net /u01/oracle/admin > ps -ef|grep d.bin
+root      22149      1  0  2024 ?        1-02:21:21 /u01/grid/product/12.1.0.2/gi_1/bin/ohasd.bin reboot
+oracle    27472      1  0  2024 ?        12:26:21 /u01/grid/product/12.1.0.2/gi_1/bin/mdnsd.bin
+oracle    27474      1  0  2024 ?        21:34:12 /u01/grid/product/12.1.0.2/gi_1/bin/evmd.bin
+oracle    27597      1  0  2024 ?        07:08:07 /u01/grid/product/12.1.0.2/gi_1/bin/gpnpd.bin
+oracle    27717      1  2  2024 ?        2-18:00:28 /u01/grid/product/12.1.0.2/gi_1/bin/gipcd.bin
+oracle    28723      1  0  2024 ?        22:17:30 /u01/grid/product/12.1.0.2/gi_1/bin/ocssd.bin
+root      39432      1  0  2024 ?        16:07:07 /u01/grid/product/12.1.0.2/gi_1/bin/octssd.bin reboot
+root      40779      1  2  2024 ?        2-11:30:13 /u01/grid/product/12.1.0.2/gi_1/bin/osysmond.bin
+root      40810      1  1  2024 ?        1-05:05:41 /u01/grid/product/12.1.0.2/gi_1/bin/crsd.bin reboot
+oracle   236750 223487  0 22:27 pts/16   00:00:00 grep --color=auto d.bin
+dp0036alli.genworth.net /u01/oracle/admin >

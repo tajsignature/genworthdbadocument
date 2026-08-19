@@ -1,0 +1,69 @@
+Steps of installation 
+******************
+1. Precheck of the existing database
+ 2. Don't set the oracle home
+ 3. Create the database folders required for installation.
+ 4. Set the temp environment
+ 5. Unzip the installation file
+ 6. Unzip the patch file
+ 7. Create the response file
+ 8. Set the oracle home to 19c
+ 9. Do the installation of the 19c
+ 10. Unzip the opatch zip file
+ 11. Take the backup of the existing opatch folder from 19c
+ 12. Copy the unzipped opatch to the 19c home
+ 13. Check the opatch version
+ 14. Patch the home
+ 15. set the 18c oracle home
+ 16. Copy the autoupgrade file to auto folder
+ 17. create the sid.cfg file inside auto folder
+ 18. run the auto upgrade jar file with analyze
+
+
+mkdir -p https://url.us.m.mimecastprotect.com/s/AMOBCXDVwQtXmD4k3SDsW-q?domain=19.0.0.0
+mkdir temp
+mkdir auto
+mkdir rman
+************************************************************************************
+
+export TMP=/dboracle-otmxgcu2/temp
+export TMPDIR=/dboracle-otmxgcu2/temp
+************************************************************************************
+
+./runInstaller  -silent -responseFile /dboracle-otmxgcu2/19.0.0.0/install/response/db_install.rsp
+ ********************************************************************************************************************************************
+
+ Create otmxgcu2.cfg file
+ 
+global.autoupg_log_dir=/dboracle-otmxgcu2/auto/logs
+sbmx1.dbname=otmxgcu2
+sbmx1.sid=otmxgcu2
+sbmx1.start_time=NOW
+sbmx1.source_home=/dboracle-otmxgcu2/18.0.0.0
+sbmx1.target_home=/dboracle-otmxgcu2/19.0.0.0
+sbmx1.log_dir=/dboracle-otmxgcu2/auto/logs
+sbmx1.upgrade_node=localhost
+sbmx1.target_version=19
+sbmx1.restoration=no
+sbmx1.timezone_upg=yes
+sbmx1.remove_underscore_parameters=
+
+ ************************************************************************************
+
+/dboracle-otmxgcu2/18.0.0.0/jdk/jre/bin/java -jar autoupgrade.jar -config otmxgcu2.cfg -mode analyze
+
+********************************************************
+
+select TABLESPACE_NAME,AUTOEXTENSIBLE from dba_data_files;
+
+ 
+
+select TABLESPACE_NAME,AUTOEXTENSIBLE from dba_temp_files;
+
+ 
+
+select sum(bytes)/1024/1024/1024 size_in_gb  from dba_data_files;
+
+ 
+
+select sum(bytes)/1024/1024/1024 size_in_gb  from dba_segments;

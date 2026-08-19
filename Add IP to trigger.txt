@@ -1,0 +1,85 @@
+Trigger name :GNW_IPFILTER_LOGON_TRIGGER.
+
+
+To add your IP address (10.213.5.147) to the Oracle logon trigger, you’ll need to modify the PL/SQL code for the trigger GNW_IPFILTER_LOGON_TRIGGER. Below are the detailed steps and sample code.
+
+Check 1st how many logon triggeres are there ,If there are only 1 then make changes to 1 trigger,
+If there are 2 triggeres then add IP in 2 triggers.
+
+SELECT owner, trigger_name
+FROM dba_triggers
+WHERE triggering_event LIKE '%LOGON%' AND status = 'ENABLED';
+ 
+SELECT trigger_body
+FROM dba_triggers
+WHERE trigger_name = 'GNW_IPFILTER_LOGON_TRIGGER' AND owner = '<OWNER_NAME>';---copy the trigger code from sql developer.
+ 
+SELECT SYS_CONTEXT('USERENV', 'IP_ADDRESS') FROM DUAL;---to validate user ip.
+####################################################################
+
+✅ Step-by-Step: Add IP to Logon Trigger
+
+💡 Prerequisites: You must be connected to the database from an IP address that is currently allowed, or logged in locally with SYSDBA privileges.
+
+####################################################################
+
+1. View the Trigger Code
+
+Run this query to get the current logic of the trigger:
+
+SELECT text
+FROM all_source
+WHERE name = 'GNW_IPFILTER_LOGON_TRIGGER'
+AND type = 'TRIGGER'
+ORDER BY line;
+
+This will show you the existing PL/SQL code of the trigger.
+
+####################################################################
+
+2. Modify the Trigger Code
+
+Look for this kind of logic in the trigger:
+
+IF SYS_CONTEXT('USERENV','IP_ADDRESS') NOT IN (
+    '10.213.5.100',
+    '10.213.5.101'
+) THEN
+    RAISE_APPLICATION_ERROR(-20003, 'You are not allowed to connect to the database from: ' || SYS_CONTEXT('USERENV','IP_ADDRESS'));
+END IF;
+
+Now, add your IP address 10.213.5.147 to the allowed list:
+
+CREATE OR REPLACE TRIGGER SYSTEM.GNW_IPFILTER_LOGON_TRIGGER
+AFTER LOGON ON DATABASE
+BEGIN
+    IF SYS_CONTEXT('USERENV','IP_ADDRESS') NOT IN (
+        '10.213.5.100',
+
+        '10.213.5.101',
+
+        '10.213.5.147' -- <== Your IP added here
+    ) THEN
+        RAISE_APPLICATION_ERROR(-20003, 'You are not allowed to connect to the database from: ' || SYS_CONTEXT('USERENV','IP_ADDRESS'));
+    END IF;
+END;
+
+/
+
+SELECT SYS_CONTEXT('USERENV', 'IP_ADDRESS') FROM DUAL;---Ask user to run this to findout correct ip.from any db user can connect.
+####################################################################
+
+3. Compile and Check for Errors
+
+After running the CREATE OR REPLACE TRIGGER command, check for errors:
+
+SHOW ERRORS;
+
+
+####################################################################
+
+4. Test the Connection
+
+Now try connecting to the database again from 10.213.5.147. If added correctly, the connection should succeed.
+
+####################################################################

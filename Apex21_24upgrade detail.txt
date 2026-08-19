@@ -1,0 +1,267 @@
+Upgrading Oracle APEX from version 21.x to 24.x involves several key steps, primarily centered around updating the APEX software in your Oracle Database and then addressing any application-specific compatibility issues. This guide will provide detailed steps with explanations for each command.
+
+**Important Considerations Before You Start:**
+
+  * **Backup, Backup, Backup:** This is the most crucial step. Before performing any upgrade, ensure you have a complete and tested backup of your entire Oracle Database. This includes a full database backup and exporting all your APEX applications from your current APEX 21.x environment.
+  * **Read Release Notes:** Thoroughly review the release notes for APEX 24.x. These notes detail changed behavior, deprecated features, desupported features, and any specific upgrade considerations that might affect your applications. This will help you anticipate potential issues.
+  * **Test Environment:** **NEVER perform an upgrade directly on a production environment.** Always first upgrade a development or test environment that is a faithful replica of your production system. This allows you to identify and resolve any issues before impacting live users.
+  * **ORDS Compatibility:** Oracle APEX requires Oracle REST Data Services (ORDS) 23.3 or later for APEX 24.x. Ensure your ORDS version meets this requirement. If not, upgrade ORDS *before* upgrading APEX. The ORDS upgrade is a separate process.
+  * **Downtime:** While Oracle offers options to minimize downtime during an APEX upgrade, there will still be some period where APEX is inaccessible. Plan for this downtime during your upgrade window.
+  * **Database Version Compatibility:** Ensure your Oracle Database version is compatible with APEX 24.x. Generally, newer APEX versions support a wide range of database versions, but it's always good to check the official documentation.
+######################################################################################################################
+-----
+
+### **Detailed Upgrade Steps (APEX 21.x to 24.x)**
+
+**Phase 1: Pre-Upgrade Preparations**
+
+1.  **Download APEX 24.x:**
+
+      * Go to the Oracle APEX download page (e.g., `oracle.com/apex/downloads`).
+      * Download the latest APEX 24.x ZIP file. If you only need English development, download `apex_24.x_en.zip`. For multi-language development, download `apex_24.x.zip`.
+
+######################################################################################################################
+2.  **Unzip the APEX Distribution:**
+
+      * Create a new directory for the APEX 24.x installation files (ee.g., `/u01/app/oracle/APEX_24`).
+      * Unzip the downloaded file into this new directory.
+
+    <!-- end list -->
+
+    ```bash
+    mkdir /u01/app/oracle/APEX_24
+    cd /u01/app/oracle/APEX_24
+    unzip /path/to/downloaded/apex_24.x.zip 
+    ```
+
+    *Explanation:* This prepares the installation files in a dedicated directory. It's good practice to keep different APEX versions in separate directories for clarity and easier management if you ever need to revert or manage multiple installations.
+
+######################################################################################################################
+3.  **Create a New Tablespace (Optional but Recommended for Cleaner Migration):**
+
+      * While not strictly mandatory, creating a new tablespace for the new APEX schema can simplify cleanup after a successful upgrade.
+
+    <!-- end list -->
+	
+	 -- Replace APEX_210200 with the actual schema name you found
+
+    ```sql
+    CONNECT / AS SYSDBA;
+	 CREATE TABLESPACE APEX_24 DATAFILE '/u02/oradata/t1clfdw/data/apex_24_data_01.dbf'SIZE 05G;
+	 
+    CREATE TABLESPACE APEX_24 DATAFILE '+DATA' SIZE 300M AUTOEXTEND ON NEXT 1M MAXSIZE 1G;
+    
+	(OR) USE OLD APEX TABLESPACE:
+	
+	SELECT COMP_ID, COMP_NAME, VERSION, STATUS, SCHEMA FROM DBA_REGISTRY WHERE COMP_ID = 'APEX';
+	SELECT USERNAME, DEFAULT_TABLESPACE, TEMPORARY_TABLESPACE FROM DBA_USERS WHERE USERNAME = 'APEX_210200';
+
+    *Explanation:* This SQL command creates a new tablespace named `APEX_24`. You can adjust the `DATAFILE` path and size as per your environment and requirements. Using a separate tablespace for the new APEX schema (e.g., `APEX_240100`) allows you to easily drop the old APEX schema tablespace (`APEX_210200` if you installed into a dedicated tablespace) after a successful upgrade and testing period.
+
+######################################################################################################################
+4.  **Stop ORDS/Application Server:**
+
+      * Before running the upgrade scripts, ensure no users are actively using APEX applications and stop your ORDS (or other web server like Tomcat if you are running it separately with ORDS as a WAR file) that serves APEX. This prevents inconsistencies during the upgrade process. The method depends on your ORDS deployment (standalone, Tomcat, WebLogic, etc.).
+
+    *Example for Standalone ORDS:*
+
+    ```bash
+    # (If running as a background process, find and kill the process)
+    # ps -ef | grep ords
+    # kill -9 <ords_pid> 
+
+    # Or, if you run it with a script, stop the script
+    ```
+
+    *Explanation:* This ensures that no active connections interfere with the database schema changes and data migration.
+
+######################################################################################################################
+######################################################################################################################
+                                      **Phase 2: Executing the APEX Upgrade**
+
+######################################################################################################################
+######################################################################################################################
+1.  **Connect to the Database as SYSDBA:**
+
+      * Navigate to the directory where you unzipped the APEX installation files.
+
+    <!-- end list -->
+
+    ```bash
+    cd /u01/app/oracle/APEX_24/apex 
+    sqlplus /nolog
+    CONNECT / AS SYSDBA
+    ```
+
+    *Explanation:* You need `SYSDBA` privileges to perform the APEX upgrade as it involves creating and modifying schemas and database objects.
+
+######################################################################################################################
+2.  **Run the Upgrade Script:**
+
+      * Oracle provides different scripts depending on whether you need a full development environment or a runtime-only environment. For most scenarios, you will use `apexins.sql` for a full development environment.
+
+      * **For Full Development Environment:**
+
+        ```sql
+        @apexins.sql APEX_24 APEX_24 TEMP /i/
+        ```
+
+        *Explanation of parameters:*
+
+          * `@apexins.sql`: This is the main script for a full APEX installation/upgrade.
+          * `APEX_24`: This is the name of the tablespace for the APEX application user (e.g., `APEX_240100`). If you didn't create a new tablespace, you would use an existing one like `SYSAUX`.
+          * `APEX_24`: This is the name of the tablespace for the APEX files user. Again, if not creating a new one, `SYSAUX` is common.
+          * `TEMP`: This is the name of the temporary tablespace.
+          * `/i/`: This is the virtual directory for APEX images. This should correspond to the path configured in your ORDS/web server.
+
+      * **For Runtime-Only Environment:**
+
+        ```sql
+        @apxrtins.sql APEX_24 APEX_24 TEMP /i/
+        ```
+
+        *Explanation:* This script installs a runtime-only version of APEX, which doesn't include the App Builder development environment. This is typically used for production environments after development is complete.
+
+######################################################################################################################
+      * **Minimizing Downtime (Advanced):**(OPTIONAL)
+        For very large instances where minimizing downtime is critical, Oracle provides phased upgrade scripts (`apexins1.sql`, `apexins2.sql`, `apexins3.sql`, `apexins4.sql` or `apxrtins1.sql`, etc.). These scripts allow you to perform the upgrade in stages.
+
+          * **Phase 1: Create new schema objects (no downtime for users/developers):**
+            ```sql
+            @apexins1.sql APEX_24 APEX_24 TEMP /i/
+            ```
+          * **Phase 2: Migrate application metadata (development disabled, runtime still works):**
+            ```sql
+            @apexins2.sql APEX_24 APEX_24 TEMP /i/
+            ```
+          * **Phase 3: Migrate runtime data and switch to new version (APEX inaccessible):**
+              * **Before running Phase 3, disable web access for ORDS/web server.**
+            <!-- end list -->
+            ```sql
+            @apexins3.sql APEX_24 APEX_24 TEMP /i/
+            ```
+          * **Re-enable web access for ORDS/web server after Phase 3 completes.** Phase 4 then runs automatically in the background.
+
+    The upgrade process can take some time, depending on the size of your APEX instance and the database server's performance. Monitor the SQL\*Plus session for any errors.
+
+######################################################################################################################
+**Phase 3: Post-Upgrade Configuration and Verification**
+
+1.  **Start ORDS/Application Server:**
+
+      * Once the `apexins.sql` (or `apexins3.sql`) script completes successfully, restart your ORDS/application server.
+
+    *Example for Standalone ORDS:*
+
+    ```bash
+    java -jar ords.war standalone
+    ```
+
+    *Explanation:* This makes the newly upgraded APEX instance accessible through your web server.
+
+######################################################################################################################
+2.  **Verify APEX Version:**
+
+      * Log in to your APEX Administration Services (e.g., `http://your_server:port/ords/apex_admin`).
+      * Navigate to "About APEX" (usually under the Help menu). You should see the new APEX 24.x version displayed.
+      * You can also check in SQL\*Plus:
+        ```sql
+        SELECT COMP_ID, COMP_NAME, VERSION, STATUS, SCHEMA FROM DBA_REGISTRY WHERE COMP_ID='APEX';
+        ```
+        *Explanation:* This command queries the `DBA_REGISTRY` view to confirm that Oracle APEX is registered with the correct new version and its status is `VALID`. The `SCHEMA` column will show the new APEX schema (e.g., `APEX_240100`).
+
+######################################################################################################################
+3.  **Configure APEX RESTful Services (if applicable):**
+
+      * If you are using APEX RESTful Services, you may need to re-configure or re-enable them after the upgrade, especially if you migrated schemas.
+
+    <!-- end list -->
+
+    ```sql
+    ALTER USER APEX_PUBLIC_USER ACCOUNT UNLOCK;
+    ALTER USER APEX_PUBLIC_USER IDENTIFIED BY <new_password>;
+
+    -- Then, if needed, re-enable RESTful Services
+    BEGIN
+      APEX_INSTANCE_ADMIN.SET_PARAMETER('RESTFUL_SERVICES_ENABLED', 'Y');
+    END;
+    /
+    ```
+
+    *Explanation:* `APEX_PUBLIC_USER` is the database user through which ORDS connects to APEX. Unlocking and setting a new password is a security best practice. `RESTFUL_SERVICES_ENABLED` parameter ensures the APEX RESTful services are active.
+
+######################################################################################################################
+4.  **Update Images Directory (if moved):**
+
+      * If you moved the APEX images directory (`/i/`), you might need to update the configuration in ORDS to point to the new location. This is usually done in the `defaults.xml` file for ORDS or through the ORDS configuration tools.
+      * Generally, the `/i/` virtual path remains the same, but the physical location might change.
+
+######################################################################################################################
+**Phase 4: Post-Upgrade Application Activities**
+
+1.  **Review Release Notes Again (Application Focus):**
+
+      * Pay close attention to any "Changed Behavior," "Deprecated Features," or "Desupported Features" sections in the APEX 24.x release notes that might impact your existing applications.
+
+2.  **Run Application Upgrade Utility:**
+
+      * Log in to your APEX workspace.
+      * For each application, navigate to **App Builder \> Application Utilities \> Upgrade Application**.
+      * This utility helps identify and automatically update components or features that can benefit from the new APEX version or that use deprecated functionality. Review the suggested upgrades carefully and apply them as appropriate.
+      * **Important:** This utility helps, but it doesn't solve all potential compatibility issues.
+
+3.  **Update Application Compatibility Mode:**
+
+      * For each application, go to **App Builder \> Application Definition \> Properties tab**.
+      * Set the **Compatibility Mode** to the latest APEX version (24.x). This ensures your application leverages the latest runtime behaviors and features.
+      * **Caution:** Change this *after* reviewing release notes and testing, as it can alter application behavior. You might initially leave it on the older compatibility mode if you encounter issues, then switch after resolving them.
+
+4.  **Refresh Universal Theme:**
+
+      * Go to **Shared Components \> Themes**.
+      * If your application uses the Universal Theme, you will see an option or a banner to "Refresh Universal Theme." This updates your theme to the latest version, incorporating new styles, components, and bug fixes.
+      * **Recommendation:** Always refresh the Universal Theme after an APEX upgrade.
+
+5.  **Review JavaScript Settings:**
+
+      * In **App Builder \> Application Definition \> User Interface tab \> JavaScript section**.
+      * Review settings like "Include Deprecated or Desupported JavaScript Functions" and "Include jQuery Migrate." If your application no longer relies on these, disabling them can improve performance by reducing loaded JavaScript files.
+
+6.  **Thorough Testing:**
+
+      * This is paramount. Test *all* your applications extensively in the upgraded environment. Focus on:
+          * All major functionalities.
+          * Complex pages with extensive JavaScript or PL/SQL.
+          * Interactive Grids, Reports, Forms, Charts.
+          * Authentication and Authorization.
+          * Integrations with external systems.
+          * Any areas identified in the release notes as having changed behavior.
+
+7.  **Address Custom Code:**
+
+      * Manually review any custom JavaScript, PL/SQL, or SQL within your applications that might be affected by changes in APEX 24.x. The "Upgrade Application Utility" is a good starting point, but manual review is often necessary.
+
+######################################################################################################################
+**Phase 5: Cleanup (After Successful Testing)**
+
+1.  **Remove Old APEX Schema (Optional but Recommended):**
+
+      * Once you are confident that the upgrade is successful and all applications are functioning correctly in APEX 24.x, you can consider dropping the old APEX schema and its associated tablespace to reclaim disk space.
+      * **Ensure you have a reliable backup before doing this.**
+      * Identify the old APEX schema (e.g., `APEX_210200`).
+
+    <!-- end list -->
+
+    ```sql
+    CONNECT / AS SYSDBA;
+    DROP USER APEX_210200 CASCADE;
+    DROP TABLESPACE APEX21 INCLUDING CONTENTS AND DATAFILES; -- Only if you created a dedicated tablespace for the old APEX version
+    ```
+
+    *Explanation:* This removes the old APEX schema and its objects, freeing up resources. Be absolutely certain you no longer need the old version before performing this step. Oracle recommends leaving the old schema for a few weeks in development and test environments before removing it.
+
+-----
+
+By following these detailed steps, you can confidently upgrade your Oracle APEX environment from version 21.x to 24.x, ensuring a smooth transition and leveraging the latest features and enhancements. Remember that planning, thorough testing, and backups are key to a successful upgrade.
+
+######################################################################################################################

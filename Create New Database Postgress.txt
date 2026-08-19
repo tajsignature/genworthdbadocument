@@ -1,0 +1,68 @@
+To create a new database in PostgreSQL, you can use one of the following methods:
+
+⸻
+
+1. Using SQL Command (CREATE DATABASE)
+
+If you’re already connected to PostgreSQL (e.g., using psql), run:
+
+CREATE DATABASE my_database;
+
+To specify the owner, encoding, and locale:
+
+CREATE DATABASE my_database
+
+OWNER my_user
+
+ENCODING 'UTF8'
+
+LC_COLLATE 'en_US.UTF-8'
+
+LC_CTYPE 'en_US.UTF-8'
+
+TEMPLATE template0;
+
+
+⸻
+
+2. Using psql Command-Line Tool
+
+From the terminal, you can run:
+
+psql -U postgres -c "CREATE DATABASE my_database;"
+
+
+⸻
+
+3. Using createdb Command
+
+If you have PostgreSQL installed, you can create a database directly from the shell:
+
+createdb -U postgres my_database
+
+
+⸻
+
+4. Using pgAdmin (GUI)
+
+	1.	Open pgAdmin.
+
+	2.	In the left panel, right-click on Databases → Create → Database….
+
+	3.	Enter the database name and select an owner.
+
+	4.	Click Save.
+
+⸻
+
+Verify Database Creation
+
+After creating the database, list all databases to confirm:
+
+\l
+
+or
+
+SELECT datname FROM pg_database;
+
+Would you like help setting up a PostgreSQL user with the right permissions? 

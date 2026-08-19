@@ -1,0 +1,2 @@
+PROD:
+curl -vv https://rsnjwo67espa.deployment.goldengate.us-ashburn-1.oci.oraclecloud.com

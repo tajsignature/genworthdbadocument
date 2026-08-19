@@ -1,0 +1,329 @@
+
+dp0017abli - DR server - apply 19.19 oracle home patch 
+
+copy the below two files from ap0284alli - /u01/oracle/ to dp0017abli server - /u01/oracle/software/crontab
+
+p35058163_190000_Linux-x86-64.zip
+p6880880_190000_Linux-x86-64.zip
+
+*****************************************************************************************
+
+
+##p8route:/u01/oracle/product/11.2.0/db_1:Y
+##p8contnt:/u01/oracle/product/11.2.0/db_1:Y
+#retired#p1media:/u01/oracle/product/12.1.0/db_1:Y
+##m1admsrv:/u01/oracle/product/12.1.0/db_1:Y
+##m1admsrv:/u01/oracle/product/18.0.0.0/db_1:Y
+
+##LISTENER:/u01/oracle/product/12.1.0/db_1:Y
+LISTENER:/u01/oracle/product/19.3.0/db_1:Y
+
+P1HQSHR:/u01/oracle/product/12.1.0/db_1:Y
+p1dufopt:/u01/oracle/product/12.1.0/db_1:Y
+p1gnwshr:/u01/oracle/product/12.1.0/db_1:Y
+P1GEFAHR:/u01/oracle/product/12.1.0/db_1:Y
+
+p1gva:/u01/oracle/product/19.3.0/db_1:Y
+p1edd:/u01/oracle/product/19.3.0/db_1:Y
+P1TRADST:/u01/oracle/product/19.3.0/db_1:Y
+P1LIMS:/u01/oracle/product/19.3.0/db_1:Y
+webauthp:/u01/oracle/product/19.3.0/db_1:Y
+P1FINSHR:/u01/oracle/product/19.3.0/db_1/:Y
+p1clfdw:/u01/oracle/product/19.3.0/db_1:Y
+
+dp0017abli.genworth.net /u01/oracle/admin > df -h .
+Filesystem                        Size  Used Avail Use% Mounted on
+/dev/mapper/DATA_dg-u01OracleVol  100G   65G   36G  65% /u01/oracle
+dp0017abli.genworth.net /u01/oracle/admin >
+dp0017abli.genworth.net /u01/oracle/admin > cd ../Software/
+dp0017abli.genworth.net /u01/oracle/Software > ls -ltr
+total 1948364
+-rw-r--r--. 1 oracle dba 1870277620 Nov 20 09:31 p35058163_190000_Linux-x86-64.zip
+-rw-r--r--. 1 oracle dba  124843817 Nov 20 09:32 p6880880_190000_Linux-x86-64.zip
+dp0017abli.genworth.net /u01/oracle/Software > ps -ef|grep lsn
+oracle    47730      1  0 Sep07 ?        00:08:27 /u01/oracle/product/19.3.0/db_1/bin/tnslsnr LISTENER -inherit
+oracle   186185 184655  0 09:42 pts/0    00:00:00 grep --color=auto lsn
+dp0017abli.genworth.net /u01/oracle/Software >
+
+dp0017abli.genworth.net /u01/oracle/Software > lsnrctl status
+
+LSNRCTL for Linux: Version 12.1.0.2.0 - Production on 28-NOV-2023 09:43:03
+
+Copyright (c) 1991, 2014, Oracle.  All rights reserved.
+
+Connecting to (DESCRIPTION=(ADDRESS=(PROTOCOL=TCP)(HOST=dp0017abli.genworth.net)(PORT=1521)))
+STATUS of the LISTENER
+------------------------
+Alias                     LISTENER
+Version                   TNSLSNR for Linux: Version 19.0.0.0.0 - Production
+Start Date                07-SEP-2023 05:14:35
+Uptime                    82 days 5 hr. 28 min. 29 sec
+Trace Level               off
+Security                  ON: Local OS Authentication
+SNMP                      OFF
+Listener Log File         /u01/oracle/diag/tnslsnr/dp0017abli/listener/alert/log.xml
+Listening Endpoints Summary...
+  (DESCRIPTION=(ADDRESS=(PROTOCOL=tcp)(HOST=dp0017abli.genworth.net)(PORT=1521)))
+Services Summary...
+Service "P1DUFOPT_STDBY" has 1 instance(s).
+  Instance "p1dufopt", status READY, has 1 handler(s) for this service...
+Service "P1FINSHR_STDBY.world" has 1 instance(s).
+  Instance "P1FINSHR", status READY, has 1 handler(s) for this service...
+Service "P1GEFAHR.world" has 1 instance(s).
+  Instance "P1GEFAHR", status READY, has 1 handler(s) for this service...
+Service "P1HQSHR.world" has 1 instance(s).
+  Instance "P1HQSHR", status READY, has 1 handler(s) for this service...
+Service "P1HQSHR_STDBY.world" has 1 instance(s).
+  Instance "P1HQSHR", status READY, has 1 handler(s) for this service...
+Service "P1LIMS_STDBY.world" has 1 instance(s).
+  Instance "P1LIMS", status READY, has 1 handler(s) for this service...
+Service "P1TRADST.world" has 1 instance(s).
+  Instance "P1TRADST", status READY, has 1 handler(s) for this service...
+Service "P1TRADST_STDBY.world" has 1 instance(s).
+  Instance "P1TRADST", status READY, has 1 handler(s) for this service...
+Service "p1clfdw" has 1 instance(s).
+  Instance "p1clfdw", status READY, has 1 handler(s) for this service...
+Service "p1clfdw_stdby" has 1 instance(s).
+  Instance "p1clfdw", status READY, has 1 handler(s) for this service...
+Service "p1edd" has 1 instance(s).
+  Instance "p1edd", status READY, has 1 handler(s) for this service...
+Service "p1edd_stdby" has 1 instance(s).
+  Instance "p1edd", status READY, has 1 handler(s) for this service...
+Service "p1gefahr_stdby.world" has 1 instance(s).
+  Instance "P1GEFAHR", status READY, has 1 handler(s) for this service...
+Service "p1gnwshr_stdby" has 1 instance(s).
+  Instance "p1gnwshr", status READY, has 1 handler(s) for this service...
+Service "p1gva" has 1 instance(s).
+  Instance "p1gva", status READY, has 1 handler(s) for this service...
+Service "p1gva_stdby" has 1 instance(s).
+  Instance "p1gva", status READY, has 1 handler(s) for this service...
+Service "webauthp" has 1 instance(s).
+  Instance "webauthp", status READY, has 1 handler(s) for this service...
+Service "webauthp_stdby" has 1 instance(s).
+  Instance "webauthp", status READY, has 1 handler(s) for this service...
+The command completed successfully
+dp0017abli.genworth.net /u01/oracle/Software >
+
+
+dp0017abli.genworth.net /u01/oracle/Software > ps -ef|grep smon
+oracle    45369      1  0 Sep07 ?        00:02:27 ora_smon_p1gva
+oracle    46178      1  0 Sep07 ?        00:02:30 ora_smon_p1dufopt
+oracle    47697      1  0 Sep07 ?        00:02:28 ora_smon_p1edd
+oracle    48469      1  0 Sep07 ?        00:02:28 ora_smon_P1TRADST
+oracle    50162      1  0 Sep07 ?        00:02:29 ora_smon_p1gnwshr
+oracle    50972      1  0 Sep07 ?        00:02:28 ora_smon_P1GEFAHR
+oracle    52535      1  0 Sep07 ?        00:02:28 ora_smon_P1LIMS
+oracle    54116      1  0 Sep07 ?        00:02:28 ora_smon_webauthp
+oracle    54918      1  0 Sep07 ?        00:02:27 ora_smon_P1FINSHR
+oracle    55679      1  0 Sep07 ?        00:02:29 ora_smon_P1HQSHR
+oracle    56465      1  0 Sep07 ?        00:02:27 ora_smon_p1clfdw
+oracle   186714 184655  0 09:43 pts/0    00:00:00 grep --color=auto smon
+dp0017abli.genworth.net /u01/oracle/Software >
+
+All DR Databases on dp0017abli server are in sync with their PROD databases.
+
+*****************************************************************************
+
+
+dp0017abli.genworth.net /u01/oracle/product/19.3.0/db_1 > $ORACLE_HOME/OPatch/opatch version
+OPatch Version: 12.2.0.1.21
+
+OPatch succeeded.
+dp0017abli.genworth.net /u01/oracle/product/19.3.0/db_1 > mv OPatch OPatch_old
+dp0017abli.genworth.net /u01/oracle/product/19.3.0/db_1 > unzip -q /u01/oracle/Software/p6880880_190000_Linux-x86-64.zip
+dp0017abli.genworth.net /u01/oracle/product/19.3.0/db_1 > $ORACLE_HOME/OPatch/opatch version
+OPatch Version: 12.2.0.1.37
+
+OPatch succeeded.
+dp0017abli.genworth.net /u01/oracle/product/19.3.0/db_1 > $ORACLE_HOME/OPatch/opatch lsinventory
+Oracle Interim Patch Installer version 12.2.0.1.37
+Copyright (c) 2023, Oracle Corporation.  All rights reserved.
+
+
+Oracle Home       : /u01/oracle/product/19.3.0/db_1
+Central Inventory : /u01/oracle/oraInventory
+   from           : /u01/oracle/product/19.3.0/db_1/oraInst.loc
+OPatch version    : 12.2.0.1.37
+OUI version       : 12.2.0.7.0
+Log file location : /u01/oracle/product/19.3.0/db_1/cfgtoollogs/opatch/opatch2023-11-28_09-58-22AM_1.log
+
+Lsinventory Output file location : /u01/oracle/product/19.3.0/db_1/cfgtoollogs/opatch/lsinv/lsinventory2023-11-28_09-58-22AM.txt
+--------------------------------------------------------------------------------
+Local Machine Information::
+Hostname: dp0017abli.genworth.net
+ARU platform id: 226
+ARU platform description:: Linux x86-64
+
+Installed Top-level Products (1):
+
+Oracle Database 19c                                                  19.0.0.0.0
+There are 1 products installed in this Oracle Home.
+
+
+Interim patches (2) :
+
+Patch  30869156     : applied on Sun Jul 12 17:07:34 EDT 2020
+Unique Patch ID:  23493838
+Patch description:  "Database Release Update : 19.7.0.0.200414 (30869156)"
+   Created on 6 Apr 2020, 23:20:53 hrs PST8PDT
+   Bugs fixed:
+     14735102, 17428816, 19080742, 19697993, 20313356, 21374587, 21965541
+     23296836, 23606241, 24687075, 24971456, 25756945, 25806201, 25883179
+     25986062, 25997810, 26284288, 26476244, 26611353, 26668264, 26739322
+     26777814, 26872233, 27036163, 27044169, 27101798, 27126122, 27126938
+
+Patch  29585399     : applied on Thu Apr 18 03:21:33 EDT 2019
+Unique Patch ID:  22840393
+Patch description:  "OCW RELEASE UPDATE 19.3.0.0.0 (29585399)"
+   Created on 9 Apr 2019, 19:12:47 hrs PST8PDT
+   Bugs fixed:
+     27222128, 27572040, 27604329, 27760043, 27877830, 28302580, 28470673
+     28621543, 28642469, 28699321, 28710663, 28755846, 28772816, 28785321
+
+dp0017abli.genworth.net /u01/oracle/product/19.3.0/db_1 > unzip -q /u01/oracle/Software/p35058163_190000_Linux-x86-64.zip
+dp0017abli.genworth.net /u01/oracle/product/19.3.0/db_1 > cd /u01/oracle/product/19.3.0/db_1/35058163/35050341
+dp0017abli.genworth.net /u01/oracle/product/19.3.0/db_1/35058163/35050341 > $ORACLE_HOME/OPatch/opatch prereq CheckConflictAgainstOHWithDetail -ph ./
+Oracle Interim Patch Installer version 12.2.0.1.37
+Copyright (c) 2023, Oracle Corporation.  All rights reserved.
+
+PREREQ session
+
+Oracle Home       : /u01/oracle/product/19.3.0/db_1
+Central Inventory : /u01/oracle/oraInventory
+   from           : /u01/oracle/product/19.3.0/db_1/oraInst.loc
+OPatch version    : 12.2.0.1.37
+OUI version       : 12.2.0.7.0
+Log file location : /u01/oracle/product/19.3.0/db_1/cfgtoollogs/opatch/opatch2023-11-28_10-19-56AM_1.log
+
+Invoking prereq "checkconflictagainstohwithdetail"
+
+Prereq "checkConflictAgainstOHWithDetail" passed.
+
+OPatch succeeded.
+dp0017abli.genworth.net /u01/oracle/product/19.3.0/db_1/35058163/35050341 > cd /u01/oracle/product/19.3.0/db_1/35058163/35042068
+dp0017abli.genworth.net /u01/oracle/product/19.3.0/db_1/35058163/35042068 > $ORACLE_HOME/OPatch/opatch prereq CheckConflictAgainstOHWithDetail -ph ./
+Oracle Interim Patch Installer version 12.2.0.1.37
+Copyright (c) 2023, Oracle Corporation.  All rights reserved.
+
+PREREQ session
+
+Oracle Home       : /u01/oracle/product/19.3.0/db_1
+Central Inventory : /u01/oracle/oraInventory
+   from           : /u01/oracle/product/19.3.0/db_1/oraInst.loc
+OPatch version    : 12.2.0.1.37
+OUI version       : 12.2.0.7.0
+Log file location : /u01/oracle/product/19.3.0/db_1/cfgtoollogs/opatch/opatch2023-11-28_10-20-10AM_1.log
+
+Invoking prereq "checkconflictagainstohwithdetail"
+
+Prereq "checkConflictAgainstOHWithDetail" passed.
+
+OPatch succeeded.
+dp0017abli.genworth.net /u01/oracle/product/19.3.0/db_1/35058163/35042068 >
+
+
+crontab -l > /u01/oracle/software/crontab.backup.b4patch
+
+set 19c home
+
+dp0017abli.genworth.net /exp_backup > lsnrctl stop
+
+LSNRCTL for Linux: Version 19.0.0.0.0 - Production on 28-NOV-2023 13:03:42
+
+Copyright (c) 1991, 2019, Oracle.  All rights reserved.
+
+Connecting to (ADDRESS=(PROTOCOL=tcp)(HOST=)(PORT=1521))
+The command completed successfully
+dp0017abli.genworth.net /exp_backup > ps -ef|grep lsn
+
+dp0017abli.genworth.net /u01/oracle/admin/jobs/db_maint/standby > ./stdbydbshut.ksh
+
+dp0017abli.genworth.net /u01/oracle/admin/jobs/db_maint/standby > ps -ef|grep smon
+oracle    32723  16027  0 13:10 pts/1    00:00:00 grep --color=auto smon
+dp0017abli.genworth.net /u01/oracle/admin/jobs/db_maint/standby > ps -ef|grep sqlplus
+oracle    32735  16027  0 13:10 pts/1    00:00:00 grep --color=auto sqlplus
+
+dp0017abli.genworth.net /u01/oracle/admin/jobs/db_maint/standby > echo $ORACLE_HOME
+/u01/oracle/product/19.3.0/db_1
+dp0017abli.genworth.net /u01/oracle/admin/jobs/db_maint/standby > cd /u01/oracle/product/19.3.0/db_1/35058163/35050341
+dp0017abli.genworth.net /u01/oracle/product/19.3.0/db_1/35058163/35050341 > $ORACLE_HOME/OPatch/opatch apply
+
+
+dp0017abli.genworth.net /u01/oracle/admin/jobs/db_maint/standby > cd /u01/oracle/product/19.3.0/db_1/35058163/35042068
+dp0017abli.genworth.net /u01/oracle/product/19.3.0/db_1/35058163/35042068 > $ORACLE_HOME/OPatch/opatch apply
+
+dp0017abli.genworth.net /u01/oracle/product/19.3.0/db_1/35058163/35042068 > $ORACLE_HOME/OPatch/opatch lsinventory
+Oracle Interim Patch Installer version 12.2.0.1.37
+Copyright (c) 2023, Oracle Corporation.  All rights reserved.
+
+
+Oracle Home       : /u01/oracle/product/19.3.0/db_1
+Central Inventory : /u01/oracle/oraInventory
+   from           : /u01/oracle/product/19.3.0/db_1/oraInst.loc
+OPatch version    : 12.2.0.1.37
+OUI version       : 12.2.0.7.0
+Log file location : /u01/oracle/product/19.3.0/db_1/cfgtoollogs/opatch/opatch2023-11-28_13-25-35PM_1.log
+
+Lsinventory Output file location : /u01/oracle/product/19.3.0/db_1/cfgtoollogs/opatch/lsinv/lsinventory2023-11-28_13-25-35PM.txt
+--------------------------------------------------------------------------------
+Local Machine Information::
+Hostname: dp0017abli.genworth.net
+ARU platform id: 226
+ARU platform description:: Linux x86-64
+
+Installed Top-level Products (1):
+
+Oracle Database 19c                                                  19.0.0.0.0
+There are 1 products installed in this Oracle Home.
+
+
+Interim patches (3) :
+
+Patch  35042068     : applied on Tue Nov 28 13:20:28 EST 2023
+Unique Patch ID:  25183678
+Patch description:  "Database Release Update : 19.19.0.0.230418 (35042068)"
+   Created on 6 Apr 2023, 15:25:04 hrs UTC
+   Bugs fixed:
+     10123661, 1297945, 14570574, 14735102, 15931756, 15959416, 16662822
+     16664572, 16750494, 17275499, 17395507, 17428816, 17468475, 17562236
+     17777718, 18534283, 18697534, 18943905, 19080742, 19138896, 19147630
+	 
+Patch  35050341     : applied on Tue Nov 28 13:11:20 EST 2023
+Unique Patch ID:  25148755
+Patch description:  "OJVM RELEASE UPDATE: 19.19.0.0.230418 (35050341)"
+   Created on 17 Mar 2023, 04:11:10 hrs UTC
+   Bugs fixed:
+     26716835, 28209601, 28674263, 28777073, 29224710, 29254623, 29415774
+     29445548, 29512125, 29540327, 29540831, 29774362, 29942275, 30134746
+     30160625, 30408443, 30534662, 30674373, 30796980, 30855101, 30889443
+     30895577, 31247838, 31306261, 31311732, 31359215, 31494420, 31668872
+     31727233, 31776121, 31844357, 32032733, 32069696, 32124570, 32165759
+     32167592, 32523206, 32587721, 32892883, 33184467, 33223248, 33563137
+     33805155, 33822881, 33872610, 34149263, 34346865, 34450366, 34461697
+     34473578, 34604941, 34786432, 35021301
+
+Patch  29585399     : applied on Thu Apr 18 03:21:33 EDT 2019
+Unique Patch ID:  22840393
+Patch description:  "OCW RELEASE UPDATE 19.3.0.0.0 (29585399)"
+   Created on 9 Apr 2019, 19:12:47 hrs PST8PDT
+   Bugs fixed:
+     27222128, 27572040, 27604329, 27760043, 27877830, 28302580, 28470673
+     28621543, 28642469, 28699321, 28710663, 28755846, 28772816, 28785321
+
+
+dp0017abli.genworth.net /u01/oracle/admin/jobs/db_maint/standby > ./stdbydbstartup.ksh
+
+ps -ef|grep smon
+
+	lsnrctl start (19c listener)
+	ps -ef|grep lsn
+
+crontab -e and copy from crontab.backup.b4patch file and save original crontab.
+
+
+
+
+
+*******************************************************************
+
+

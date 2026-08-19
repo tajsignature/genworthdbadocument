@@ -1,0 +1,79 @@
+12.1.0.1 to 12.1.0.2
+
+
+
+SQL>
+SQL> @$ORACLE_HOME/rdbms/admin/preupgrd.sql
+
+
+
+
+
+
+Loading Pre-Upgrade Package...
+
+
+***************************************************************************
+Executing Pre-Upgrade Checks in ODMXPORT...
+***************************************************************************
+
+
+      ************************************************************
+
+                 ====>> ERRORS FOUND for ODMXPORT <<====
+
+ The following are *** ERROR LEVEL CONDITIONS *** that must be addressed
+                    prior to attempting your upgrade.
+            Failure to do so will result in a failed upgrade.
+
+           You MUST resolve the above errors prior to upgrade
+
+      ************************************************************
+
+      ************************************************************
+
+             ====>> PRE-UPGRADE RESULTS for ODMXPORT <<====
+
+ACTIONS REQUIRED:
+
+1. Review results of the pre-upgrade checks:
+ /dboracle-odmxport/cfgtoollogs/odmxport/preupgrade/preupgrade.log
+
+2. Execute in the SOURCE environment BEFORE upgrade:
+ /dboracle-odmxport/cfgtoollogs/odmxport/preupgrade/preupgrade_fixups.sql
+
+3. Execute in the NEW environment AFTER upgrade:
+ /dboracle-odmxport/cfgtoollogs/odmxport/preupgrade/postupgrade_fixups.sql
+
+      ************************************************************
+
+***************************************************************************
+Pre-Upgrade Checks in ODMXPORT Completed.
+***************************************************************************
+
+***************************************************************************
+***************************************************************************
+SQL>
+    EXECUTE dbms_stats.gather_dictionary_stats;
+ EXECUTE DBMS_STATS.GATHER_FIXED_OBJECTS_STATS;
+
+execute dbms_scheduler.disable ('SYS.XMLDB_NFS_CLEANUP_JOB          ');
+execute dbms_scheduler.disable ('SYS.FILE_WATCHER                   ');
+execute dbms_scheduler.disable ('SYS.PMO_DEFERRED_GIDX_MAINT_JOB    ');
+execute dbms_scheduler.disable ('SYS.CLEANUP_NON_EXIST_OBJ          ');
+execute dbms_scheduler.disable ('SYS.CLEANUP_ONLINE_IND_BUILD       ');
+execute dbms_scheduler.disable ('SYS.CLEANUP_TAB_IOT_PMO            ');
+execute dbms_scheduler.disable ('SYS.CLEANUP_TRANSIENT_TYPE         ');
+execute dbms_scheduler.disable ('SYS.CLEANUP_TRANSIENT_PKG          ');
+execute dbms_scheduler.disable ('SYS.CLEANUP_ONLINE_PMO             ');
+execute dbms_scheduler.disable ('SYS.PURGE_LOG                      ');
+execute dbms_scheduler.disable ('SYS.ORA$AUTOTASK_CLEAN             ');
+execute dbms_scheduler.disable ('SYS.HM_CREATE_OFFLINE_DICTIONARY   ');
+execute dbms_scheduler.disable ('SYS.DRA_REEVALUATE_OPEN_FAILURES   ');
+execute dbms_scheduler.disable ('SYS.BSLN_MAINTAIN_STATS_JOB        ');
+execute dbms_scheduler.disable ('SYS.FGR$AUTOPURGE_JOB              ');
+execute dbms_scheduler.disable ('SYS.RSE$CLEAN_RECOVERABLE_SCRIPT   ');
+execute dbms_scheduler.disable ('SYS.SM$CLEAN_AUTO_SPLIT_MERGE      ');
+execute dbms_scheduler.disable ('SYS.LOAD_OPATCH_INVENTORY          ');
+execute dbms_scheduler.disable ('ORACLE_OCM .MGMT_CONFIG_JOB        ');   
+execute dbms_scheduler.disable ('ORACLE_OCM .MGMT_STATS_CONFIG_JOB  ');   

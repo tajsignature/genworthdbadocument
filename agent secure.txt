@@ -1,0 +1,45 @@
+# 1. Check current agent status and log locations
+./emctl status agent
+
+# 2. Test network connectivity and verify the OMS version
+curl -v -k https://oms-prd.genworth.net:4903/empbs/upload
+
+# 3. Stop and restart the agent to clear active runtime counters
+./emctl stop agent
+./emctl start agent
+
+# 4. Re-secure the agent to trust the upgraded 13.5 OMS (Requires Registration Password)
+./emctl secure agent
+
+# 5. Clear old cached state, force a fresh handshake, and upload pending data
+./emctl clearstate agent
+./emctl pingOMS
+./emctl upload agent
+
+# 6. Verify heartbeat status is restored to green
+./emctl status agent
+
+
+
+#############################################################################
+
+/u01/oracle/product/agent/agent13c/13.4/agent_inst/bin
+./emctl status agent
+
+
+curl -v -k https://oms-prd.genworth.net:4903/empbs/upload
+
+
+./emctl stop agent
+./emctl start agent
+
+
+./emctl secure agent
+
+
+./emctl clearstate agent
+./emctl pingOMS
+./emctl upload agent
+
+
+./emctl status agent

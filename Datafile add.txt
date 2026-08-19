@@ -1,0 +1,150 @@
+
+Tablespace:
+
+
+select name from v$datafile;
+select name from v$PEGA_DATApfile;
+
+set lines 200;
+SELECT
+   df.tablespace_name,
+   ROUND(df.total_size_gb, 2) AS total_size_gb,
+   ROUND(NVL(f.free_size_gb, 0), 2) AS free_size_gb,
+   ROUND(df.total_size_gb - NVL(f.free_size_gb, 0), 2) AS used_size_gb,
+   ROUND(((df.total_size_gb - NVL(f.free_size_gb, 0)) / df.total_size_gb) * 100, 2) AS used_percentage
+FROM
+   (SELECT tablespace_name, SUM(bytes) / 1024 / 1024 / 1024 AS total_size_gb
+    FROM dba_data_files
+    GROUP BY tablespace_name) df
+LEFT JOIN
+   (SELECT tablespace_name, SUM(bytes) / 1024 / 1024 / 1024 AS free_size_gb
+    FROM dba_free_space
+    GROUP BY tablespace_name) f
+ON df.tablespace_name = f.tablespace_name
+WHERE df.tablespace_name = 'PEGA_DATA';
+
+#################################################################################################################################
+select FILE_NAME,sum(bytes/1024/1024/1024) from dba_data_files where TABLESPACE_NAME='PEGA_DATA' group by FILE_NAME;---file location
+
+select FILE_NAME,TABLESPACE_NAME from dba_data_files where FILE_NAME ='/u30/oradata/p1expr/p1expr_PEGA_DATA_d080.dbf';---script too check datafile is available or not
+#################################################################################################################################
+select sum(bytes)/1024/1024 from dba_data_files where tablespace_name='PEGA_DATA';
+
+select TABLESPACE_NAME ,tablespace_size/1024/1024/1024 totalGB ,ALLOCATED_SPACE/1024/1024/1024 AllocSpaceGB ,   free_space/1024/1024/1024 FreeSpaceGB From dba_PEGA_DATAp_free_space ;
+
+
+
+/u17/oradata/parc/data/parc_PEGA_DATA01.dbf
+
+alter tablespace PEGA_DATA  add datafile '/u06/oradata/m1lyndba/data/PEGA_DATA02.dbf' size 30G;
+alter tablespace PEGA_DATA  add datafile '/u32/oradata/p7bpm_test/data/PEGA_DATA24.dbf' size 30G;
+alter tablespace PEGA_DATA  add datafile '/u32/oradata/p7bpm_test/data/PEGA_DATA25.dbf' size 30G;
+alter tablespace PEGA_DATA  add datafile '/u06/oradata/m1lyndba/data/PEGA_DATA_02.dbf' size 30G;
+
+alter database datafile'/u06/oradata/m1lyndba/data/PEGA_DATA_02.dbf'autoextend on maxsize unlimited;
+'/u06/oradata/p1ltcent/data/p1ltcent_PEGA_DATA 046.dbf' SIZE 30G AUTOEXTEND OFF,
+
+select  tablespace_name, round(sum(bytes)/1024/1024/1024 ,2) as free_space
+from   user_free_space where  tablespace_name = 'PEGA_DATA'GROUP BY TABLESPACE_NAME;
+
+ select name,open_mode from v$database;
+
+alter tablespace PEGA_DATA  add datafile '/u06/oradata/p1ltcent/data/p1ltcent_PEGA_DATA 54.dbf' size 30G;
+
+SELECT tablespace_name, SUM(bytes)/1024/1024 AS "Size (MB)" FROM dba_data_files GROUP BY 'PEGA_DATA';
+SELECT tablespace_name, SUM(bytes)/1024/1024 AS "Size (MB)" FROM dba_data_files GROUP BY 'PEGA_DATA ';
+#################################################################################################################################
+SQL> show parameter db_files
+
+NAME                                 TYPE        VALUE
+------------------------------------ ----------- ------------------------------
+db_files                             integer     1200
+SQL>  select count(*) from dba_data_files;
+
+  COUNT(*)
+----------
+      1200
+
+SQL> alter sysPEGA_DATA set db_files=2500 scope=spfile;
+
+SysPEGA_DATA altered.
+#################################################################################################################################
+
+alter database datafile'/u02/oradata/m1ltcent/data/PEGA_DATAp04.dbf'autoextend on maxsize unlimited;
+#################################################################################################################################
+col "Tablespace" for a22
+col "Used MB" for 99,999,999
+col "Free MB" for 99,999,999
+col "Total MB" for 99,999,999
+select df.tablespace_name "Tablespace",
+totalusedspace "Used MB",
+(df.totalspace - tu.totalusedspace) "Free MB",
+df.totalspace "Total MB",
+round(100 * ( (df.totalspace - tu.totalusedspace)/ df.totalspace))
+"Pct. Free"
+from
+(select tablespace_name,
+round(sum(bytes) / 1048576) TotalSpace
+from dba_data_files
+group by tablespace_name) df,
+(select round(sum(bytes)/(1024*1024)) totalusedspace, tablespace_name
+from dba_segments
+group by tablespace_name) tu
+where df.tablespace_name = PEGA_DATA ;
+
+SELECT PROPERTY_VALUE
+FROM DATABASE_PROPERTIES
+WHERE PROPERTY_NAME = 'DEFAULT_PEGA_DATAP_TABLESPACE';
+
+
+select name from v$PEGA_DATApfile;
+
+
+
+select TABLESPACE_NAME ,tablespace_size/1024/1024/1024 totalGB ,ALLOCATED_SPACE/1024/1024/1024 AllocSpaceGB ,   free_space/1024/1024/1024 FreeSpaceGB From dba_PEGA_DATAp_free_space ;
+#################################################################################################################################
+
+Script to check all tablespace size and utilization.
+
+set pages 999
+set lines 400
+SELECT df.tablespace_name tablespace_name,
+ max(df.autoextensible) auto_ext,
+ round(df.maxbytes / (1024 * 1024), 2) max_ts_size,
+ round((df.bytes - sum(fs.bytes)) / (df.maxbytes) * 100, 2) max_ts_pct_used,
+ round(df.bytes / (1024 * 1024), 2) curr_ts_size,
+ round((df.bytes - sum(fs.bytes)) / (1024 * 1024), 2) used_ts_size,
+ round((df.bytes-sum(fs.bytes)) * 100 / df.bytes, 2) ts_pct_used,
+ round(sum(fs.bytes) / (1024 * 1024), 2) free_ts_size,
+ nvl(round(sum(fs.bytes) * 100 / df.bytes), 2) ts_pct_free
+FROM dba_free_space fs,
+ (select tablespace_name,
+ sum(bytes) bytes,
+ sum(decode(maxbytes, 0, bytes, maxbytes)) maxbytes,
+ max(autoextensible) autoextensible
+ from dba_data_files
+ group by tablespace_name) df
+WHERE fs.tablespace_name (+) = df.tablespace_name
+GROUP BY df.tablespace_name, df.bytes, df.maxbytes
+UNION ALL
+SELECT df.tablespace_name tablespace_name,
+ max(df.autoextensible) auto_ext,
+ round(df.maxbytes / (1024 * 1024), 2) max_ts_size,
+ round((df.bytes - sum(fs.bytes)) / (df.maxbytes) * 100, 2) max_ts_pct_used,
+ round(df.bytes / (1024 * 1024), 2) curr_ts_size,
+ round((df.bytes - sum(fs.bytes)) / (1024 * 1024), 2) used_ts_size,
+ round((df.bytes-sum(fs.bytes)) * 100 / df.bytes, 2) ts_pct_used,
+ round(sum(fs.bytes) / (1024 * 1024), 2) free_ts_size,
+ nvl(round(sum(fs.bytes) * 100 / df.bytes), 2) ts_pct_free
+FROM (select tablespace_name, bytes_used bytes
+ from V$PEGA_DATAp_space_header
+ group by tablespace_name, bytes_free, bytes_used) fs,
+ (select tablespace_name,
+ sum(bytes) bytes,
+ sum(decode(maxbytes, 0, bytes, maxbytes)) maxbytes,
+ max(autoextensible) autoextensible
+ from dba_PEGA_DATAp_files
+ group by tablespace_name) df
+WHERE fs.tablespace_name (+) = df.tablespace_name
+GROUP BY df.tablespace_name, df.bytes, df.maxbytes
+ORDER BY 4 DESC;

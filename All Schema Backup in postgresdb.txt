@@ -1,0 +1,27 @@
+All Schema Backup in postgresdb: 
+ cd /apps/oracle/install/postgresql/postgrey12/bin
+
+./pg_dump -U postgres -h localhost -d t1dgairflow -F p > /backup/test/full_schema_backup.sql
+
+Quick DBA Double-Check
+As an Oracle DBA, you know the "backup isn't a backup until you've tested the restore." If you want to see exactly which schemas were included in that 3GB file without actually restoring it, you can run this:
+
+grep "CREATE SCHEMA" full_schema_backup.sql
+This will list every schema that was captured in the dump.
+
+#######################################################	VERIFY BACKUP#############
+dd0174alyn.genworth.net /backup/test > tail -n 5 full_schema_backup.sql
+
+--
+-- PostgreSQL database dump complete
+--
+
+dd0174alyn.genworth.net /backup/test >
+
+#####################################################
+
+How to see EVERYTHING in the backup
+If you want to see every schema mentioned in that 3GB file (including the ones that were already there), try this command:
+
+Bash
+grep -E "Schema: |CREATE SCHEMA" full_schema_backup.sql | sort -u

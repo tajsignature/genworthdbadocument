@@ -1,0 +1,45 @@
+SHUTDOWN IMMEDIATE;
+STARTUP MOUNT;
+ALTER DATABASE OPEN READ ONLY;
+ALTER DATABASE RECOVER MANAGED STANDBY DATABASE DISCONNECT FROM SESSION;
+
+SQL> select database_role, open_mode from v$database;
+
+ set lines 499
+SELECT DATABASE_ROLE, DB_UNIQUE_NAME INSTANCE, OPEN_MODE, PROTECTION_MODE, PROTECTION_LEVEL, SWITCHOVER_STATUS FROM V$DATABASE;
+
+
+SELECT MAX(SEQUENCE#), THREAD# FROM V$ARCHIVED_LOG WHERE RESETLOGS_CHANGE# = (SELECT MAX(RESETLOGS_CHANGE#) FROM V$ARCHIVED_LOG) GROUP BY THREAD#;SQL>
+DATABASE_ROLE    INSTANCE                       OPEN_MODE            PROTECTION_MODE      PROTECTION_LEVEL     SWITCHOVER_STATUS
+---------------- ------------------------------ -------------------- -------------------- -------------------- --------------------
+PHYSICAL STANDBY p1ltcnb_stdby                  READ ONLY WITH APPLY MAXIMUM PERFORMANCE  MAXIMUM PERFORMANCE  NOT ALLOWED
+
+SQL> SQL> SQL>
+
+MAX(SEQUENCE#)    THREAD#
+-------------- ----------
+        241292          1
+
+SQL> select process,status from v$managed_standby;
+
+PROCESS   STATUS
+--------- ------------
+ARCH      CLOSING
+DGRD      ALLOCATED
+DGRD      ALLOCATED
+ARCH      CLOSING
+ARCH      CLOSING
+ARCH      CLOSING
+MRP0      APPLYING_LOG
+RFS       IDLE
+RFS       IDLE
+RFS       IDLE
+RFS       IDLE
+
+PROCESS   STATUS
+--------- ------------
+RFS       IDLE
+
+12 rows selected.
+
+SQL>

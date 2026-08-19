@@ -1,0 +1,51 @@
+SELECT table_name FROM user_tables WHERE table_name = 'GNW_SOUL_STG2.GL_JE_HEADERS';
+
+
+select segment_name,segment_type, sum(bytes/1024/1024/1024) GB
+ from dba_segments
+ where segment_name='GNW_SOUL_STG2.GL_JE_HEADERS' 
+group by segment_name,segment_type;
+
+SELECT owner, table_name
+FROM dba_tables
+WHERE table_name LIKE '%GL_JE_HEADERS%';
+
+
+Table
+
+
+USERID= '/ as sysdba'
+TABLES=GNW_SOUL_STG2.GL_JE_HEADERS 
+DIRECTORY=RITM0710014 
+DUMPFILE=GL_JE_HEADERS_metadata_table.dmp 
+LOGFILE=export_GL_JE_HEADERS_metadata_table.log 
+CONTENT=METADATA_ONLY
+
+nohup expdp parfile=GL_JE_HEADERS_metadata.par &
+
+
+Impdp:
+
+USERID= '/ as sysdba'
+DIRECTORY=RITM0710014
+DUMPFILE=GL_JE_HEADERS_metadata_table.dmp
+LOGFILE=import_new_table_structure.log
+REMAP_TABLE=GNW_SOUL_STG2.GL_JE_HEADERS:GNW_SOUL_STG2.GL_JE_HEADERS_TEST_DR
+TABLE_EXISTS_ACTION=REPLACE
+
+nohup impdp parfile=impdp_GL_JE_HEADERS_metadata.par &
+
+
+connect / as sysdba
+create or replace directory RITM0710014 as '/backup/RITM0710014';
+grant read,write on directory RITM0710014 to system;
+
+
+select segment_name,segment_type, sum(bytes/1024/1024/1024) GB
+ from dba_segments
+ where segment_name='GNW_SOUL_STG2.GL_JE_HEADERS' 
+group by segment_name,segment_type;
+
+SELECT owner, table_name
+FROM dba_tables
+WHERE table_name LIKE '%GL_JE_HEADERS%';

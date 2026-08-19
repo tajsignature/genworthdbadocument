@@ -1,0 +1,62 @@
+cat /u01/oracle/admin/jobs/Apex_ORDS/apex_ords25_status_check.ksh
+#!/bin/ksh
+################################################################################
+## Script: monitor_ords_ksh.sh
+## Purpose: Check for the specific ORDS Java process and send an email alert if it is down.
+## Author: Mohammed Mussaib Uddin
+## Modified on: 1 Oct, 2025
+################################################################################
+
+# --- Configuration ---
+# Email recipient for the alert
+EMAIL_RECIPIENT="uslitcsinfra-databaseadmsvcs@genworth.com,mohammedmussaib.uddin@genworth.com"
+
+# The unique key to identify the specific ORDS Java process.
+ORDS_PROCESS_KEY="/u01/oracle/ords25/ords.war --config /u01/oracle/ords25/config serve --port 8081"
+
+# ORDS Version (Used for clarity in the email)
+ORDS_VERSION="V25.2.3.r2241517"
+
+# Java Home (Used in the restart instructions)
+JAVA_HOME_PATH="/usr/lib/jvm/jre-17-openjdk-17.0.16.0.8-2.el8.x86_64"
+
+# Get the server hostname
+SERVER_HOSTNAME=$(uname -n)
+
+# --- Monitoring Logic ---
+
+# Classic ps/grep/wc method for reliability in ksh environments
+counter=$(ps -ef | grep -F "$ORDS_PROCESS_KEY" | grep -v "grep" | wc -l)
+
+# --- Conditional Check and Alert ---
+
+# Check if the process count is 0 (ORDS is down)
+if [[ "$counter" -eq 0 ]]; then
+
+    # Send the email alert with the corrected body
+    mailx -s "CRITICAL ALERT: Apex ORDS Down on $SERVER_HOSTNAME" "$EMAIL_RECIPIENT" <<INNER_EOF
+Hi All,
+
+It appears that **(Apex ORDS $ORDS_VERSION)** on **$SERVER_HOSTNAME** is down. Please look into it at the earliest.
+
+Please start ORDS as mentioned below steps.
+Set below Env varibale & then run below nohup command
+
+export PATH="\$PATH:/u01/oracle/ords25/bin"
+export JAVA_HOME="$JAVA_HOME_PATH"
+export PATH="\$JAVA_HOME/bin:\$PATH"
+
+
+    nohup /u01/oracle/ords25/bin/ords --config /u01/oracle/ords25/config serve --port 8081 > ords_standalone.log 2>&1 &
+
+
+Thanks,
+Database Team
+INNER_EOF
+
+else
+    # ORDS is running
+    echo "Apex ORDS is Up. Found $counter running ORDS processes matching the unique key."
+fi
+#################################################
+dd0173alyn.genworth.net /u01/oracle/admin >

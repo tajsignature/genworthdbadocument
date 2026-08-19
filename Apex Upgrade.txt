@@ -1,0 +1,155 @@
+####################################################################################
+
+APEX Password Reset for ADMIN user.
+
+SQL> select username  from dba_users where username like '%APEX%';
+
+USERNAME
+--------------------------------------------------------------------------------
+APEX_PUBLIC_USER
+APEX_040200
+
+SQL> alter session set current_schema =APEX_210200;
+ERROR:
+ORA-01435: user does not exist
+
+
+SQL>  alter session set current_schema =APEX_040200;
+
+Session altered.
+
+SQL> @apxchpwd.sql
+Enter a value below for the password for the Application Express ADMIN user.
+
+
+Enter a password for the ADMIN user              []
+
+Session altered.
+
+...changing password for ADMIN
+
+PL/SQL procedure successfully completed.
+
+SQL>
+#############################################################################################################
+
+Precheck for apex upgrade.
+
+
+SQL> select name,open_mode from v$database;
+
+NAME      OPEN_MODE
+--------- --------------------
+T1TPMS    READ WRITE
+
+
+sql>
+Col Comp_name Format a22
+Col Status Format a12
+Select Comp_name, status, Version
+From Dba_Registry
+Order by Comp_name;
+
+COMP_NAME                                                    STATUS       VERSION
+------------------------------------------------------------ ------------ ------------------------------
+JServer JAVA Virtual Machine                                 VALID        19.0.0.0.0
+Oracle Application Express                                   VALID        4.2.5.00.08
+Oracle Database Catalog Views                                VALID        19.0.0.0.0
+Oracle Database Java Packages                                VALID        19.0.0.0.0
+Oracle Database Packages and Types                           VALID        19.0.0.0.0
+Oracle Real Application Clusters                             OPTION OFF   19.0.0.0.0
+Oracle Text                                                  VALID        19.0.0.0.0
+Oracle Workspace Manager                                     VALID        19.0.0.0.0
+Oracle XDK                                                   VALID        19.0.0.0.0
+Oracle XML Database                                          VALID        19.0.0.0.0
+
+10 rows selected.
+
+OR
+
+
+
+SQL>  select COMP_ID , COMP_NAME , VERSION , STATUS , SCHEMA from dba_registry where COMP_ID ='APEX';
+
+COMP_ID         COMP_NAME                         VERSION         STATUS     SCHEMA
+--------------- --------------------------------- --------------- ---------- -------
+APEX            Oracle Application Express        4.2.5.00.08     VALID      APEX_04
+                                                                             0200
+
+
+
+
+SQL> select name,open_mode from v$database;
+
+NAME      OPEN_MODE
+--------- --------------------
+T1TPMS    READ WRITE
+
+SQL>
+
+
+SQL> select name,open_mode from v$database;
+
+NAME      OPEN_MODE
+--------- --------------------
+T1TPMS    READ WRITE
+
+SQL>
+SQL> select version_no from apex_release;
+
+VERSION_NO
+--------------------------------------------------------------------------------
+4.2.5.00.08
+
+
+           
+
+
+
+SQL> create restore point T1TPMS_before_APEXupgrade_17dec24 guarantee flashback database;
+
+Restore point created.
+
+col name for a20
+col GUARANTEE_FLASHBACK_DATABASE for a10
+col TIME for a60
+set lines 190
+select NAME,GUARANTEE_FLASHBACK_DATABASE,TIME from V$restore_point;
+
+
+@apexins.sql SYSAUX SYSAUX TEMP /i/ 
+
+###################################################################################
+Thank you for installing Oracle APEX 24.1.0
+
+Oracle APEX is installed in the APEX_240100 schema.
+
+The structure of the link to the Oracle APEX administration services is as follows:
+http://host:port/ords/apex_admin
+
+The structure of the link to the Oracle APEX development interface is as follows:
+http://host:port/ords
+
+
+timing for: Phase 3 (Switch)
+Elapsed:    0.60
+
+
+timing for: Complete Installation
+Elapsed:    8.57
+
+SYS>
+###################################################################################
+dd0175alyn.genworth.net /backup/apex_prechecks/apex > locate apex_epg_config.sql
+/u01/oracle/product/12.1.0/db_1/apex/apex_epg_config.sql
+/u01/oracle/product/19.3.0/db_1/apex/apex_epg_config.sql
+dd0175alyn.genworth.net /backup/apex_prechecks/apex > cd /u01/oracle/product/19.3.0/db_1/apex/
+dd0175alyn.genworth.net /u01/oracle/product/19.3.0/db_1/apex >
+
+
+@apex_epg_config.sql 
+
+
+11.	@apxchpwd.sql
+
+R!clyn_db16

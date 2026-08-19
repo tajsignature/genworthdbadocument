@@ -1,0 +1,168 @@
+
+mkdir -pv /u01/oracle/product/19.0.0.0/db_1
+mkdir -pv /u01/oracle/product/19.0.0.0/oraInventory19.0.0.0
+mkdir -pv /backup/temp
+
+ls -ld /u01/oracle/product/19.0.0.0/db_1
+ls -ld /u01/oracle/product/19.0.0.0/oraInventory19.0.0.0
+ls -ld /backup/temp
+#############################################################################################################################
+If required:
+
+chown -R oracle:dba /u01/oracle/product/19.0.0.0/db_1
+chmod -R 777 /u01/oracle/product/19.0.0.0/db_1
+
+chown -R oracle:dba /u01/oracle/product/19.0.0.0/oraInventory19.0.0.0
+chmod -R 777 /u01/oracle/product/19.0.0.0/oraInventory19.0.0.0
+
+#############################################################################################################################
+
+
+---------------  Unzip/Untar the Oracle Software  --------------------------
+nohup unzip -o /backup/db_home_2022-01-05_07-39-06PM.zip -d /u01/oracle/product/19.0.0.0/db_1/  &
+
+ unzip -o db_home_2021-08-31_11-40-37PM.zip -d /u01/oracle/product/19.0.0.0/db_1/
+ 
+ #############################################################################################################################
+EDit response file:
+
+vi /u01/oracle/product/19.0.0.0/db_1/install/response/db_install.rsp
+                    
+INVENTORY_LOCATION=/u01/oracle/product/19.0.0.0/oraInventory19.0.0.0
+ORACLE_HOME=/u01/oracle/product/19.0.0.0/db_1
+ORACLE_BASE=/u01/oracle/product/19.0.0.0/db_1
+
+#############################################################################################################################
+
+[oracle@dp0030alli db_1]$ cat oraInst.loc
+inventory_loc=/u01/oracle/oraInventory
+inst_group=dba
+
+---------------- Create oraInst.loc file   --------------------------
+cat 1>/u01/oracle/product/19.0.0.0/db_1/oraInst.loc <<EOF
+inventory_loc=/u01/oracle/product/19.0.0.0/oraInventory19.0.0.0
+inst_group=dba
+EOF
+############################################################################################################################
+export ORA_INVENTORY=/u01/oracle/product/19.0.0.0/oraInventory19.0.0.0
+export ORACLE_UNQNAME=
+export ORACLE_BASE=/u01/oracle/product/19.0.0.0/db_1
+export ORACLE_HOME=/u01/oracle/product/19.0.0.0/db_1
+export ORACLE_SID=
+export TNS_ADMIN=/u01/oracle/product/19.0.0.0/db_1/network/admin
+export LD_LIBRARY_PATH=/u01/oracle/product/19.0.0.0/db_1/lib
+export PATH=/usr/local/bin:/bin:/usr/bin:/usr/local/sbin:/usr/sbin:/u01/oracle/product/19.0.0.0/db_1/bin:/u01/oracle/product/19.0.0.0/db_1/OPatch:/bin
+
+export TMP=/backup/temp
+export TMPDIR=/backup/temp
+env | grep ORA
+env | grep TMP
+############################################################################################################################
+
+
+############################################################################################################################
+1 Method :
+
+cd /u01/oracle/product/19.0.0.0/db_1/
+
+nohup ./runInstaller  -silent -responseFile /u01/oracle/product/19.0.0.0/db_1/install/response/db_install.rsp &
+
+                                                 OR
+#############################################################################################################################
+
+2 Method : Silent installation:
+
+export ORA_INVENTORY=/u01/oracle/product/19.0.0.0/oraInventory19.0.0.0
+export ORACLE_UNQNAME=
+export ORACLE_BASE=/u01/oracle/product/19.0.0.0/db_1
+export ORACLE_HOME=/u01/oracle/product/19.0.0.0/db_1
+export ORACLE_SID=
+export TNS_ADMIN=/u01/oracle/product/19.0.0.0/db_1/network/admin
+export LD_LIBRARY_PATH=/u01/oracle/product/19.0.0.0/db_1/lib
+export PATH=/usr/local/bin:/bin:/usr/bin:/usr/local/sbin:/usr/sbin:/u01/oracle/product/19.0.0.0/db_1/bin:/u01/oracle/product/19.0.0.0/db_1/OPatch:/bin
+export TMP=/backup/temp
+export TMPDIR=/backup/temp
+
+cd $ORACLE_HOME
+
+nohup /u01/oracle/product/19.0.0.0/db_1/runInstaller -ignorePrereq -waitforcompletion -silent \
+-responseFile ${ORACLE_HOME}/install/response/db_install.rsp \
+oracle.install.option=INSTALL_DB_SWONLY \
+UNIX_GROUP_NAME=dba \
+INVENTORY_LOCATION=${ORA_INVENTORY} \
+SELECTED_LANGUAGES=en,en_GB \
+ORACLE_HOME=${ORACLE_HOME} \
+ORACLE_BASE=${ORACLE_BASE} \
+oracle.install.db.InstallEdition=EE \
+oracle.install.db.OSDBA_GROUP=dba \
+oracle.install.db.OSBACKUPDBA_GROUP=dba \
+oracle.install.db.OSDGDBA_GROUP=dba \
+oracle.install.db.OSKMDBA_GROUP=dba \
+oracle.install.db.OSRACDBA_GROUP=dba \
+oracle.install.db.rootconfig.executeRootScript=false \
+SECURITY_UPDATES_VIA_MYORACLESUPPORT=false \
+DECLINE_SECURITY_UPDATES=true &
+
+----------- Execute root scripts   --------------------------
+# /u01/oracle/product/19.0.0.0/oraInventory19.0.0.0/orainstRoot.sh
+# /u01/oracle/product/19.0.0.0/db_1/root.sh
+#############################################################################################################################
+**********IF Required************************************
+  --------------------------Opatch Update ( This step required if we are using the base binary)   --------------------------
+mv /u01/oracle/product/19.0.0.0/db_1/OPatch /u01/oracle/product/19.0.0.0/db_1/OPatch_BKP
+unzip -o /backup/software_20210706/p6880880_190000_Linux-x86-64.zip -d /u01/oracle/product/19.0.0.0/db_1/
+
+#############################################################################################################################
+-------------------------- 19.11 Patch Apply:   --------------------------
+cd /backup/software_20210706/
+unzip p32218454_190000_Linux-x86-64.zip
+
+
+export ORA_INVENTORY=/u01/oracle/product/19.0.0.0/oraInventory19.0.0.0
+export ORACLE_UNQNAME=
+export ORACLE_BASE=/u01/oracle/product/19.0.0.0/db_1
+export ORACLE_HOME=/u01/oracle/product/19.0.0.0/db_1
+export ORACLE_SID=
+export TNS_ADMIN=/u01/oracle/product/19.0.0.0/db_1/network/admin
+export LD_LIBRARY_PATH=/u01/oracle/product/19.0.0.0/db_1/lib
+export PATH=/usr/local/bin:/bin:/usr/bin:/usr/local/sbin:/usr/sbin:/u01/oracle/product/19.0.0.0/db_1/bin:/u01/oracle/product/19.0.0.0/db_1/OPatch:/bin
+
+
+export TMP=/backup/temp
+export TMPDIR=/backup/temp
+env | grep ORA
+env | grep TMP
+
+$ORACLE_HOME/OPatch/opatch prereq CheckConflictAgainstOHWithDetail -phBaseDir /backup/software_20210706/32218454
+cd /backup/software_20210706/32218454
+
+$ORACLE_HOME/OPatch/opatch apply
+exit
+#############################################################################################################################
+
+-------------------------- Evidences:   --------------------------
+
+export ORA_INVENTORY=/u01/oracle/product/19.0.0.0/oraInventory19.0.0.0
+export ORACLE_UNQNAME=
+export ORACLE_BASE=/u01/oracle/product/19.0.0.0/db_1
+export ORACLE_HOME=/u01/oracle/product/19.0.0.0/db_1
+export ORACLE_SID=
+export TNS_ADMIN=/u01/oracle/product/19.0.0.0/db_1/network/admin
+export LD_LIBRARY_PATH=/u01/oracle/product/19.0.0.0/db_1/lib
+export PATH=/usr/local/bin:/bin:/usr/bin:/usr/local/sbin:/usr/sbin:/u01/oracle/product/19.0.0.0/db_1/bin:/u01/oracle/product/19.0.0.0/db_1/OPatch:/bin
+
+export TMP=/backup/temp
+export TMPDIR=/backup/temp
+
+Evidence:
+date
+hostname
+$ORACLE_HOME/jdk/bin/java -version
+$ORACLE_HOME/OPatch/jre/bin/java -version
+which opatch
+opatch version
+opatch lspatches
+which sqlplus 
+sqlplus /nolog
+
+

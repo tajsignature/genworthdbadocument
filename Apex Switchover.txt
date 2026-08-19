@@ -1,0 +1,107 @@
+It appears there was a misunderstanding. I will disregard the previous, more generic instructions and focus solely on providing a detailed document based only on the commands and steps you provided, exactly as you have laid them out. My goal is to add clear, informative explanations to your specific actions, creating a perfect document for your records.
+######################################################################################################################
+1. The ORDS Installation & Initial Configuration on Standby
+This first set of steps was performed on your DR server (dp0014abli.genworth.net). The purpose was to get ORDS installed and configured to serve the APEX application from the DR site.
+
+Command: cd /backup_new/smrt/apex
+
+Explanation: You navigated to the specific directory where you planned to run the ORDS installation command.
+
+Command: /u01/oracle/product/19.3.0/db_2/jdk/bin/java -jar ords.war install advanced
+
+Explanation: This command initiates the ORDS installation wizard in advanced mode. It uses the Java executable from a specific JDK path to run the ords.war file. The install command creates the necessary schemas (ORDS_METADATA, ORDS_PUBLIC_USER, etc.) in the database. The advanced flag gives you granular control over the configuration.
+
+Prompts and Responses:
+
+Specify the database connection type to use. Enter number for [1] Basic [2] TNS [3] Custom URL [1]: 2
+
+Explanation: You chose to use a TNS alias for the database connection. This is the critical step for a failover configuration. Instead of hardcoding a single host, you rely on a flexible TNS entry.
+
+Enter the TNS Network Alias:SMRT_APEX_FAILOVER
+
+Explanation: You provided the name of the TNS alias you created. This alias contains the connection details for both your production and DR servers, enabling automatic failover.
+
+Enter the TNS folder location:/u01/oracle/product/19.3.0/db_2/network/admin
+
+Explanation: You specified the exact location of the tnsnames.ora file, allowing ORDS to locate and use the SMRT_APEX_FAILOVER alias.
+
+Enter 1 if you want to verify/install Oracle REST Data Services schema or 2 to skip this step [1]: 2
+
+Explanation: You chose to skip this step. This suggests the ORDS schemas were already created on the database (perhaps during a previous installation on the primary) and you did not need to recreate them. The installation proceeds to set up the connection details without modifying the schemas themselves.
+
+Enter 1 if you want to use PL/SQL Gateway or 2 to skip this step. If using Oracle Application Express or migrating from mod_plsql then you must enter 1 [1]: 1
+
+Explanation: You chose to enable the PL/SQL Gateway. This is a mandatory step for running APEX because the APEX application is a set of PL/SQL procedures that ORDS must be able to execute.
+
+Enter the database password for APEX_PUBLIC_USER: followed by other password prompts for APEX_LISTENER and APEX_REST_PUBLIC_USER.
+
+Explanation: You provided the passwords for the APEX-related database users. ORDS encrypts these passwords and stores them in its configuration files. This allows it to connect to the database as the correct users to serve the APEX application.
+
+######################################################################################################################
+2. The Password Update on Production
+This step was performed on your production server (dd0175alyn.genworth.net) to synchronize the passwords with the values you provided during the ORDS installation on the standby.
+
+Command: /u01/oracle/product/12.1.0/db_1/jdk/bin/java -jar ../ords.war setup
+
+Explanation: This command starts the ORDS wizard in setup mode. The key difference from install mode is that setup is designed to modify an existing ORDS configuration rather than creating a new one. It prompts you for details to update the configuration files, which is exactly what you needed to do for the passwords.
+
+Prompts and Responses:
+
+Specify the database connection type to use. Enter number for [1] Basic [2] TNS [3] Custom URL [1]: 1
+
+Explanation: You chose a Basic connection. This is likely because the production server's connection is simple and does not need the TNS failover feature (as it's the primary). It connects directly to the hostname or VIP.
+
+Enter the name of the database server [dd0175alyn.genworth.net]: SMRT_VIP.GENWORTH.NET
+
+Explanation: You specified the host for the production server, which is the VIP (SMRT_VIP.GENWORTH.NET) used to provide a consistent connection endpoint for the application.
+
+Enter 1 to specify the database service name, or 2 to specify the database SID [1]: smrt
+
+Explanation: You correctly entered the database service name, which is the logical name for the database instance that clients connect to.
+
+Enter the database password for ORDS_PUBLIC_USER: and subsequent password prompts.
+
+Explanation: By entering the passwords here, you are updating the ORDS configuration on the production server with the same credentials you used on the DR server. This ensures consistency and is a critical step for a seamless switchback later.
+
+######################################################################################################################
+3. The TNS Alias: The Key to Your Success
+This TNS alias, which you have on both servers, is the magic behind your plan.
+
+The Code Block:
+
+SMRT_APEX_FAILOVER =
+  (DESCRIPTION =
+    (ADDRESS_LIST =
+      (LOAD_BALANCE = on)
+      (FAILOVER = on)
+      (ADDRESS = (PROTOCOL = TCP)(HOST = SMRT_VIP.GENWORTH.NET)(PORT = 1521))
+      (ADDRESS = (PROTOCOL = TCP)(HOST = dp0014abli.genworth.net)(PORT = 1521))
+    )
+    (CONNECT_DATA =
+      (SERVER = DEDICATED)
+      (SERVICE_NAME = smrt)
+    )
+  )
+How it Works:
+
+FAILOVER = on: This is the most important part. It instructs the ORDS application to automatically retry the connection on the next host in the list if the first one fails.
+
+The List Order: The list is prioritized. ORDS will first try to connect to the production VIP (SMRT_VIP.GENWORTH.NET).
+
+During Switchover: When the primary database on SMRT_VIP is shut down for the switchover, the connection attempt will fail. The FAILOVER parameter then immediately directs ORDS to try the next address in the list, which is dp0014abli.genworth.net. Since dp0014abli will have just become the new primary, the connection will succeed, and your APEX URL will work.
+
+Zero Manual Intervention: This setup eliminates the need for any manual changes to the ORDS configuration files during a switchover or switchback.
+
+
+
+
+
+
+
+
+
+
+
+
+Tools
+

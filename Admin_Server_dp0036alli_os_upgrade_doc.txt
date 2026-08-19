@@ -1,0 +1,148 @@
+Steps need to follow on dp0036alli during OS upgrade activity 
+************************************************************************
+
+dp0036alli
+
+1. DISABLE CRS to avoid autostart:  (As Root ) 
+
+. setohome +ASM1
+
+ 
+#   /u01/grid/product/12.1.0.2/gi_1/bin/crsctl disable crs
+
+
+2. Stop CRS : (As Root )--on node 1
+
+
+# /u01/grid/product/12.1.0.2/gi_1/bin/crsctl stop crs -f
+
+
+3. upgrade the OS   (Linux team activitity) 
+
+
+4. Unlock CRS (As root ) 
+
+# /u01/grid/product/12.1.0.2/gi_1/crs/install/rootcrs.sh -unlock
+
+
+5. Relink Grid home (As oracle user )
+
+$  /u01/grid/product/12.1.0.2/gi_1/bin/relink all---no need of setting env just run this.
+
+
+6. Root Add (As root )
+
+#  /u01/grid/product/12.1.0.2/gi_1/rdbms/install/rootadd_rdbms.sh
+
+
+7. Lock CRS (As root )
+
+
+#  /u01/grid/product/12.1.0.2/gi_1/crs/install/rootcrs.sh -lock
+
+
+8. Update OS files (As root )
+
+# /u01/grid/product/12.1.0.2/gi_1/crs/install/rootcrs.sh -updateosfiles
+
+Important: Before proceeding with Step-9 on A-Node, Linux-Team will perform Step 1 & Step 2 in B-Node by taking DB Team's confirmation.
+
+OS Prechecks for A Node: (dp0036alli) --- should be taken.
+
+9. Enable CRS for autostart  (As root )
+
+# /u01/grid/product/12.1.0.2/gi_1/bin/crsctl enable crs
+
+
+10. Reboot OS one time . 
+
+we need to verify all the CRS services comes online including databases. 
+
+###########################################################################################################
+
+Once OS upgrade completed,Re-Install imperva agent on both the servers.
+
+###########################################################################################################
+
+command to verify the CRS status : 
+**********************************
+
+ps -ef|grep d.bin
+
+crsctl check crs 
+
+crsctl stat res -t -init
+
+crsctl status resource -t
+
+
+
+expected output:
+****************
+dp0036alli.genworth.net /home/oracle > ps -ef|grep d.bin
+root      22149      1  0  2024 ?        22:39:29 /u01/grid/product/12.1.0.2/gi_1/bin/ohasd.bin reboot
+oracle    27472      1  0  2024 ?        10:58:37 /u01/grid/product/12.1.0.2/gi_1/bin/mdnsd.bin
+oracle    27474      1  0  2024 ?        18:32:18 /u01/grid/product/12.1.0.2/gi_1/bin/evmd.bin
+oracle    27597      1  0  2024 ?        06:07:44 /u01/grid/product/12.1.0.2/gi_1/bin/gpnpd.bin
+oracle    27717      1  2  2024 ?        2-08:42:21 /u01/grid/product/12.1.0.2/gi_1/bin/gipcd.bin
+oracle    28723      1  0  2024 ?        19:20:24 /u01/grid/product/12.1.0.2/gi_1/bin/ocssd.bin
+oracle    33308   3549  0 05:59 pts/14   00:00:00 grep --color=auto d.bin
+root      39432      1  0  2024 ?        13:51:04 /u01/grid/product/12.1.0.2/gi_1/bin/octssd.bin reboot
+root      40779      1  2  2024 ?        2-02:46:43 /u01/grid/product/12.1.0.2/gi_1/bin/osysmond.bin
+root      40810      1  1  2024 ?        1-00:58:30 /u01/grid/product/12.1.0.2/gi_1/bin/crsd.bin reboot
+dp0036alli.genworth.net /home/oracle >
+
+
+[oracle@dp0036alli ~]$ crsctl check crs
+CRS-4638: Oracle High Availability Services is online
+CRS-4535: Cannot communicate with Cluster Ready Services
+CRS-4529: Cluster Synchronization Services is online
+CRS-4533: Event Manager is online
+
+
+dp0036alli.genworth.net /home/oracle > crsctl stat res -t -init
+--------------------------------------------------------------------------------
+Name           Target  State        Server                   State details
+--------------------------------------------------------------------------------
+Cluster Resources
+--------------------------------------------------------------------------------
+ora.asm
+      1        ONLINE  ONLINE       dp0036alli               Started,STABLE
+ora.cluster_interconnect.haip
+      1        ONLINE  ONLINE       dp0036alli               STABLE
+ora.crf
+      1        ONLINE  ONLINE       dp0036alli               STABLE
+ora.crsd
+      1        ONLINE  ONLINE       dp0036alli               STABLE
+ora.cssd
+      1        ONLINE  ONLINE       dp0036alli               STABLE
+ora.cssdmonitor
+      1        ONLINE  ONLINE       dp0036alli               STABLE
+ora.ctssd
+      1        ONLINE  ONLINE       dp0036alli               OBSERVER,STABLE
+ora.diskmon
+      1        OFFLINE OFFLINE                               STABLE
+ora.evmd
+      1        ONLINE  ONLINE       dp0036alli               STABLE
+ora.gipcd
+      1        ONLINE  ONLINE       dp0036alli               STABLE
+ora.gpnpd
+      1        ONLINE  ONLINE       dp0036alli               STABLE
+ora.mdnsd
+      1        ONLINE  ONLINE       dp0036alli               STABLE
+ora.storage
+      1        ONLINE  ONLINE       dp0036alli               STABLE
+--------------------------------------------------------------------------------
+dp0036alli.genworth.net /home/oracle >
+
+
+
+dp0036alli.genworth.net /u01/grid/product/12.1.0.2/gi_1/rdbms/install > ps -ef | grep pmon
+oracle    26557   3549  0 05:55 pts/14   00:00:00 grep --color=auto pmon
+oracle    40302      1  0  2024 ?        00:13:51 asm_pmon_+ASM1
+oracle    42495      1  0  2024 ?        00:09:45 mdb_pmon_-MGMTDB
+oracle   108565      1  0  2024 ?        00:24:58 ora_pmon_p1admsrv1
+dp0036alli.genworth.net /u01/grid/product/12.1.0.2/gi_1/rdbms/install > cd
+dp0036alli.genworth.net /home/oracle >
+
+

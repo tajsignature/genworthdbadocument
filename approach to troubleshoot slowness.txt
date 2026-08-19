@@ -1,0 +1,78 @@
+As a DBA, when a user reports that their job is running significantly slower (from 1 second to 1 minute),
+ your job is to diagnose, identify the root cause, and resolve the issue.
+ Here’s a structured approach to troubleshoot and fix the problem:
+##################################################################################
+🔍 Step 1: Identify the Job
+• Ask the user:
+• Job name or script
+• Object(s) involved (table, procedure, etc.)
+• When the slowness started
+• If there were any recent changes made
+##################################################################################
+🧪 Step 2: Check Execution Plan Changes
+Why? The execution plan might have changed due to stale stats or environment changes.
+-- Get previous and current execution plans
+SELECT * FROM DBA_HIST_SQL_PLAN WHERE SQL_ID = '<sql_id>';
+SELECT * FROM V$SQL_PLAN WHERE SQL_ID = '<sql_id>';
+🔧 Use DBMS_XPLAN.DISPLAY_CURSOR to check current plan:
+SELECT * FROM TABLE(DBMS_XPLAN.DISPLAY_CURSOR('<sql_id>', 0, 'ALLSTATS LAST'));
+
+##################################################################################
+📊 Step 3: Check for Stale or Missing Statistics
+Why? Stale stats can lead the optimizer to choose a bad plan.
+-- Check statistics status
+SELECT table_name, last_analyzed, stale_stats
+FROM dba_tab_statistics
+WHERE table_name = 'YOUR_TABLE_NAME';
+-- If stale, gather fresh stats
+EXEC DBMS_STATS.GATHER_TABLE_STATS('SCHEMA', 'TABLE_NAME');
+
+##################################################################################
+💾 Step 4: Look at System Wait Events
+Why? If system-level waits (I/O, CPU, locks) are high, they can slow down jobs.
+-- Check system wait events
+SELECT * FROM v$session_wait WHERE event NOT LIKE 'SQL*Net%';
+
+##################################################################################
+🧱 Step 5: Lock or Blocking Session Check
+-- Check for locks
+SELECT blocking_session, sid, serial#, wait_class, seconds_in_wait, state
+FROM v$session
+WHERE blocking_session IS NOT NULL;
+
+##################################################################################
+🧠 Step 6: Check SQL History and AWR Reports
+• Use AWR to compare performance before and after slowness.
+-- Get SQL history
+SELECT * FROM dba_hist_sqlstat WHERE sql_id = '<sql_id>';
+• Generate AWR Report for the time range of the issue.
+##################################################################################
+🛠️ Step 7: Check for System Changes
+• Has any of the following changed recently?
+• Database parameters
+• Indexes added/dropped
+• Patches applied
+• Code deployment
+##################################################################################
+🧪 Step 8: Check TEMP/UNDO Usage
+-- Check Temp usage
+SELECT username, tablespace, blocks_used, blocks_free
+FROM v$tempseg_usage;
+-- Check Undo usage
+SELECT * FROM v$undostat ORDER BY begin_time DESC;
+
+##################################################################################
+✅ Final Step: Fix the Issue
+Depending on your findings:
+• Gather statistics
+• Recreate dropped indexes
+• Tune SQL
+• Kill blocking sessions
+• Allocate more resources
+• Pin a good execution plan (SQL Profile or Baseline)
+##################################################################################
+If you’re stuck, you can also:
+• Use SQL Tuning Advisor
+• Trace the session using 10046 trace
+##################################################################################
+Would you like to share the SQL text or AWR/plan details? I can help you analyze it.

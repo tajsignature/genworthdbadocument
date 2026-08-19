@@ -1,0 +1,27 @@
+the requirement is to delete archive log backups automatically (without taking backup), then below shell script can be configured in crontab.
+
+prepare the shell script.
+
+cat rman_arch_del.sh
+
+#!/bin/bash
+export ORACLE_HOME=/u01/oracle/product/19.3.0/db_1
+export ORACLE_SID=p1sptfre
+export PATH=$ORACLE_HOME/bin:$PATH
+
+delBackup () {
+rman log=/home/oracle/arch_del.log << EOF
+connect target /
+DELETE noprompt ARCHIVELOG ALL COMPLETED BEFORE 'sysdate-30';
+CROSSCHECK ARCHIVELOG ALL;
+DELETE EXPIRED ARCHIVELOG ALL;
+exit
+EOF
+}
+# Main
+
+delBackup
+
+Now configure in crontab:
+
+00 22 * * * /u01/app/oracle/rman_arch_del.sh > /tmp/rmanarch.log

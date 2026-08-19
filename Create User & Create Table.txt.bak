@@ -1,0 +1,21 @@
+CREATE USER TEST IDENTIFIED BY Test4user;
+
+CREATE USER TEST IDENTIFIED BY Test4user
+*
+ERROR at line 1:
+ORA-28003: password verification for the specified password failed
+
+
+resolution:
+
+
+
+
+GRANT ALL PRIVILEGES TO TEST;
+grant resource to TEST;
+
+CREATE TABLE TEST.TABLA01 (CAMPO1_1 NUMBER(10),CAMPO1_2 VARCHAR2(20) );
+
+INSERT INTO TEST.TABLA01 VALUES(1, 'This is the new DB');
+commit;
+

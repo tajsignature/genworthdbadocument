@@ -1,0 +1,5 @@
+Hola Juan,
+
+El upgrade de la base se completo de forma correcta, nos apoyan validando que la parte aplicativa este OK, por favor.
+
+Quedo atento, muchas gracias!

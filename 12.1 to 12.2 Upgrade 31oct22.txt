@@ -1,0 +1,278 @@
+
+Connected to:
+Oracle Database 12c Enterprise Edition Release 12.1.0.1.0 - 64bit Production
+With the Partitioning, OLAP, Advanced Analytics and Real Application Testing options
+
+SQL> @$ORACLE_HOME/rdbms/admin/preupgrd.sql
+
+
+
+
+
+
+Loading Pre-Upgrade Package...
+
+
+***************************************************************************
+Executing Pre-Upgrade Checks in ODMXPYME...
+***************************************************************************
+
+
+      ************************************************************
+
+                 ====>> ERRORS FOUND for ODMXPYME <<====
+
+ The following are *** ERROR LEVEL CONDITIONS *** that must be addressed
+                    prior to attempting your upgrade.
+            Failure to do so will result in a failed upgrade.
+
+           You MUST resolve the above errors prior to upgrade
+
+      ************************************************************
+
+      ************************************************************
+
+             ====>> PRE-UPGRADE RESULTS for ODMXPYME <<====
+
+ACTIONS REQUIRED:
+
+1. Review results of the pre-upgrade checks:
+ /dboracle-odmxpyme/cfgtoollogs/odmxpyme/preupgrade/preupgrade.log
+
+2. Execute in the SOURCE environment BEFORE upgrade:
+ /dboracle-odmxpyme/cfgtoollogs/odmxpyme/preupgrade/preupgrade_fixups.sql
+
+3. Execute in the NEW environment AFTER upgrade:
+ /dboracle-odmxpyme/cfgtoollogs/odmxpyme/preupgrade/postupgrade_fixups.sql
+
+      ************************************************************
+
+***************************************************************************
+Pre-Upgrade Checks in ODMXPYME Completed.
+***************************************************************************
+
+***************************************************************************
+***************************************************************************
+SQL>
+
+SQL> @ /dboracle-odmxpyme/cfgtoollogs/odmxpyme/preupgrade/preupgrade_fixups.sql
+Pre-Upgrade Fixup Script Generated on 2022-10-31 07:51:49  Version: 12.1.0.2 Build: 012
+Beginning Pre-Upgrade Fixups...
+Executing in container ODMXPYME
+
+**********************************************************************
+                      [Pre-Upgrade Recommendations]
+**********************************************************************
+
+                        *****************************************
+                        ********* Dictionary Statistics *********
+                        *****************************************
+
+Please gather dictionary statistics 24 hours prior to
+upgrading the database.
+To gather dictionary statistics execute the following command
+while connected as SYSDBA:
+    EXECUTE dbms_stats.gather_dictionary_stats;
+
+^^^ MANUAL ACTION SUGGESTED ^^^
+
+
+           **************************************************
+                ************* Fixup Summary ************
+
+No fixup routines were executed.
+
+           **************************************************
+**************** Pre-Upgrade Fixup Script Complete *********************
+
+PL/SQL procedure successfully completed.
+
+SQL>
+set pagesize 2000
+set lines 2000
+ set long 99999
+select owner,JOB_NAME,ENABLED,state from dba_scheduler_jobs;
+
+
+OWNER                JOB_NAME                       ENABL STATE
+-------------------- ------------------------------ ----- ---------------
+SYS                  XMLDB_NFS_CLEANUP_JOB          FALSE DISABLED
+SYS                  FILE_WATCHER                   FALSE DISABLED
+SYS                  PMO_DEFERRED_GIDX_MAINT_JOB    TRUE  SCHEDULED
+SYS                  CLEANUP_NON_EXIST_OBJ          TRUE  SCHEDULED
+SYS                  CLEANUP_ONLINE_IND_BUILD       TRUE  SCHEDULED
+SYS                  CLEANUP_TAB_IOT_PMO            TRUE  SCHEDULED
+SYS                  CLEANUP_TRANSIENT_TYPE         TRUE  SCHEDULED
+SYS                  CLEANUP_TRANSIENT_PKG          TRUE  SCHEDULED
+SYS                  CLEANUP_ONLINE_PMO             TRUE  SCHEDULED
+SYS                  PURGE_LOG                      TRUE  SCHEDULED
+SYS                  ORA$AUTOTASK_CLEAN             TRUE  SCHEDULED
+SYS                  HM_CREATE_OFFLINE_DICTIONARY   FALSE DISABLED
+SYS                  DRA_REEVALUATE_OPEN_FAILURES   TRUE  SCHEDULED
+SYS                  BSLN_MAINTAIN_STATS_JOB        TRUE  SCHEDULED
+SYS                  FGR$AUTOPURGE_JOB              FALSE DISABLED
+SYS                  RSE$CLEAN_RECOVERABLE_SCRIPT   TRUE  SCHEDULED
+SYS                  SM$CLEAN_AUTO_SPLIT_MERGE      TRUE  SCHEDULED
+SYS                  LOAD_OPATCH_INVENTORY          FALSE DISABLED
+ORACLE_OCM           MGMT_CONFIG_JOB                TRUE  SCHEDULED
+ORACLE_OCM           MGMT_STATS_CONFIG_JOB          TRUE  SCHEDULED
+
+20 rows selected.
+
+SQL
+
+execute dbms_scheduler.disable ('SYS.PMO_DEFERRED_GIDX_MAINT_JOB   ');TRUE  SCHEDULED
+execute dbms_scheduler.disable ('SYS.CLEANUP_NON_EXIST_OBJ         ');TRUE  SCHEDULED
+execute dbms_scheduler.disable ('SYS.CLEANUP_ONLINE_IND_BUILD      ');TRUE  SCHEDULED
+execute dbms_scheduler.disable ('SYS.CLEANUP_TAB_IOT_PMO           ');TRUE  SCHEDULED
+execute dbms_scheduler.disable ('SYS.CLEANUP_TRANSIENT_TYPE        ');TRUE  SCHEDULED
+execute dbms_scheduler.disable ('SYS.CLEANUP_TRANSIENT_PKG         ');TRUE  SCHEDULED
+execute dbms_scheduler.disable ('SYS.CLEANUP_ONLINE_PMO            ');TRUE  SCHEDULED
+execute dbms_scheduler.disable ('SYS.PURGE_LOG                     ');TRUE  SCHEDULED
+execute dbms_scheduler.disable ('SYS.ORA$AUTOTASK_CLEAN            ');TRUE  SCHEDULED
+execute dbms_scheduler.disable ('SYS.DRA_REEVALUATE_OPEN_FAILURES  ');TRUE  SCHEDULED
+execute dbms_scheduler.disable ('SYS.BSLN_MAINTAIN_STATS_JOB       ');TRUE  SCHEDULED
+execute dbms_scheduler.disable ('SYS.RSE$CLEAN_RECOVERABLE_SCRIPT  ');TRUE  SCHEDULED
+execute dbms_scheduler.disable ('SYS.SM$CLEAN_AUTO_SPLIT_MERGE     ');TRUE  SCHEDULED
+
+
+
+ 
+ SELECT username, default_tablespace
+FROM dba_users
+WHERE username in ('SYS','SYSTEM');
+
+
+USERNAME DEFAULT_TABLESPACE
+------------------------------ ------------------------------
+SYSTEM SYSTEM
+SYS SYSTEM
+
+SELECT name, value from SYS.V$PARAMETER WHERE name LIKE '\_%' ESCAPE '\' order by name;
+
+ SQL> Shut immediate;
+
+
+
+export ORA_INVENTORY=/dboracle-odmxpyme/oraInventory12.1.0.2
+export ORACLE_BASE=/dboracle-odmxpyme
+export ORACLE_HOME=/dboracle-odmxpyme/12.1.0.2
+export ORACLE_SID=odmxpyme
+export LD_LIBRARY_PATH=/dboracle-odmxpyme/12.1.0.2/lib
+export PATH=/usr/local/bin:/bin:/usr/bin:/usr/local/sbin:/usr/sbin:/dboracle-odmxpyme/12.1.0.2/bin:/dboracle-odmxpyme/12.1.0.2/OPatch:/bin
+export TMP=/dbbkup01-odmxpyme/temp
+export TMPDIR=/dbbkup01-odmxpyme/temp
+
+
+ cd /dboracle-odmxpyme/12.1.0.2/rdbms/admin/
+
+nohup $ORACLE_HOME/perl/bin/perl catctl.pl -n 6 -l $ORACLE_HOME/diagnostics catupgrd.sql &
+
+
+
+
+upgrade completed
+
+
+post steps
+
+08:06:20 oracle@DBPOPYQAIVLMX01$ cat /etc/oratab
+#
+
+
+
+# This file is used by ORACLE utilities.  It is created by root.sh
+# and updated by either Database Configuration Assistant while creating
+# a database or ASM Configuration Assistant while creating ASM instance.
+
+# A colon, ':', is used as the field terminator.  A new line terminates
+# the entry.  Lines beginning with a pound sign, '#', are comments.
+#
+# Entries are of the form:
+#   $ORACLE_SID:$ORACLE_HOME:<N|Y>:
+#
+# The first and second fields are the system identifier and home
+# directory of the database respectively.  The third field indicates
+# to the dbstart utility that the database should , "Y", or should not,
+# "N", be brought up at system boot time.
+#
+# Multiple entries with the same $ORACLE_SID are not allowed.
+#
+#
+ocmxpym2:/dboracle-ocmxpym2/19.0.0.0:Y
+odmxpyme:/dboracle-odmxpyme/12.1.0.1:Y
+ocmxaud:/dboracle-ocmxaud/12.1.0.1:Y
+
+SID [odmxpyme] OH [/dboracle-odmxpyme/12.1.0.1] PWD [/home/oracle]
+08:06:29 oracle@DBPOPYQAIVLMX01$ vi /etc/oratab
+
+SID [odmxpyme] OH [/dboracle-odmxpyme/12.1.0.1] PWD [/home/oracle]
+08:06:48 oracle@DBPOPYQAIVLMX01$ vi /etc/oratab
+
+SID [odmxpyme] OH [/dboracle-odmxpyme/12.1.0.1] PWD [/home/oracle]
+08:07:23 oracle@DBPOPYQAIVLMX01$ exit
+logout
+# su - oarcel
+su: user oarcel does not exist
+# su - oracle
+
+Instancias obtenidas desde '/etc/oratab':
+-----------------------------------------
+  SID [ ocmxpym2        ] HOME [ /dboracle-ocmxpym2/19.0.0.0              ]
+  SID [ odmxpyme        ] HOME [ /dboracle-odmxpyme/12.1.0.2              ]
+  SID [ ocmxaud         ] HOME [ /dboracle-ocmxaud/12.1.0.1               ]
+
+Indica el SID para la configuracion de variables: odmxpyme
+
+SID [odmxpyme] OH [/dboracle-odmxpyme/12.1.0.2] PWD [/home/oracle]
+08:07:39 oracle@DBPOPYQAIVLMX01$ sqlplus / as sysdba
+
+SQL*Plus: Release 12.1.0.2.0 Production on Tue Jul 5 08:07:47 2022
+
+Copyright (c) 1982, 2014, Oracle.  All rights reserved.
+
+Connected to an idle instance.
+
+SQL> startup
+ORACLE instance started.
+
+Total System Global Area 2147483648 bytes
+Fixed Size                  2926472 bytes
+Variable Size            1291847800 bytes
+Database Buffers          822083584 bytes
+Redo Buffers               30625792 bytes
+Database mounted.
+Database opened.
+SQL> exit
+Disconnected from Oracle Database 12c Enterprise Edition Release 12.1.0.2.0 - 64bit Production
+With the Partitioning, OLAP, Advanced Analytics and Real Application Testing options
+
+SID [odmxpyme] OH [/dboracle-odmxpyme/12.1.0.2] PWD [/home/oracle]
+08:08:04 oracle@DBPOPYQAIVLMX01$ cd /dboracle-odmxpyme/12.1.0.2/rdbms/admin/
+
+SID [odmxpyme] OH [/dboracle-odmxpyme/12.1.0.2] PWD [/dboracle-odmxpyme/12.1.0.2/rdbms/admin]
+08:08:20 oracle@DBPOPYQAIVLMX01$ sqlplus / as sysdba
+
+SQL*Plus: Release 12.1.0.2.0 Production on Tue Jul 5 08:08:30 2022
+
+Copyright (c) 1982, 2014, Oracle.  All rights reserved.
+
+
+Connected to:
+Oracle Database 12c Enterprise Edition Release 12.1.0.2.0 - 64bit Production
+With the Partitioning, OLAP, Advanced Analytics and Real Application Testing options
+
+SQL>@utlu121s.sql
+
+
+
+alter system set compatible='12.1.0.2' scope=spfile;
+set compatitible parameter
+
+
+
+
+
+
+
+

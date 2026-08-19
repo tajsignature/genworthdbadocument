@@ -1,0 +1,32 @@
+m1orm m1phmask m1lioem m1ltcnb m1ltcent p1oem134 m1oem134
+
+
+export ORACLE_HOME=/u01/oracle/product/19.28.0/db_1
+export PATH=$ORACLE_HOME/bin:$PATH
+
+# List of SIDs (Use a clear, separate variable for the list)
+DBS="m1orm m1phmask m1lioem m1ltcnb m1ltcent p1oem134 m1oem134"
+
+for SID in $DBS
+do
+    echo "============================================="
+    echo "Running datapatch for $SID"
+    export ORACLE_SID=$SID
+
+    # Run datapatch, redirecting output to log file
+    $ORACLE_HOME/OPatch/datapatch -verbose >> /exp_backup/19.28_pre_check_do_not_del/datapatch_${SID}.log 2>&1
+    
+    # Check the exit status of the previous command ($?)
+    if [ $? -ne 0 ]; then
+        echo "ERROR: Datapatch FAILED for $SID. Check log: /exp_backup/19.28_pre_check_do_not_del/datapatch_${SID}.log"
+        # You could optionally use 'continue' here to move to the next SID,
+        # but exiting immediately is often better for mission-critical patches.
+        # For simplicity, we'll just log the error and continue.
+    else
+        echo "SUCCESS: Datapatch completed for $SID. Log: /exp_backup/19.28_pre_check_do_not_del/datapatch_${SID}.log"
+    fi
+    
+    echo "============================================="
+done
+
+echo "Datapatch execution complete for all listed databases."

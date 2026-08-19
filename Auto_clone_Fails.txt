@@ -1,0 +1,22 @@
+1. Request storage team for dropping all the offline flexclones.
+2. Rerun the cronjobs (daily failure) , Manual clone is required if application teams want previous day data.
+ 
+If anyone has any questions, please feel free to ask.
+
+#########################################################################
+
+SELECT 'ROWCOUNT='||count(1)||'=' FROM admsrv_s01.gnwLog WHERE upper(logtype) = 'SCHEDULEDVALUATIONSCN' and logid = (select 'ASIP_'||to_char(sysdate-1,'YYYYMMDD') from dual);
+ 
+'ROWCOUNT='||COUNT(1)||'='
+--------------------------------------------------
+ROWCOUNT=1=
+ 
+ 
+dp0036alli.genworth.net /u01/oracle/admin/jobs/autoclon > nohup /u01/oracle/admin/jobs/autoclon/autoclon_creation.ksh &
+ 
+ 
+wallet not open issues .... created the directory and copiedthe file
+ 
+dp0036alli.genworth.net /u01/oracle/admin/p1admsrv/wallet > scp * oracle@ds0004alli:/u01/oracle/admin/autoclon/wallet/
+oracle@ds0004alli's password:
+has context menu

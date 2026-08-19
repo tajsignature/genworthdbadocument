@@ -1,0 +1,86 @@
+[oracle@ap0284alli.genworth.net] /home/oracle > crontab -l
+# Dailypctfree report
+
+15 03 * * * /u01/oracle/admin/jobs/tbs_pctfree/scripts/tbs_pctfree.ksh > /u01/oracle/admin/jobs/tbs_pctfree/scripts/tbs_pctfree.log 2>&1
+15 00 * * 0 /u01/oracle/admin/jobs/tbs_pctfree/scripts/tbs_pctfree.ksh > /u01/oracle/admin/jobs/tbs_pctfree/scripts/tbs_pctfree.log 2>&1
+
+
+nohup /u01/oracle/admin/jobs/tbs_pctfree/scripts/tbs_pctfree.ksh > /u01/oracle/admin/jobs/tbs_pctfree/scripts/tbs_pctfree.log 2>&1 &
+
+
+
+errors:
+
+## Connecting to s1sipmdm.world
+#########################################
+cat: /u01/oracle/admin/jobs/tbs_pctfree/scripts/ds0004alli_s1sipmdm_pctfree.tmp: No such file or directory
+
+/u01/oracle/admin/jobs/tbs_pctfree/scripts/tbs_pctfree.ksh
+Service "t8icn" has 1 instance(s).
+  Instance "t8icn2", status READY, has 1 handler(s) for this service...
+Service "t8icnXDB" has 1 instance(s).
+  Instance "t8icn2", status READY, has 1 handler(s) for this service...
+
+## Connecting to t8icn1
+#########################################
+cat: /u01/oracle/admin/jobs/tbs_pctfree/scripts/ds0003alli_t8icn1_pctfree.tmp: No such file or directory
+#########################################
+## Connecting to p1ltcnb
+#########################################
+cat: /u01/oracle/admin/jobs/tbs_pctfree/scripts/dp0032alli_p1ltcnb_pctfree.tmp: No such file or directory
+#########################################
+## Connecting to p7phs
+
+#########################################
+## Connecting to p1ltcnb
+#########################################
+cat: /u01/oracle/admin/jobs/tbs_pctfree/scripts/dp0032alli_p1ltcnb_pctfree.tmp: No such file or directory
+#########################################
+## Connecting to p7phs
+#########################################
+
+
+
+P1LTCNB_STDBY.WORLD =
+  (DESCRIPTION =
+    (ADDRESS_LIST =
+      (ADDRESS = (PROTOCOL = TCP)(HOST = p1ltcnb_stdby_ad_vip.genworth.net)(PORT = 1521))
+    )
+    (CONNECT_DATA =
+      (SERVER = DEDICATED)
+      (SERVICE_NAME = p1ltcnb_stdby)
+    )
+  )
+P1LTCNB.WORLD =
+  (DESCRIPTION =
+    (ADDRESS_LIST =
+      (ADDRESS = (PROTOCOL = TCP)(HOST = DP0013alli.GENWORTH.NET)(PORT = 1521))
+    )
+    (CONNECT_DATA =
+      (SERVICE_NAME = p1ltcnb)
+    )
+  )
+
+P1LTCNB_STDBY_2.WORLD =
+  (DESCRIPTION =
+    (ADDRESS_LIST =
+      (ADDRESS = (PROTOCOL = TCP)(HOST = dp0014abli.genworth.net)(PORT = 1521))
+    )
+    (CONNECT_DATA =
+      (SERVER = DEDICATED)
+      (SERVICE_NAME = p1ltcnb)
+    )
+  )
+
+
+
+   SERVER_LIST=$MyPath/${MyNoExtName}.dat
+        NPROD_SQLFILE=$MyPath/${MyNoExtName}_nonprod.sql
+        PROD_SQLFILE=$MyPath/${MyNoExtName}_prod.sql
+        INIFILE=$MyPath/${MyNoExtName}_connection_exception.ini
+        EXCLUSION=$MyPath/${MyNoExtName}_exclude_db.ini
+        DatabaseSql=$MyPath/${MyNoExtName}_runondb.sql
+        THRESHOLD_INIT=10
+        #THRESHOLD_INIT=20
+         P2TRNTHRESHOLD=1
+        cnttotaldb=0

@@ -1,0 +1,266 @@
+
+Before upgrade we take 18c Database Backup.
+
+RMAN Backup in mount stage :
+
+run
+    {
+    ALLOCATE CHANNEL c1 TYPE DISK FORMAT '/dboracle-otmxcnc3/rman/otmxcnc3%t_%s_%p';
+    ALLOCATE CHANNEL c2 TYPE DISK FORMAT '/dboracle-otmxcnc3/rman/otmxcnc3%t_%s_%p';
+    BACKUP AS COMPRESSED BACKUPSET TAG 'BCK_${ORACLE_SID}_DB_${FECHA}' DATABASE;
+    RELEASE CHANNEL c1;
+    RELEASE CHANNEL c2;
+    }
+ 
+ 
+ check logs twice before proceeding upgrade to avoid any issue in rollback
+
+
+
+--------------------------------------------------------------------------
+--------------------------------------------------------------------------
+--------------------------------------------------------------------------
+
+
+
+Rollback Plan and steps:
+
+--------------------------------------------------------------------------
+--------------------------------------------------------------------------
+--------------------------------------------------------------------------
+
+
+
+Shut immediate;
+
+STARTUP FORCE MOUNT;
+
+ALTER SYSTEM ENABLE RESTRICTED SESSION;
+
+
+DROP DATABASE;
+-----------------------------start with 18c env ----
+
+start with pfile and in nomount stage:
+
+[prhtorac@001631SRV1PS ~]$
+[prhtorac@001631SRV1PS ~]$ env | grep ORA
+ORACLE_SID=suc
+ORACLE_HOSTNAME=000000srv2.mx.bsch
+ORACLE_BASE=/dboracle-suc
+ORADBA=dba
+ORACLE_HOME=/dboracle-suc/18.0.0.0
+[prhtorac@001631SRV1PS ~]$ cd /dboracle-suc/rman/
+[prhtorac@001631SRV1PS rman]$ ls -lrt
+total 415188
+-rw-r----- 1 prhtorac dba      1722 jul  2 12:48 pfilesuc.ora
+-rw-r----- 1 prhtorac dba      7742 jul  2 12:50 suc_ctol.trc
+-rw-r----- 1 prhtorac dba   9863168 jul  2 12:54 suc1076849672_2_1
+-rw-r----- 1 prhtorac dba   3579904 jul  2 12:54 suc1076849676_3_1
+-rw-r----- 1 prhtorac dba   1146880 jul  2 12:54 suc1076849677_4_1
+-rw-r----- 1 prhtorac dba 410550272 jul  2 12:55 suc1076849672_1_1
+drwxr-x--- 2 prhtorac dba        42 jul  2 17:44 exp
+[prhtorac@001631SRV1PS rman]$ pwd
+/dboracle-suc/rman
+[prhtorac@001631SRV1PS rman]$ sqlplus / as sysdba
+
+SQL*Plus: Release 18.0.0.0.0 - Production on Fri Jul 2 18:37:11 2021
+Version 18.11.0.0.0
+
+Copyright (c) 1982, 2018, Oracle.  All rights reserved.
+
+Connected to an idle instance.
+
+SQL> startup nomount pfile='/respaldo/suc_18c_rman_backup/pfile_before.ora';
+ORACLE instance started.
+
+Total System Global Area 1073740616 bytes
+Fixed Size                  8665928 bytes
+Variable Size             507510784 bytes
+Database Buffers          536870912 bytes
+Redo Buffers               20692992 bytes
+SQL>
+-----------------------------control file restore -------------------------------------
+ ----
+
+ 
+ restore controlfile  from '/dboracle-suc/18.0.0.0/dbs/c-923910417-20210702-00';
+ 
+ [prhtorac@001631SRV1PS dbs]$ pwd
+/dboracle-suc/18.0.0.0/dbs
+[prhtorac@001631SRV1PS dbs]$ rman target /
+
+Recovery Manager: Release 18.0.0.0.0 - Production on Fri Jul 2 18:40:54 2021
+Version 18.11.0.0.0
+
+Copyright (c) 1982, 2018, Oracle and/or its affiliates.  All rights reserved.
+
+connected to target database: SUC (not mounted)
+
+RMAN>  restore controlfile  from '/respaldo/suc_18c_rman_backup/before_control.trc';
+
+Starting restore at 02-JUL-21
+using target database control file instead of recovery catalog
+allocated channel: ORA_DISK_1
+channel ORA_DISK_1: SID=3 device type=DISK
+
+channel ORA_DISK_1: restoring control file
+channel ORA_DISK_1: restore complete, elapsed time: 00:00:01
+output file name=/dbreco01-suc/control01.ctl
+output file name=/dbreco02-suc/control02.ctl
+output file name=/dbreco03-suc/control03.ctl
+Finished restore at 02-JUL-21
+
+RMAN>
+--
+
+RMAN> alter database mount;
+
+released channel: ORA_DISK_1
+Statement processed
+
+
+--------------------------------------------------------------------------
+---------------------------
+crosscheck backup;
+delete expired backup;
+crosscheck archivelog all;
+delete expired archivelog all;
+
+below details steps :-----------------------------------------------
+--------------------------------------------------------------------------
+
+
+RMAN> alter database mount;
+
+released channel: ORA_DISK_1
+Statement processed
+
+RMAN> crosscheck backup;
+
+allocated channel: ORA_DISK_1
+channel ORA_DISK_1: SID=3 device type=DISK
+crosschecked backup piece: found to be 'AVAILABLE'
+backup piece handle=/dboracle-suc/rman/suc1076849672_2_1 RECID=1 STAMP=1076849673
+crosschecked backup piece: found to be 'AVAILABLE'
+backup piece handle=/dboracle-suc/rman/suc1076849676_3_1 RECID=2 STAMP=1076849676
+crosschecked backup piece: found to be 'AVAILABLE'
+backup piece handle=/dboracle-suc/rman/suc1076849677_4_1 RECID=3 STAMP=1076849677
+crosschecked backup piece: found to be 'AVAILABLE'
+backup piece handle=/dboracle-suc/rman/suc1076849672_1_1 RECID=4 STAMP=1076849672
+Crosschecked 4 objects
+
+
+RMAN> delete expired backup;
+
+using channel ORA_DISK_1
+specification does not match any backup in the repository
+
+RMAN> crosscheck archivelog all;
+
+released channel: ORA_DISK_1
+allocated channel: ORA_DISK_1
+channel ORA_DISK_1: SID=3 device type=DISK
+specification does not match any archived log in the repository
+
+RMAN> delete expired archivelog all;
+
+released channel: ORA_DISK_1
+allocated channel: ORA_DISK_1
+channel ORA_DISK_1: SID=3 device type=DISK
+specification does not match any archived log in the repository
+
+RMAN>
+
+--------------------------------------------------------------------------
+--------------------------------------------------------------------------
+--------------------------------------------------------------------------
+
+
+
+CATALOG START WITH '/dboracle-suc/rman'
+
+List backup:
+
+
+
+RMAN> list backup;
+
+using target database control file instead of recovery catalog
+
+List of Backup Sets
+===================
+
+
+BS Key  Type LV Size       Device Type Elapsed Time Completion Time
+------- ---- -- ---------- ----------- ------------ ---------------
+1       Full    9.40M      DISK        00:00:03     02-JUL-21
+        BP Key: 1   Status: AVAILABLE  Compressed: YES  Tag: BCK_${ORACLE_SID}_DB_${FECHA}
+        Piece Name: /dboracle-suc/rman/suc1076849672_2_1
+  List of Datafiles in backup set 1
+  File LV Type Ckp SCN    Ckp Time  Abs Fuz SCN Sparse Name
+  ---- -- ---- ---------- --------- ----------- ------ ----
+  4       Full 7933311949101 02-JUL-21              NO    /dbdata01-suc/tbs_data_b_aa_01.dbf
+  8       Full 7933311949101 02-JUL-21              NO    /dbindx01-suc/tbs_indx_b_aa_01.dbf
+  11      Full 7933311949101 02-JUL-21              NO    /dbdata01-suc/suc/datafiles/vt_diario_hist.dbf
+  14      Full 7933311949101 02-JUL-21              NO    /dbindx01-suc/suc/datafiles/indx_vt_diario_hist.dbf
+  15      Full 7933311949101 02-JUL-21              NO    /dbdata01-suc/suc/datafiles/vt_diario_cheque_hist.dbf
+  20      Full 7933311949101 02-JUL-21              NO    /dbdata01-suc/suc/datafiles/sucu_efectivo.dbf
+
+BS Key  Type LV Size       Device Type Elapsed Time Completion Time
+------- ---- -- ---------- ----------- ------------ ---------------
+2       Full    3.41M      DISK        00:00:01     02-JUL-21
+        BP Key: 2   Status: AVAILABLE  Compressed: YES  Tag: BCK_${ORACLE_SID}_DB_${FECHA}
+        Piece Name: /dboracle-suc/rman/suc1076849676_3_1
+  List of Datafiles in backup set 2
+  File LV Type Ckp SCN    Ckp Time  Abs Fuz SCN Sparse Name
+  ---- -- ---- ---------- --------- ----------- ------ ----
+  10      Full 7933311949101 02-JUL-21              NO    /dbindx01-suc/tbs_indx_s_aa_01.dbf
+  13      Full 7933311949101 02-JUL-21              NO    /dbindx01-suc/suc/datafiles/indx_vt_autorizacion_hist.dbf
+  21      Full 7933311949101 02-JUL-21              NO    /dbindx01-suc/suc/datafiles/indx_vt_diario_cheque_hist.dbf
+  22      Full 7933311949101 02-JUL-21              NO    /dbindx01-suc/suc/datafiles/indx_sucu_efectivo.dbf
+  23      Full 7933311949101 02-JUL-21              NO    /dbindx01-suc/suc/datafiles/indx_vt_diario_inv_amon_hist.dbf
+  26      Full 7933311949101 02-JUL-21              NO    /dbindx01-suc/suc/datafiles/indx_sucu_autorizacion_hist.dbf
+
+BS Key  Type LV Size       Device Type Elapsed Time Completion Time
+------- ---- -- ---------- ----------- ------------ ---------------
+3       Full    1.09M      DISK        00:00:00     02-JUL-21
+        BP Key: 3   Status: AVAILABLE  Compressed: YES  Tag: BCK_${ORACLE_SID}_DB_${FECHA}
+        Piece Name: /dboracle-suc/rman/suc1076849677_4_1
+  List of Datafiles in backup set 3
+  File LV Type Ckp SCN    Ckp Time  Abs Fuz SCN Sparse Name
+  ---- -- ---- ---------- --------- ----------- ------ ----
+  3       Full 7933311949101 02-JUL-21              NO    /dbundo01-suc/undotbs_01.dbf
+
+BS Key  Type LV Size       Device Type Elapsed Time Completion Time
+------- ---- -- ---------- ----------- ------------ ---------------
+4       Full    391.52M    DISK        00:01:04     02-JUL-21
+        BP Key: 4   Status: AVAILABLE  Compressed: YES  Tag: BCK_${ORACLE_SID}_DB_${FECHA}
+        Piece Name: /dboracle-suc/rman/suc1076849672_1_1
+  List of Datafiles in backup set 4
+  File LV Type Ckp SCN    Ckp Time  Abs Fuz SCN Sparse Name
+  ---- -- ---- ---------- --------- ----------- ------ ----
+  1       Full 7933311949101 02-JUL-21              NO    /dbsyst01-suc/system_01.dbf
+
+  
+--------------------------------------------------------------------------
+--------------------------------------------------------------------------
+--------------------------------------------------------------------------
+
+--------------------------------------------------------------------------
+--------------------------------------------------------------------------
+--------------------------------------------------------------------------
+
+CONFIGURE DEVICE TYPE DISK PARALLELISM 4 BACKUP TYPE TO BACKUPSET;
+
+RMAN>restore database;
+RMAN>recover database;
+
+
+RMAN>alter database open resetlogs;
+
+
+
+--------------------------------------------------------------------------
+--------------------------------------------------------------------------
+--------------------------------------------------------------------------

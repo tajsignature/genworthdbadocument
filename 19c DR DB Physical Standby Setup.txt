@@ -1,0 +1,530 @@
+
+STEPE 1 : TAKE RMAN LEVEL 0 BACKUP OF THE PRODUCTION DATABASE AND SCP IT TO STANDBY/DR SERVER BACKUP LOCATION.
+
+. setohome opmxxb
+rman target /
+
+run{
+allocate channel c1 type disk format '/exp_backup/opmxlc/rman/opmxlc_db_%T_%U.rman';
+allocate channel c2 type disk format '/exp_backup/opmxlc/rman/opmxlc_db_%T_%U.rman';
+allocate channel c3 type disk format '/exp_backup/opmxlc/rman/opmxlc_db_%T_%U.rman';
+allocate channel c4 type disk format '/exp_backup/opmxlc/rman/opmxlc_db_%T_%U.rman';
+allocate channel c5 type disk format '/exp_backup/opmxlc/rman/opmxlc_db_%T_%U.rman';
+allocate channel c6 type disk format '/exp_backup/opmxlc/rman/opmxlc_db_%T_%U.rman';
+allocate channel c7 type disk format '/exp_backup/opmxlc/rman/opmxlc_db_%T_%U.rman';
+backup incremental level = 0 database plus archivelog;
+backup current controlfile format '/exp_backup/opmxlc/rman/opmxlc_db_ctrl_bkp_%T_%U.ctl';
+release channel c1;
+release channel c2;
+release channel c3;
+release channel c4;
+release channel c5;
+release channel c6;
+release channel c7;
+}
+
+STEP 2 : ADD TNS ENTRIES OF BOTH PRODUCTION AND STANDBY/DR TO BOTH SERVERS [PROD/DR] TNSNAMES.ORA AND TEST TNSPING ON BOTH SIDES.
+
+OPMXXB_STDBY.WORLD =
+  (DESCRIPTION =
+    (ADDRESS_LIST =
+      (ADDRESS = (PROTOCOL = TCP)(HOST = dp0032alli.genworth.net)(PORT = 1521))
+    )
+    (CONNECT_DATA =
+    (SERVER = DEDICATED)
+    (SERVICE_NAME = OPMXXB_stdby)
+    )
+  )
+  
+OPMXXB.WORLD =
+  (DESCRIPTION =
+    (ADDRESS_LIST =
+      (ADDRESS = (PROTOCOL = TCP)(HOST = OPMXXB_VIP.GENWORTH.NET)(PORT = 1521))
+    )
+    (CONNECT_DATA =
+      (SERVICE_NAME = OPMXXB)
+    )
+  )
+  
+STEP 3 : MAKE SURE PRIMARY DATABASE IS IN ARCHIVE LOG MODE AND FORCE LOGGING IS ENABLED :
+
+SQL> archive log list;
+
+If database is in no-archive log mode then put it into Archive log mode
+
+SQL> startup mount;
+SQL> alter database archivelog;
+SQL> alter database open;
+SQL> ALTER DATABASE FORCE LOGGING; 
+
+SQL> SELECT FORCE_LOGGING FROM V$DATABASE; [IF DATABASE IS IN ARCHIVE LOG MODE]  
+
+STEP 4 : CREATE/COPY PASSWORD FILE ON STANDBY/DR SIDE. CHECK PASSWORD CONNECTIVITY ON PRODUCTION OTHERWISE NEW PASSWD FILE NEEDS TO BE CREATED.
+
+
+cd $ORACLE_HOME/dbs
+scp orapwopmxxb dp0032alli:/u01/oracle/app/product/19.3.0/mimx_db1/dbs
+
+STEP 5 : TAKE OUT LIST OF ALL DATAFILES,LOGFILES AND CONTROL FILES OF PRODUCTION DATABASE FOR COMPARISION.
+
+SQL> select name from v$controlfile ;
+
+SQL> select member from v$logfile ;
+
+SQL> select file_name from dba_data_files ;
+
+/u06/cntrl1/opmxxb/control01.ctl
+/u07/cntrl2/opmxxb/control02.ctl
+
+/u08/redo1/opmxxb/redo/opmxxb_redo_1_1_a.log
+/u09/redo2/opmxxb/redo/opmxxb_redo_1_1_b.log
+/u08/redo1/opmxxb/redo/opmxxb_redo_1_2_a.log
+/u09/redo2/opmxxb/redo/opmxxb_redo_1_2_b.log
+/u08/redo1/opmxxb/redo/opmxxb_redo_1_3_a.log
+/u09/redo2/opmxxb/redo/opmxxb_redo_1_3_b.log
+
+/u25/oradata/opmxxb/system01.dbf
+/u25/oradata/opmxxb/sysaux01.dbf
+/u25/oradata/opmxxb/undotbs01.dbf
+/u25/oradata/opmxxb/users01.dbf
+/u25/oradata/opmxxb/GG_TBS_DATA1_01.dbf
+/u25/oradata/opmxxb/SOXAUD_DATA_01.dbf
+/u25/oradata/opmxxb/SPOTLIGHT_01.dbf
+/u25/oradata/opmxxb/SYMPH_DATA_01.dbf
+/u25/oradata/opmxxb/SYMPH_DATA_02.dbf
+/u25/oradata/opmxxb/SYMPH_DATA_03.dbf
+/u25/oradata/opmxxb/SYMPH_DATA_04.dbf
+/u25/oradata/opmxxb/SYMPH_DATA_05.dbf
+/u25/oradata/opmxxb/SYMPH_IDX_01.dbf
+/u25/oradata/opmxxb/SYMPH_XB_DATA_01.dbf
+/u25/oradata/opmxxb/SYMPH_XB_DATA_02.dbf
+/u25/oradata/opmxxb/SYMPH_XB_IDX_01.dbf
+/u25/oradata/opmxxb/TOAD_01.dbf
+/u25/oradata/opmxxb/TSHYPSL_AAS_01.dbf
+/u25/oradata/opmxxb/TSHYPSL_AIS.dbf
+/u25/oradata/opmxxb/TSHYPSL_BIPLUS_01.dbf
+/u25/oradata/opmxxb/TSHYPSL_CM_01.dbf
+/u25/oradata/opmxxb/TSHYPSL_ES_01.dbf
+/u25/oradata/opmxxb/TSHYPSL_PMA_01.dbf
+/u25/oradata/opmxxb/UNDOTBS2_01.dbf
+/u25/oradata/opmxxb/TSHYPSL_SS_01.dbf
+/u25/oradata/opmxxb/SYMPH_XB_LOB_01.dbf
+
+STEP 6 : CREATE CONTROL FILE FOR STANDBY/DR DATABASE ON PRODUCTION AND SCP IT TO STANDBY/DR SERVER CONTROL FILE LOCATION'S WITH SAME NAME AS PRODUCTION :
+
+eg :
+
+ALTER DATABASE CREATE STANDBY CONTROLFILE AS '/exp_backup/opmxxb/opmxxb_stdby.ctl' ;
+
+
+
+
+STEP 7 : CREATE DIRECTORY STRUCTURE ON STANDBY/DR SAME AS PRODUCTION FOR DATAFILE/LOGFILE/CONTROLFILE/DUMP DEST'S :
+
+select name,value from v$parameter where name like '%dump%'
+
+STEP 8 : CONFIGURE AND SET ARCHIVE LOG DESTINATION ON PRODUCTION WITH STANDBY/DR DETAILS AND CREATE INIT<DB>.ORA FROM SPFILE :
+
+a:
+SQL> ALTER SYSTEM SET log_archive_config='dg_config=(opmxxb,opmxxb_stdby)' SCOPE=BOTH;  ****** did mistake it should be both.
+
+System altered.
+
+SQL> alter system set fal_server='opmxxb_stdby' scope=both;
+
+System altered.
+
+SQL> alter system set fal_client='opmxxb' scope=both;
+
+System altered.
+
+SQL> alter system set LOG_ARCHIVE_DEST_1='LOCATION=/u24/arch/opmxxb/ VALID_FOR=(ALL_LOGFILES,ALL_ROLES) DB_UNIQUE_NAME=opmxxb';
+
+System altered.
+
+SQL> alter system set LOG_ARCHIVE_DEST_2='SERVICE=opmxxb_stdby.world LGWR ASYNC VALID_FOR=(ONLINE_LOGFILES,PRIMARY_ROLE) DB_UNIQUE_NAME=opmxxb_stdby';
+
+System altered.
+
+SQL> alter system set log_archive_dest_state_1=enable;
+
+System altered.
+
+SQL> alter system set standby_file_management=auto;
+
+System altered.
+
+SQL> ALTER SYSTEM SET dg_broker_start=TRUE SCOPE=BOTH;
+
+System altered.
+
+
+
+SQL> show parameter archive;   [CROSSCHECK FOR VERIFICATION]
+
+b: CREATE pfile FROM spfile and scp it to STANDBY/DR server.
+
+SQL> create pfile from spfile;    [LOCATION cd $ORACLE_HOME/dbs]
+
+STEP 9 : MAKE IMPORTANT/MANDATORY CHANGES IN STANDBY/DR pfile : 
+
+********
+check all parameters and location in initfile and correct if any.
+
+*.db_name='opmxxb'
+*.dispatchers='(PROTOCOL=TCP) (SERVICE=opmxxbXDB)'
+*.fal_client='opmxxb_stdby'
+*.fal_server='opmxxb'
+*.log_archive_dest_1='LOCATION=/u24/arch/opmxxb/ VALID_FOR=(ALL_LOGFILES,ALL_ROLES) DB_UNIQUE_NAME=opmxxb_stdby'
+*.log_archive_dest_2='SERVICE=opmxxb.world LGWR ASYNC VALID_FOR=(ONLINE_LOGFILES,PRIMARY_ROLE) DB_UNIQUE_NAME=opmxxb'
+*.log_archive_dest_state_1='ENABLE'
+*.remote_login_passwordfile='EXCLUSIVE'
+*.standby_file_management='AUTO'
+*.db_unique_name=opmxxb_stdby
+*.dg_broker_start=TRUE
+
+*********
+add the below file_convert parameters if primary and standby locations are different.
+
+*.db_file_name_convert='/u16/oradata/p7mob','/u28/oradata/p7mob/data','/u16/oradata/p7mob/data','/u28/oradata/p7mob/data'
+*.log_file_name_convert='/u06/redo/p7mob/redo','/u28/oradata/p7mob/redo1','/u07/redo/p7mob/redo','/u28/oradata/p7mob/redo2'
+
+************
+
+If WALLET exist:
+Copy the wallet files to DR DB same location.
+
+
+STEP 10 : SET ORACLE_HOME,ORACLE_SID AND MOUNT STANDBY/DR DATABASE FOR PERFORMING RESTORATION :
+
+export ORACLE_HOME=/u01/oracle/app/product/19.3.0/mimx_db1
+export ORACLE_SID=opmxxb
+
+sqlplus '/ as sysdba'
+
+SQL> startup nomount pfile='/u01/oracle/app/product/19.3.0/mimx_db1/dbs/initopmxlc.ora'
+
+SQL> exit
+
+rman target /
+
+RMAN> set DBID=2566882525
+RMAN> restore standby controlfile from '/backup/rman_backup/opmxlc/opmxlc_stdby.ctl';
+RMAN> sql 'alter database mount standby database';
+
+RMAN> CATALOG START WITH '/backup/rman_backup/opmxlc/';
+
+RMAN> restore database;
+
+Starting restore at 24-FEB-23
+using target database control file instead of recovery catalog
+allocated channel: ORA_DISK_1
+channel ORA_DISK_1: SID=579 device type=DISK
+
+channel ORA_DISK_1: starting datafile backup set restore
+channel ORA_DISK_1: specifying datafile(s) to restore from backup set
+channel ORA_DISK_1: restoring datafile 00001 to /u25/oradata/opmxxb/system01.dbf
+channel ORA_DISK_1: restoring datafile 00004 to /u25/oradata/opmxxb/users01.dbf
+channel ORA_DISK_1: restoring datafile 00014 to /u25/oradata/opmxxb/SYMPH_XB_DATA_01.dbf
+channel ORA_DISK_1: restoring datafile 00026 to /u25/oradata/opmxxb/SYMPH_XB_LOB_01.dbf
+channel ORA_DISK_1: reading from backup piece /exp_backup/opmxxb/rman/opmxxb_db_20230224_1b1l9c86_43_1_1.rman
+channel ORA_DISK_1: piece handle=/exp_backup/opmxxb/rman/opmxxb_db_20230224_1b1l9c86_43_1_1.rman tag=TAG20230224T082333
+channel ORA_DISK_1: restored backup piece 1
+channel ORA_DISK_1: restore complete, elapsed time: 00:03:55
+channel ORA_DISK_1: starting datafile backup set restore
+channel ORA_DISK_1: specifying datafile(s) to restore from backup set
+channel ORA_DISK_1: restoring datafile 00006 to /u25/oradata/opmxxb/SOXAUD_DATA_01.dbf
+channel ORA_DISK_1: restoring datafile 00010 to /u25/oradata/opmxxb/SYMPH_DATA_03.dbf
+channel ORA_DISK_1: restoring datafile 00020 to /u25/oradata/opmxxb/TSHYPSL_BIPLUS_01.dbf
+channel ORA_DISK_1: restoring datafile 00023 to /u25/oradata/opmxxb/TSHYPSL_PMA_01.dbf
+channel ORA_DISK_1: reading from backup piece /exp_backup/opmxxb/rman/opmxxb_db_20230224_161l9c86_38_1_1.rman
+channel ORA_DISK_1: piece handle=/exp_backup/opmxxb/rman/opmxxb_db_20230224_161l9c86_38_1_1.rman tag=TAG20230224T082333
+channel ORA_DISK_1: restored backup piece 1
+channel ORA_DISK_1: restore complete, elapsed time: 00:04:15
+channel ORA_DISK_1: starting datafile backup set restore
+channel ORA_DISK_1: specifying datafile(s) to restore from backup set
+channel ORA_DISK_1: restoring datafile 00007 to /u25/oradata/opmxxb/SPOTLIGHT_01.dbf
+channel ORA_DISK_1: restoring datafile 00009 to /u25/oradata/opmxxb/SYMPH_DATA_02.dbf
+channel ORA_DISK_1: restoring datafile 00013 to /u25/oradata/opmxxb/SYMPH_IDX_01.dbf
+channel ORA_DISK_1: restoring datafile 00021 to /u25/oradata/opmxxb/TSHYPSL_CM_01.dbf
+channel ORA_DISK_1: reading from backup piece /exp_backup/opmxxb/rman/opmxxb_db_20230224_171l9c86_39_1_1.rman
+channel ORA_DISK_1: piece handle=/exp_backup/opmxxb/rman/opmxxb_db_20230224_171l9c86_39_1_1.rman tag=TAG20230224T082333
+channel ORA_DISK_1: restored backup piece 1
+channel ORA_DISK_1: restore complete, elapsed time: 00:04:15
+channel ORA_DISK_1: starting datafile backup set restore
+channel ORA_DISK_1: specifying datafile(s) to restore from backup set
+channel ORA_DISK_1: restoring datafile 00003 to /u25/oradata/opmxxb/undotbs01.dbf
+channel ORA_DISK_1: restoring datafile 00008 to /u25/oradata/opmxxb/SYMPH_DATA_01.dbf
+channel ORA_DISK_1: restoring datafile 00018 to /u25/oradata/opmxxb/TSHYPSL_AAS_01.dbf
+channel ORA_DISK_1: restoring datafile 00019 to /u25/oradata/opmxxb/TSHYPSL_AIS.dbf
+channel ORA_DISK_1: reading from backup piece /exp_backup/opmxxb/rman/opmxxb_db_20230224_191l9c86_41_1_1.rman
+channel ORA_DISK_1: piece handle=/exp_backup/opmxxb/rman/opmxxb_db_20230224_191l9c86_41_1_1.rman tag=TAG20230224T082333
+channel ORA_DISK_1: restored backup piece 1
+channel ORA_DISK_1: restore complete, elapsed time: 00:04:05
+channel ORA_DISK_1: starting datafile backup set restore
+channel ORA_DISK_1: specifying datafile(s) to restore from backup set
+channel ORA_DISK_1: restoring datafile 00002 to /u25/oradata/opmxxb/sysaux01.dbf
+channel ORA_DISK_1: restoring datafile 00005 to /u25/oradata/opmxxb/GG_TBS_DATA1_01.dbf
+channel ORA_DISK_1: restoring datafile 00015 to /u25/oradata/opmxxb/SYMPH_XB_DATA_02.dbf
+channel ORA_DISK_1: restoring datafile 00016 to /u25/oradata/opmxxb/SYMPH_XB_IDX_01.dbf
+channel ORA_DISK_1: reading from backup piece /exp_backup/opmxxb/rman/opmxxb_db_20230224_1a1l9c86_42_1_1.rman
+channel ORA_DISK_1: piece handle=/exp_backup/opmxxb/rman/opmxxb_db_20230224_1a1l9c86_42_1_1.rman tag=TAG20230224T082333
+channel ORA_DISK_1: restored backup piece 1
+channel ORA_DISK_1: restore complete, elapsed time: 00:03:55
+channel ORA_DISK_1: starting datafile backup set restore
+channel ORA_DISK_1: specifying datafile(s) to restore from backup set
+channel ORA_DISK_1: restoring datafile 00012 to /u25/oradata/opmxxb/SYMPH_DATA_05.dbf
+channel ORA_DISK_1: restoring datafile 00017 to /u25/oradata/opmxxb/TOAD_01.dbf
+channel ORA_DISK_1: restoring datafile 00022 to /u25/oradata/opmxxb/TSHYPSL_ES_01.dbf
+channel ORA_DISK_1: restoring datafile 00024 to /u25/oradata/opmxxb/UNDOTBS2_01.dbf
+channel ORA_DISK_1: reading from backup piece /exp_backup/opmxxb/rman/opmxxb_db_20230224_181l9c86_40_1_1.rman
+channel ORA_DISK_1: piece handle=/exp_backup/opmxxb/rman/opmxxb_db_20230224_181l9c86_40_1_1.rman tag=TAG20230224T082333
+channel ORA_DISK_1: restored backup piece 1
+channel ORA_DISK_1: restore complete, elapsed time: 00:04:15
+channel ORA_DISK_1: starting datafile backup set restore
+channel ORA_DISK_1: specifying datafile(s) to restore from backup set
+channel ORA_DISK_1: restoring datafile 00011 to /u25/oradata/opmxxb/SYMPH_DATA_04.dbf
+channel ORA_DISK_1: restoring datafile 00025 to /u25/oradata/opmxxb/TSHYPSL_SS_01.dbf
+channel ORA_DISK_1: reading from backup piece /exp_backup/opmxxb/rman/opmxxb_db_20230224_151l9c86_37_1_1.rman
+channel ORA_DISK_1: piece handle=/exp_backup/opmxxb/rman/opmxxb_db_20230224_151l9c86_37_1_1.rman tag=TAG20230224T082333
+channel ORA_DISK_1: restored backup piece 1
+channel ORA_DISK_1: restore complete, elapsed time: 00:04:45
+Finished restore at 24-FEB-23
+
+RMAN> 
+*****************************************************
+error 1:
+-------
+Starting restore at 26-FEB-23
+allocated channel: ORA_DISK_1
+channel ORA_DISK_1: SID=1712 device type=DISK
+
+channel ORA_DISK_1: starting datafile backup set restore
+channel ORA_DISK_1: specifying datafile(s) to restore from backup set
+channel ORA_DISK_1: restoring datafile 00003 to /u26/oradata/opmxlc/undotbs01.dbf
+channel ORA_DISK_1: restoring datafile 00013 to /u26/oradata/opmxlc/SYMPH_LOC_IDX_01.dbf
+channel ORA_DISK_1: restoring datafile 00017 to /u26/oradata/opmxlc/SYMPH_LOC_LOB_01.dbf
+channel ORA_DISK_1: reading from backup piece /exp_backup/opmxlc/rman/opmxlc_db_20230225_1f1lc8ia_47_1_1.rman
+channel ORA_DISK_1: ORA-19870: error while restoring backup piece /exp_backup/opmxlc/rman/opmxlc_db_20230225_1f1lc8ia_47_1_1.rman
+ORA-19505: failed to identify file "/exp_backup/opmxlc/rman/opmxlc_db_20230225_1f1lc8ia_47_1_1.rman"
+ORA-27037: unable to obtain file status
+Linux-x86_64 Error: 2: No such file or directory
+Additional information: 7
+
+channel ORA_DISK_1: starting datafile backup set restore
+channel ORA_DISK_1: specifying datafile(s) to restore from backup set
+channel ORA_DISK_1: restoring datafile 00001 to /u26/oradata/opmxlc/system01.dbf
+channel ORA_DISK_1: restoring datafile 00006 to /u26/oradata/opmxlc/SOXAUD_DATA_01.dbf
+channel ORA_DISK_1: restoring datafile 00012 to /u26/oradata/opmxlc/SYMPH_LOC_DATA_05.dbf
+channel ORA_DISK_1: reading from backup piece /exp_backup/opmxlc/rman/opmxlc_db_20230225_1h1lc8ia_49_1_1.rman
+channel ORA_DISK_1: ORA-19870: error while restoring backup piece /exp_backup/opmxlc/rman/opmxlc_db_20230225_1h1lc8ia_49_1_1.rman
+ORA-19505: failed to identify file "/exp_backup/opmxlc/rman/opmxlc_db_20230225_1h1lc8ia_49_1_1.rman"
+ORA-27037: unable to obtain file status
+Linux-x86_64 Error: 2: No such file or directory
+Additional information: 7
+
+
+solution 1:
+--------
+RMAN> CATALOG START WITH '/backup/rman_backup/opmxlc/';
+Do you really want to catalog the above files (enter YES or NO)? yes
+
+****************************************************************
+
+
+
+RMAN>
+
+****************************************************
+error 2:
+------------------------------
+
+RMAN> recover database;
+
+Starting recover at 24-FEB-23
+using channel ORA_DISK_1
+
+starting media recovery
+
+channel ORA_DISK_1: starting archived log restore to default destination
+channel ORA_DISK_1: restoring archived log
+archived log thread=1 sequence=467
+channel ORA_DISK_1: reading from backup piece /exp_backup/opmxxb/rman/opmxxb_db_20230224_1c1l9csb_44_1_1.rman
+channel ORA_DISK_1: piece handle=/exp_backup/opmxxb/rman/opmxxb_db_20230224_1c1l9csb_44_1_1.rman tag=TAG20230224T083419
+channel ORA_DISK_1: restored backup piece 1
+channel ORA_DISK_1: restore complete, elapsed time: 00:00:01
+archived log file name=/u24/arch/opmxxb/1_467_1128786476.dbf thread=1 sequence=467
+RMAN-00571: ===========================================================
+RMAN-00569: =============== ERROR MESSAGE STACK FOLLOWS ===============
+RMAN-00571: ===========================================================
+RMAN-03002: failure of recover command at 02/24/2023 15:51:28
+ORA-00283: recovery session canceled due to errors
+RMAN-11003: failure during parse/execution of SQL statement: alter database recover logfile '/u24/arch/opmxxb/1_467_1128786476.dbf'
+ORA-00283: recovery session canceled due to errors
+ORA-28365: wallet is not open
+
+
+Solution 2:
+------------
+
+shutdown immedaite
+makre dir in standby server like primary and copy the wallet files from primary to standby server.
+SQL> startup nomount pfile='/u01/oracle/app/product/19.3.0/mimx_db1/dbs/initopmxxb.ora'
+SQL> alter database mount standby database;
+---------------------------------
+
+RMAN> recover database;
+
+Starting recover at 25-FEB-23
+using target database control file instead of recovery catalog
+allocated channel: ORA_DISK_1
+channel ORA_DISK_1: SID=673 device type=DISK
+
+starting media recovery
+
+archived log for thread 1 with sequence 467 is already on disk as file /u24/arch/opmxxb/1_467_1128786476.dbf
+archived log file name=/u24/arch/opmxxb/1_467_1128786476.dbf thread=1 sequence=467
+media recovery complete, elapsed time: 00:00:02
+Finished recover at 25-FEB-23
+
+RMAN> exit
+
+
+
+PROD :
+****
+ALTER DATABASE ADD STANDBY LOGFILE GROUP 4 ('/u08/redo1/opmxxb/redo/opmxxb_stdby_redo_1_4_a.log', '/u09/redo2/opmxxb/redo/opmxxb_stdby_redo_1_4_b.log') SIZE 500M;
+ALTER DATABASE ADD STANDBY LOGFILE GROUP 5 ('/u08/redo1/opmxxb/redo/opmxxb_stdby_redo_1_5_a.log', '/u09/redo2/opmxxb/redo/opmxxb_stdby_redo_1_5_b.log') SIZE 500M;
+ALTER DATABASE ADD STANDBY LOGFILE GROUP 6 ('/u08/redo1/opmxxb/redo/opmxxb_stdby_redo_1_6_a.log', '/u09/redo2/opmxxb/redo/opmxxb_stdby_redo_1_6_b.log') SIZE 500M;
+ALTER DATABASE ADD STANDBY LOGFILE GROUP 7 ('/u08/redo1/opmxxb/redo/opmxxb_stdby_redo_1_7_a.log', '/u09/redo2/opmxxb/redo/opmxxb_stdby_redo_1_7_b.log') SIZE 500M;
+
+STANDBY/DR :
+**********
+ALTER DATABASE ADD STANDBY LOGFILE GROUP 4 ('/u08/redo1/opmxxb/redo/opmxxb_stdby_redo_1_4_a.log', '/u09/redo2/opmxxb/redo/opmxxb_stdby_redo_1_4_b.log') SIZE 500M;
+ALTER DATABASE ADD STANDBY LOGFILE GROUP 5 ('/u08/redo1/opmxxb/redo/opmxxb_stdby_redo_1_5_a.log', '/u09/redo2/opmxxb/redo/opmxxb_stdby_redo_1_5_b.log') SIZE 500M;
+ALTER DATABASE ADD STANDBY LOGFILE GROUP 6 ('/u08/redo1/opmxxb/redo/opmxxb_stdby_redo_1_6_a.log', '/u09/redo2/opmxxb/redo/opmxxb_stdby_redo_1_6_b.log') SIZE 500M;
+ALTER DATABASE ADD STANDBY LOGFILE GROUP 7 ('/u08/redo1/opmxxb/redo/opmxxb_stdby_redo_1_7_a.log', '/u09/redo2/opmxxb/redo/opmxxb_stdby_redo_1_7_b.log') SIZE 500M;
+
+STEP 13 : ENABLE RECOVERY ON STANDBY/DR DATABASE :
+
+SQL> shut immediate;
+
+SQL> startup nomount
+
+SQL> create spfile from pfile='/u01/oracle/app/product/19.3.0/mimx_db1/dbs/initopmxxb.ora';
+
+SQL> alter database mount standby database ;
+
+SQL> ALTER DATABASE RECOVER MANAGED STANDBY DATABASE DISCONNECT FROM SESSION;
+
+SQL> alter database RECOVER MANAGED STANDBY DATABASE cancel ;    [TO CANCEL THE RECOVERY]
+   
+SQL> alter system switch logfile ; [ON PRODUCTION]
+
+SQL> select max(sequence#),thread# from v$log_history group by thread#;
+
+SQL> select max(SEQUENCE#) from v$log_history ;
+
+SQL> select PROCESS,STATUS from V$MANAGED_STANDBY ;
+
+sql>select SEQUENCE#,APPLIED ,STATUS from v$archived_log order by SEQUENCE# ;
+
+CHECK ALERT LOG FOR CHECKING LOG APPLICATION ON BOTH PROD AND STANDBY/DR.
+
+
+------------------------------------------------
+
+SQL> select PROCESS,STATUS, THREAD#,SEQUENCE#, BLOCK#, BLOCKS from v$managed_standby ;
+
+PROCESS   STATUS          THREAD#  SEQUENCE#     BLOCK#     BLOCKS
+--------- ------------ ---------- ---------- ---------- ----------
+DGRD      ALLOCATED             0          0          0          0
+ARCH      CONNECTED             0          0          0          0
+DGRD      ALLOCATED             0          0          0          0
+ARCH      CONNECTED             0          0          0          0
+ARCH      CONNECTED             0          0          0          0
+ARCH      CONNECTED             0          0          0          0
+MRP0      WAIT_FOR_LOG          1        468          0          0
+
+select NAME,INSTANCE_NAME,OPEN_MODE,DATABASE_ROLE from v$database;
+NAME      INSTANCE_NAME    OPEN_MODE            DATABASE_ROLE    FLASHBACK_ON                 CURRENT_SCN
+--------- ---------------- -------------------- ---------------- ------------------ ---------------------
+OPMXXB    opmxxb           READ WRITE           PRIMARY          NO                        16582923108687
+
+
+NAME      INSTANCE_NAME    OPEN_MODE            DATABASE_ROLE    FLASHBACK_ON                 CURRENT_SCN
+--------- ---------------- -------------------- ---------------- ------------------ ---------------------
+OPMXXB    opmxxb           MOUNTED              PHYSICAL STANDBY NO                        16582921523747
+
+
+pasword file copied to standby server
+tested connection by sqlplus
+ALTER SYSTEM SET log_archive_config='dg_config=(opmxxb,opmxxb_stdby)' SCOPE=BOTH;
+
+SQL> select dest_id,error,status,log_sequence,applied_scn from v$archive_dest where dest_id=2;
+
+   DEST_ID ERROR
+---------- -----------------------------------------------------------------
+STATUS    LOG_SEQUENCE APPLIED_SCN
+--------- ------------ -----------
+         2 ORA-16057: server not in Data Guard configuration
+ERROR              468           0
+
+
+SQL> sho parameter log_archive_config
+
+NAME                                 TYPE        VALUE
+------------------------------------ ----------- ------------------------------
+log_archive_config                   string
+SQL> ALTER SYSTEM SET log_archive_config='dg_config=(opmxxb,opmxxb_stdby)' SCOPE=BOTH;
+
+System altered.
+
+SQL> sho parameter log_archive_config
+
+NAME                                 TYPE        VALUE
+------------------------------------ ----------- ------------------------------
+log_archive_config                   string      dg_config=(opmxxb,opmxxb_stdby
+                                                 )
+SQL> alter system set log_archive_dest_state_2=defer;
+
+System altered.
+
+SQL> alter system set log_archive_dest_state_2=enable;
+
+System altered.
+
+SQL> alter system switch logfile;
+
+System altered.
+
+SQL> select dest_id,error,status,log_sequence,applied_scn from v$archive_dest where dest_id=2;
+
+   DEST_ID ERROR
+---------- -----------------------------------------------------------------
+STATUS    LOG_SEQUENCE APPLIED_SCN
+--------- ------------ -----------
+         2
+VALID              825  1.6583E+13
+
+
+***************************************************
+
+
+select name, open_mode, database_role from v$database;
+
+select max(sequence#) from v$log_history;
+
+SELECT THREAD# "Thread",SEQUENCE# "Last Sequence Generated" FROM V$ARCHIVED_LOG WHERE (THREAD#,FIRST_TIME ) IN (SELECT THREAD#,MAX(FIRST_TIME) FROM V$ARCHIVED_LOG GROUP BY THREAD#) ORDER BY 1;
+
+SELECT ARCH.THREAD# "Thread", ARCH.SEQUENCE# "Last Sequence Received", APPL.SEQUENCE# "Last Sequence Applied",(ARCH.SEQUENCE# - APPL.SEQUENCE#) "Difference"
+FROM (SELECT THREAD# ,SEQUENCE# FROM V$ARCHIVED_LOG WHERE (THREAD#,FIRST_TIME) IN (SELECT THREAD#, MAX(FIRST_TIME) FROM V$ARCHIVED_LOG GROUP BY THREAD#)) ARCH,
+(SELECT THREAD#, SEQUENCE# FROM V$LOG_HISTORY WHERE (THREAD#,FIRST_TIME) IN (SELECT THREAD#, MAX(FIRST_TIME) FROM V$LOG_HISTORY GROUP BY THREAD#)) APPL
+WHERE ARCH.THREAD# = APPL.THREAD# ORDER BY 1;
+
+SELECT THREAD#, LOW_SEQUENCE#, HIGH_SEQUENCE# FROM V$ARCHIVE_GAP;
+
+
+
+select 'DELETE NOPROMPT ARCHIVELOG UNTIL SEQUENCE '||max(sequence#)||' THREAD '||thread#||';'
+from v$archived_log, v$database where applied = 'YES' and database_role = 'PHYSICAL STANDBY' group by thread#;

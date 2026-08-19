@@ -1,0 +1,31 @@
+2 ways to restore DB at particular time / SCN:
+#############################################################################################
+
+Method 1:
+
+Restore the Full Backup with the Point-in-Time Recovery
+First, restore the full database backup.
+
+rman target /
+RMAN> restore database;
+Then, recover the database up to the specific time.
+
+rman target /
+RMAN> recover database until time '2024-12-25 12:00:00';
+RMAN will apply all the necessary archived logs until it reaches the specified time.
+
+Open the Database with Resetlogs
+
+rman target /
+RMAN> alter database open resetlogs;
+This will open the database to the specific point in time.
+#############################################################################################
+Method 2:
+
+2. Alternative: Backup to a Specific SCN (System Change Number)
+
+SQL> select current_scn from v$database;
+
+rman target /
+RMAN> restore database;
+RMAN> recover database until scn <your_scn_value>;

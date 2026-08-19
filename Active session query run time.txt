@@ -1,0 +1,18 @@
+SELECT
+    sid,
+    serial#,
+    opname,
+    target,
+    start_time,
+    ELAPSED_SECONDS,
+    TIME_REMAINING,
+    (SOFAR/TOTALWORK) * 100 AS pct_complete
+FROM
+    v$session_longops
+WHERE
+    sid IN (
+        SELECT sid
+        FROM v$session
+        WHERE status = 'ACTIVE'
+    )
+    AND totalwork != 0;

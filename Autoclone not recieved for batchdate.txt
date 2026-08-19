@@ -1,0 +1,22 @@
+
+
+Server :dp0036alli.genworth.net
+ 
+SELECT 'ROWCOUNT='||count(1)||'=' FROM admsrv_s01.gnwLog WHERE upper(logtype) = 'SCHEDULEDVALUATIONSCN' and logid = (select 'ASIP_'||to_char(sysdate-1,'YYYYMMDD') from dual);
+ 
+
+
+
+dp0036alli.genworth.net /u01/oracle/admin/jobs/autoclon/logs > nohup /u01/oracle/admin/jobs/autoclon/autoclon_creation.ksh &
+
+
+dp0036alli.genworth.net /u01/oracle/admin/jobs/autoclon/logs > nohup: ignoring input and appending output to 'nohup.out'
+ 
+dp0036alli.genworth.net /u01/oracle/admin/jobs/autoclon/logs > jobs
+
+[1]+  Running                 nohup /u01/oracle/admin/jobs/autoclon/autoclon_creation.ksh &
+
+dp0036alli.genworth.net /u01/oracle/admin/jobs/autoclon/logs >
+
+ -rw-r--r--. 1 oracle dba    502 Dec 31 02:46 mail_notification.log
+dp0036alli.genworth.net /u01/oracle/admin/jobs/autoclon >

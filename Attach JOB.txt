@@ -1,0 +1,16 @@
+
+expdp userid=\'/ as sysdba\' attach=SYS_IMPORT_FULL_01
+impdp userid=\'/ as sysdba\' attach=SYS_IMPORT_FULL_01
+Import> kill_job
+Are you sure you wish to stop this job ([yes]/no): YES
+
+SELECT owner_name, job_name, operation, job_mode, state, attached_sessions
+FROM dba_datapump_jobs
+WHERE job_name = 'SYS_EXPORT_SCHEMA_01';
+
+
+SELECT sum(bytes)/1024/1024/1024 as "Size in GB"
+from dba_segments
+WHERE owner =('TC_GEFA_MIGR');
+
+nohup expdp parfile=expdp_TC_GEFA_MIGR_SCHEMA.par > /exp_backup/work/RITM0714982/expdp_TC_GEFA_MIGR_Schema_bkp.log &

@@ -1,0 +1,108 @@
+Mohammed:
+007223srv1
+007232srv1
+007235srv1
+
+CHG000451503 
+
+Mehar:
+
+007105srv1
+007154srv1
+007106srv1
+
+7.Set the environment with below commands replace SID names
+
+export TMP=/respaldo/temp
+export TMPDIR=/respaldo/temp
+export ORA_INVENTORY=/dboracle-suc/oraInventory19.0.0.0
+export ORACLE_UNQNAME=
+export ORACLE_BASE=/dboracle-suc/
+export ORACLE_HOME=/dboracle-suc/19.0.0.0
+export ORACLE_SID=
+export TNS_ADMIN=/dboracle-suc/19.0.0.0/network/admin
+export LD_LIBRARY_PATH=/dboracle-suc/19.0.0.0/lib
+export PATH=/usr/local/bin:/bin:/usr/bin:/usr/local/sbin:/usr/sbin:/dboracle-suc/19.0.0.0/bin:/dboracle-suc/19.0.0.0/OPatch:/bin
+
+which roohctl
+roohctl -enable -force;
+
+8.Validate the environment variables
+env | grep ORA
+env | grep TMP
+
+9.Binary installation. ( Take screenshot)
+cd /dboracle-suc/19.0.0.0/
+
+nohup ./runInstaller  -silent -responseFile /dboracle-suc/19.0.0.0/install/response/db_install.rsp &
+
+
+ execute root scripts as root user after the completion of above command execution, make sure the above command is successfull by checking installation logs.
+ 
+/dboracle-suc/oraInventory19.0.0.0/orainstRoot.sh
+/dboracle-suc/19.0.0.0/root.sh
+
+ 
+10.Check the installation logs ( Take screenshot)
+
+11. Set the environment
+
+
+export TMP=/respaldo/temp
+export TMPDIR=/respaldo/temp
+export ORA_INVENTORY=/dboracle-suc/oraInventory19.0.0.0
+export ORACLE_UNQNAME=
+export ORACLE_BASE=/dboracle-suc/
+export ORACLE_HOME=/dboracle-suc/19.0.0.0
+export ORACLE_SID=
+export TNS_ADMIN=/dboracle-suc/19.0.0.0/network/admin
+export LD_LIBRARY_PATH=/dboracle-suc/19.0.0.0/lib
+export PATH=/usr/local/bin:/bin:/usr/bin:/usr/local/sbin:/usr/sbin:/dboracle-suc/19.0.0.0/bin:/dboracle-suc/19.0.0.0/OPatch:/bin
+
+hostname
+date
+which opatch
+opatch version
+opatch lspatches
+echo $ORACLE_HOME
+$ORACLE_HOME/jdk/bin/java -version
+$ORACLE_HOME/OPatch/jre/bin/java -version
+which sqlplus
+sqlplus /nolog
+
+12.Check patch , jre and jdk details ( Take screenshot evidence)
+
+13. Create config file .cfg for autoupgrade.
+
+cd /respaldo/upgrade
+
+vi suc.cfg
+
+global.autoupg_log_dir=/respaldo/upgrade/logs
+sbmx1.dbname=suc
+sbmx1.sid=suc
+sbmx1.start_time=NOW
+sbmx1.source_home=/dboracle-suc/18.0.0.0
+sbmx1.target_home=/dboracle-suc/19.0.0.0
+sbmx1.log_dir=/respaldo/upgrade/logs
+sbmx1.upgrade_node=localhost
+sbmx1.target_version=19
+sbmx1.restoration=no
+sbmx1.timezone_upg=yes
+sbmx1.remove_underscore_parameters=
+
+14.Relogin to prhtorac user to set the 18c environment and run Analyze autoupgrade with below command.
+
+cd /respaldo/upgrade
+/dboracle-suc/18.0.0.0/jdk/jre/bin/java -jar autoupgrade.jar -config suc.cfg -mode analyze
+
+**********************************************************************************************
+**********************************************************************************************
+**********************************************************************************************
+**********************************************************************************************
+**********************************************************************************************
+**********************************************************************************************
+**********************************************************************************************
+
+set lines 400
+SELECT DATABASE_ROLE, DB_UNIQUE_NAME INSTANCE, OPEN_MODE, PROTECTION_MODE, PROTECTION_LEVEL, SWITCHOVER_STATUS FROM V$DATABASE;

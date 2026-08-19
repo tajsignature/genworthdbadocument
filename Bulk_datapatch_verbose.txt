@@ -1,0 +1,38 @@
+
+export ORACLE_HOME=/u01/oracle/product/19.28/db_1
+export PATH=$ORACLE_HOME/bin:$PATH
+
+# List of SIDs (Use a clear, separate variable for the list)
+DBS="t1compss webautht t1edd t1consmr t1ricshr t1lyncom tprntshr t1prolnk t1gelaac t1ascoe t1invmet t1invdm t1invods t1invaps t1nbpro i5psrv t1slpnt tarc t6lynshr t2ltcp t1gva t1triaad trvncp t1ersdio t1hrtblu i1slpnt"
+
+for SID in $DBS
+do
+    echo "============================================="
+    echo "Running datapatch for $SID"
+    export ORACLE_SID=$SID
+
+    # Run datapatch, redirecting output to log file
+    $ORACLE_HOME/OPatch/datapatch -verbose >> /tmp/datapatch_${SID}.log 2>&1
+    
+    # Check the exit status of the previous command ($?)
+    if [ $? -ne 0 ]; then
+        echo "ERROR: Datapatch FAILED for $SID. Check log: /tmp/datapatch_${SID}.log"
+        # You could optionally use 'continue' here to move to the next SID,
+        # but exiting immediately is often better for mission-critical patches.
+        # For simplicity, we'll just log the error and continue.
+    else
+        echo "SUCCESS: Datapatch completed for $SID. Log: /tmp/datapatch_${SID}.log"
+    fi
+    
+    echo "============================================="
+done
+
+echo "Datapatch execution complete for all listed databases."
+
+Validation:
+set lines 300;
+col ACTION_TIME for a30;
+col ACTION for a30;
+col DESCRIPTION for a60;
+ col STATUS for a30;
+select action_time, action, status, description from dba_registry_sqlpatch order by action_time;
